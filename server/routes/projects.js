@@ -88,7 +88,10 @@ router.get('/:id', wrap((req, res) => {
   }
 
   const updates = db.prepare(`
-    SELECT * FROM project_updates WHERE project_id = ? ORDER BY created_at ASC
+    SELECT pu.*, up.lat AS photo_lat, up.lng AS photo_lng, up.captured_at AS photo_taken_at, up.sha256 AS photo_sha256, up.gps_source,
+      CASE WHEN pu.upload_id IS NOT NULL THEN '/api/uploads/' || pu.upload_id || '/file' END AS photo_url
+    FROM project_updates pu LEFT JOIN uploads up ON up.id = pu.upload_id
+    WHERE pu.project_id = ? ORDER BY pu.created_at ASC
   `).all(req.params.id);
 
   const objections = db.prepare(`
@@ -158,14 +161,20 @@ router.post('/:id/objections', authenticate, authorize('citizen'), wrap((req, re
 
 // POST /api/projects/:id/respond/:objId — officer responds to objection
 router.post('/:id/respond/:objId', authenticate, authorize('officer','admin'), wrap((req, res) => {
-  const { response } = req.body;
+  const { response, upheld } = req.body;
   if (!response) return res.status(400).json({ error: 'response required' });
 
   const db = getDb();
   db.prepare(`
-    UPDATE project_objections SET status='answered', response=?, responded_by=?, responded_at=CURRENT_TIMESTAMP
+    UPDATE project_objections SET status='answered', response=?, responded_by=?, responded_at=CURRENT_TIMESTAMP, upheld=?
     WHERE id=? AND project_id=?
-  `).run(response, req.user.id, req.params.objId, req.params.id);
+  `).run(response, req.user.id, upheld ? 1 : 0, req.params.objId, req.params.id);
+  writeBlock({
+    actor_id: req.user.id, actor_email: req.user.email,
+    action_type: upheld ? 'OBJECTION_UPHELD' : 'OBJECTION_ANSWERED', entity_type: 'project', entity_id: Number(req.params.id),
+    payload: { objection_id: Number(req.params.objId) },
+  });
+  if (upheld) require('../services/contractors').enforceDebarments();
 
   res.json({ success: true });
 }));
@@ -187,15 +196,23 @@ router.get('/contractor/my', authenticate, authorize('contractor'), wrap((req, r
     JOIN tenders t ON t.id = b.tender_id
     WHERE b.contractor_id = ?
     ORDER BY b.submitted_at DESC
-  `).all(req.user.id);
+  `).all(req.user.id).map(({ sealed_payload, ...b }) => {
+    if (b.sealed && sealed_payload) {
+      try { Object.assign(b, require('../services/secrets').unseal(sealed_payload, 'BID_SEAL_KEY')); } catch { /* */ }
+    }
+    return b;
+  });
 
   res.json({ projects, bids });
 }));
 
 // POST /api/projects/:id/updates — officer/contractor posts update
 router.post('/:id/updates', authenticate, authorize('officer','admin','contractor'), wrap((req, res) => {
-  const { update_type, description, completion_pct } = req.body;
+  const { update_type, description, completion_pct, upload_id } = req.body;
   if (!update_type || !description) return res.status(400).json({ error: 'update_type and description required' });
+  if (upload_id && !getDb().prepare('SELECT id FROM uploads WHERE id=?').get(upload_id)) {
+    return res.status(400).json({ error: 'Unknown upload' });
+  }
 
   const db = getDb();
   const user = db.prepare('SELECT name, role FROM users WHERE id=?').get(req.user.id);
@@ -204,9 +221,10 @@ router.post('/:id/updates', authenticate, authorize('officer','admin','contracto
   const dbProject = db.prepare('SELECT id FROM projects WHERE id=?').get(req.params.id);
   if (dbProject) {
     const r = db.prepare(`
-      INSERT INTO project_updates (project_id, actor_id, actor_name, actor_role, update_type, description, completion_pct)
-      VALUES (?,?,?,?,?,?,?)
-    `).run(req.params.id, req.user.id, user.name, user.role, update_type, description, completion_pct || null);
+      INSERT INTO project_updates (project_id, actor_id, actor_name, actor_role, update_type, description, completion_pct, upload_id)
+      VALUES (?,?,?,?,?,?,?,?)
+    `).run(req.params.id, req.user.id, user.name, user.role, update_type, description, completion_pct || null, upload_id || null);
+    if (upload_id) db.prepare("UPDATE uploads SET entity_type='project', entity_id=? WHERE id=?").run(req.params.id, upload_id);
 
     if (completion_pct !== undefined) {
       db.prepare('UPDATE projects SET completion_pct=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')
@@ -216,7 +234,7 @@ router.post('/:id/updates', authenticate, authorize('officer','admin','contracto
     writeBlock({
       actor_id: req.user.id, actor_email: req.user.email,
       action_type: 'PROJECT_UPDATE', entity_type: 'project', entity_id: Number(req.params.id),
-      payload: { update_type, completion_pct },
+      payload: { update_type, completion_pct, upload_id: upload_id || undefined },
     });
 
     return res.status(201).json({ id: r.lastInsertRowid });
@@ -250,18 +268,7 @@ router.post('/:id/updates', authenticate, authorize('officer','admin','contracto
     return res.status(201).json({ id: obj.id });
   }
 
-  if (completion_pct !== undefined) {
-    db.prepare('UPDATE projects SET completion_pct=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')
-      .run(completion_pct, req.params.id);
-  }
-
-  writeBlock({
-    actor_id: req.user.id, actor_email: req.user.email,
-    action_type: 'PROJECT_UPDATE', entity_type: 'project', entity_id: Number(req.params.id),
-    payload: { update_type, completion_pct },
-  });
-
-  res.status(201).json({ id: r.lastInsertRowid });
+  return res.status(404).json({ error: 'Project not found' });
 }));
 
 module.exports = router;

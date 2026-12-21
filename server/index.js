@@ -25,6 +25,13 @@ const grievanceRoutes   = require('./routes/grievances');
 const documentRoutes    = require('./routes/documents');
 const analyticsRoutes   = require('./routes/analytics');
 const projectRoutes     = require('./routes/projects');
+const uploadRoutes      = require('./routes/uploads');
+const accountabilityRoutes = require('./routes/accountability');
+const worksRoutes       = require('./routes/works');
+const transparencyRoutes = require('./routes/transparency');
+const { runSla } = require('./services/escalation');
+const { enforceDebarments } = require('./services/contractors');
+const { signLegacyBlocks, anchorNow } = require('./services/ledger');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -49,6 +56,10 @@ app.use('/api/grievances',    grievanceRoutes);
 app.use('/api/documents',     documentRoutes);
 app.use('/api/analytics',     analyticsRoutes);
 app.use('/api/projects',      projectRoutes);
+app.use('/api/uploads',       uploadRoutes);
+app.use('/api/accountability', accountabilityRoutes);
+app.use('/api/works',         worksRoutes);
+app.use('/api',               transparencyRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -70,6 +81,9 @@ app.use((err, req, res, next) => {
 
 cron.schedule('*/15 * * * *', () => {
   try {
+    const sla = runSla();
+    if (sla.escalated.length) console.log('[CRON]', sla.escalated.length, 'file(s) auto-escalated');
+    enforceDebarments();
     const alerts = checkAnomalies();
     if (alerts.length > 0) console.log('[CRON]', alerts.length, 'alert(s) raised');
   } catch (e) {
@@ -77,8 +91,19 @@ cron.schedule('*/15 * * * *', () => {
   }
 });
 
+// Publish the ledger head hash outside the database once a day
+cron.schedule('5 0 * * *', () => { anchorNow().catch(e => console.error('[ANCHOR ERROR]', e.message)); });
+
 async function start() {
-  try { getDb(); await seed(); } catch (e) { console.error('[SEED ERROR]', e.message); }
+  try { getDb(); await seed(); } catch (e) { console.error('[SEED ERROR]', e.message, e.stack); }
+  try {
+    procurementRoutes.sealLegacyBids();
+    signLegacyBlocks();
+    runSla();
+    enforceDebarments();
+    checkAnomalies();
+    await anchorNow();
+  } catch (e) { console.error('[STARTUP TASKS ERROR]', e.message, e.stack); }
 
   app.listen(PORT, () => {
     console.log('Prajakeeya API running on http://localhost:' + PORT);

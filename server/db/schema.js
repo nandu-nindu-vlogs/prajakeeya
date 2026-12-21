@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, '..', 'prajakeeya.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'prajakeeya.db');
 let db;
 
 function getDb() {
@@ -11,6 +11,7 @@ function getDb() {
     db.pragma('foreign_keys = OFF'); // off during migration
     initSchema();
     runMigrations();
+    initV3Schema();
     db.pragma('foreign_keys = ON');
   }
   return db;
@@ -319,6 +320,298 @@ function runMigrations() {
     // alerts table missing resolved column — old schema
     try { db.exec('ALTER TABLE alerts ADD COLUMN resolved INTEGER DEFAULT 0'); } catch(_) {}
   }
+
+  // ── v3 columns (accountability / responsibility / transparency suite) ──────
+  const addCol = (table, col, def) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+    if (!cols.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  };
+  // Columns older databases may lack
+  addCol('bids', 'contractor_id', 'INTEGER');
+  addCol('bids', 'technical_score', 'REAL DEFAULT 0');
+  addCol('bids', 'is_winner', 'INTEGER DEFAULT 0');
+  addCol('tenders', 'category', "TEXT DEFAULT 'General'");
+  addCol('purchase_orders', 'match_status', 'TEXT');
+  addCol('purchase_orders', 'mismatch_reason', 'TEXT');
+  addCol('purchase_orders', 'paid_at', 'DATETIME');
+  addCol('users', 'supervisor_id', 'INTEGER');
+  addCol('users', 'is_dept_head', 'INTEGER DEFAULT 0');
+  addCol('users', 'ward', 'TEXT');
+  addCol('files', 'service_id', 'INTEGER');
+  addCol('files', 'escalation_level', 'INTEGER DEFAULT 0');
+  addCol('files', 'escalated_at', 'DATETIME');
+  addCol('files', 'original_officer_id', 'INTEGER');
+  addCol('files', 'rejection_code', 'TEXT');
+  addCol('files', 'closed_at', 'DATETIME');
+  addCol('bids', 'sealed_payload', 'TEXT');
+  addCol('bids', 'sealed', 'INTEGER DEFAULT 0');
+  addCol('bids', 'opened_at', 'DATETIME');
+  addCol('ledger', 'signature', 'TEXT');
+  addCol('projects', 'ward', 'TEXT');
+  addCol('projects', 'lat', 'REAL');
+  addCol('projects', 'lng', 'REAL');
+  addCol('projects', 'source', 'TEXT');
+  addCol('project_updates', 'upload_id', 'INTEGER');
+  addCol('project_updates', 'milestone_id', 'INTEGER');
+  addCol('project_objections', 'upheld', 'INTEGER DEFAULT 0');
+  addCol('purchase_orders', 'project_id', 'INTEGER');
+  addCol('purchase_orders', 'milestone_id', 'INTEGER');
+  addCol('goods_receipts', 'upload_id', 'INTEGER');
+  addCol('beneficiaries', 'ward', 'TEXT');
+  addCol('tenders', 'awarded_at', 'DATETIME');
+}
+
+function initV3Schema() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS uploads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      owner_id INTEGER REFERENCES users(id),
+      entity_type TEXT, entity_id INTEGER,
+      filename TEXT NOT NULL, original_name TEXT, mime TEXT, size INTEGER,
+      sha256 TEXT NOT NULL,
+      lat REAL, lng REAL, captured_at TEXT, gps_source TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS rejection_reasons (
+      code TEXT PRIMARY KEY,
+      title TEXT NOT NULL, title_kn TEXT NOT NULL,
+      rule_ref TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS services (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL, name_kn TEXT NOT NULL,
+      category TEXT NOT NULL,
+      dept_id INTEGER REFERENCES departments(id),
+      sla_hours INTEGER NOT NULL,
+      fee REAL DEFAULT 0,
+      documents_json TEXT DEFAULT '[]',
+      documents_kn_json TEXT DEFAULT '[]',
+      owner_role TEXT NOT NULL, owner_role_kn TEXT,
+      compensation_per_day REAL DEFAULT 20,
+      max_compensation REAL DEFAULT 500,
+      description TEXT, description_kn TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS delay_compensation (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      file_id INTEGER UNIQUE NOT NULL REFERENCES files(id),
+      citizen_id INTEGER REFERENCES users(id),
+      officer_id INTEGER REFERENCES users(id),
+      days_late INTEGER DEFAULT 0,
+      citizen_amount REAL DEFAULT 0,
+      officer_penalty REAL DEFAULT 0,
+      status TEXT DEFAULT 'accruing' CHECK(status IN ('accruing','payable','paid')),
+      paid_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS appeals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      file_id INTEGER NOT NULL REFERENCES files(id),
+      citizen_id INTEGER NOT NULL REFERENCES users(id),
+      original_officer_id INTEGER REFERENCES users(id),
+      appellate_officer_id INTEGER REFERENCES users(id),
+      grounds TEXT NOT NULL,
+      status TEXT DEFAULT 'pending' CHECK(status IN ('pending','upheld','overturned')),
+      decision_note TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      decided_at DATETIME
+    );
+
+    CREATE TABLE IF NOT EXISTS officer_ratings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      file_id INTEGER NOT NULL REFERENCES files(id),
+      citizen_id INTEGER NOT NULL REFERENCES users(id),
+      officer_id INTEGER NOT NULL REFERENCES users(id),
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      comment TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(file_id, citizen_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS whistleblower_tips (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      receipt_hash TEXT UNIQUE NOT NULL,
+      category TEXT NOT NULL,
+      dept_id INTEGER,
+      sealed_payload TEXT NOT NULL,
+      status TEXT DEFAULT 'received' CHECK(status IN ('received','under_investigation','action_taken','closed')),
+      public_note TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS delegations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      officer_id INTEGER NOT NULL REFERENCES users(id),
+      substitute_id INTEGER NOT NULL REFERENCES users(id),
+      start_date DATE NOT NULL, end_date DATE NOT NULL,
+      reason TEXT NOT NULL,
+      created_by INTEGER REFERENCES users(id),
+      revoked_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS project_milestones (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      seq INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      amount REAL NOT NULL DEFAULT 0,
+      due_date DATE,
+      status TEXT DEFAULT 'pending' CHECK(status IN ('pending','proof_submitted','verified','rejected','paid')),
+      proof_upload_id INTEGER REFERENCES uploads(id),
+      proof_note TEXT,
+      verified_by INTEGER REFERENCES users(id),
+      verified_at DATETIME,
+      inspection_note TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS contractor_debarments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      contractor_id INTEGER NOT NULL REFERENCES users(id),
+      reason TEXT NOT NULL,
+      automatic INTEGER DEFAULT 0,
+      start_date DATE NOT NULL, end_date DATE,
+      lifted_at DATETIME, lifted_by INTEGER,
+      created_by INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS beneficial_owners (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      contractor_id INTEGER NOT NULL REFERENCES users(id),
+      owner_name TEXT NOT NULL,
+      id_number TEXT,
+      share_pct REAL DEFAULT 0,
+      relation TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS social_audits (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ward TEXT NOT NULL,
+      title TEXT NOT NULL,
+      status TEXT DEFAULT 'open' CHECK(status IN ('open','closed')),
+      closes_on DATE,
+      created_by INTEGER REFERENCES users(id),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS social_audit_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      audit_id INTEGER NOT NULL REFERENCES social_audits(id),
+      item_type TEXT NOT NULL CHECK(item_type IN ('work','payment','beneficiary')),
+      ref_id INTEGER,
+      label TEXT NOT NULL,
+      amount REAL
+    );
+
+    CREATE TABLE IF NOT EXISTS social_audit_responses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_id INTEGER NOT NULL REFERENCES social_audit_items(id),
+      citizen_id INTEGER NOT NULL REFERENCES users(id),
+      verdict TEXT NOT NULL CHECK(verdict IN ('confirm','dispute')),
+      comment TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(item_id, citizen_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS pb_cycles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ward TEXT NOT NULL,
+      title TEXT NOT NULL,
+      total_amount REAL NOT NULL,
+      votes_per_citizen INTEGER DEFAULT 3,
+      status TEXT DEFAULT 'proposals' CHECK(status IN ('proposals','voting','closed')),
+      dept_id INTEGER REFERENCES departments(id),
+      created_by INTEGER REFERENCES users(id),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      closed_at DATETIME
+    );
+
+    CREATE TABLE IF NOT EXISTS pb_proposals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      cycle_id INTEGER NOT NULL REFERENCES pb_cycles(id),
+      citizen_id INTEGER REFERENCES users(id),
+      title TEXT NOT NULL, description TEXT,
+      cost REAL NOT NULL,
+      status TEXT DEFAULT 'submitted' CHECK(status IN ('submitted','selected','not_selected')),
+      project_id INTEGER REFERENCES projects(id),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS pb_votes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      proposal_id INTEGER NOT NULL REFERENCES pb_proposals(id),
+      cycle_id INTEGER NOT NULL REFERENCES pb_cycles(id),
+      citizen_id INTEGER NOT NULL REFERENCES users(id),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(proposal_id, citizen_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS representatives (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL, name_kn TEXT,
+      office TEXT NOT NULL,
+      constituency TEXT NOT NULL, constituency_kn TEXT,
+      party TEXT,
+      term_start DATE, term_end DATE
+    );
+
+    CREATE TABLE IF NOT EXISTS promises (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rep_id INTEGER NOT NULL REFERENCES representatives(id),
+      text TEXT NOT NULL, text_kn TEXT,
+      category TEXT,
+      made_on DATE,
+      target_date DATE,
+      source TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS promise_projects (
+      promise_id INTEGER NOT NULL REFERENCES promises(id),
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      PRIMARY KEY (promise_id, project_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS rep_funds (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rep_id INTEGER NOT NULL REFERENCES representatives(id),
+      fund TEXT NOT NULL,
+      fiscal_year INTEGER NOT NULL,
+      project_id INTEGER REFERENCES projects(id),
+      purpose TEXT,
+      sanctioned REAL NOT NULL DEFAULT 0,
+      released REAL NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS ledger_anchors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      anchor_date TEXT NOT NULL,
+      block_id INTEGER NOT NULL,
+      head_hash TEXT NOT NULL,
+      block_count INTEGER NOT NULL,
+      signature TEXT NOT NULL,
+      published_to TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER REFERENCES users(id),
+      channel TEXT NOT NULL DEFAULT 'sms',
+      message TEXT NOT NULL, message_kn TEXT,
+      status TEXT DEFAULT 'queued',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 }
 
 module.exports = { getDb };

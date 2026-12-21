@@ -3,8 +3,49 @@ const express = require('express');
 const { getDb } = require('../db/schema');
 const { authenticate, authorize } = require('../middleware/auth');
 const { writeBlock } = require('../services/ledger');
+const { seal, unseal } = require('../services/secrets');
+const { activeDebarment } = require('../services/contractors');
+const { contractorFlags } = require('../services/ownership');
+const crypto = require('crypto');
 
 const router = express.Router();
+
+/**
+ * Sealed bids: the amount, technical score and proposal are encrypted with
+ * AES-256-GCM (key outside the DB) the moment they are submitted. The plain
+ * columns hold placeholders until the bids are opened after the deadline.
+ */
+function openBids(db, tender, actor) {
+  const sealed = db.prepare('SELECT * FROM bids WHERE tender_id=? AND sealed=1').all(tender.id);
+  const upd = db.prepare('UPDATE bids SET amount=?, technical_score=?, proposal=?, sealed=0, revealed=1, opened_at=CURRENT_TIMESTAMP WHERE id=?');
+  const opened = [];
+  db.transaction(() => {
+    for (const b of sealed) {
+      const v = unseal(b.sealed_payload, 'BID_SEAL_KEY');
+      upd.run(v.amount, v.technical_score, v.proposal, b.id);
+      opened.push({ bid_id: b.id, vendor_name: b.vendor_name, amount: v.amount });
+    }
+  })();
+  if (opened.length) {
+    writeBlock({
+      actor_id: actor?.id, actor_email: actor?.email || 'system', action_type: 'BIDS_OPENED',
+      entity_type: 'tender', entity_id: tender.id, payload: { opened },
+    });
+  }
+  return opened.length;
+}
+
+/** Encrypt any bid still stored in plain text (bids created before sealing existed). */
+function sealLegacyBids() {
+  const db = getDb();
+  const rows = db.prepare(`SELECT b.* FROM bids b JOIN tenders t ON t.id=b.tender_id
+    WHERE b.sealed=0 AND b.revealed=0 AND t.status='open'`).all();
+  const upd = db.prepare("UPDATE bids SET sealed_payload=?, sealed=1, amount=0, technical_score=0, proposal='' WHERE id=?");
+  db.transaction(() => rows.forEach(b => upd.run(
+    seal({ amount: b.amount, technical_score: b.technical_score, proposal: b.proposal }, 'BID_SEAL_KEY'), b.id)))();
+  if (rows.length) console.log(`[BIDS] Sealed ${rows.length} legacy plain-text bid(s)`);
+  return rows.length;
+}
 
 // GET /api/tenders
 router.get('/', wrap((req, res) => {
@@ -42,15 +83,19 @@ router.get('/:id', wrap((req, res) => {
     WHERE b.tender_id = ? ORDER BY b.submitted_at ASC
   `).all(tender.id);
 
-  const reveal = now > deadline || tender.status !== 'open';
-  const sanitized = bids.map(b => ({
-    ...b,
-    amount:   reveal ? b.amount   : null,
-    proposal: reveal ? b.proposal : null,
-    technical_score: reveal ? b.technical_score : null,
-  }));
+  const sanitized = bids.map(b => {
+    const { sealed_payload, ...rest } = b;
+    const isSealed = b.sealed === 1;
+    return {
+      ...rest,
+      amount:   isSealed ? null : b.amount,
+      proposal: isSealed ? null : b.proposal,
+      technical_score: isSealed ? null : b.technical_score,
+      seal_commitment: sealed_payload ? crypto.createHash('sha256').update(sealed_payload).digest('hex').slice(0, 16) : null,
+    };
+  });
 
-  res.json({ ...tender, bids: sanitized });
+  res.json({ ...tender, deadline_passed: now > deadline, bids: sanitized });
 }));
 
 // POST /api/tenders — admin creates
@@ -88,22 +133,36 @@ router.post('/:id/bid', authenticate, authorize('contractor'), wrap((req, res) =
   const profile = db.prepare('SELECT * FROM contractor_profiles WHERE user_id=?').get(req.user.id);
   if (!profile) return res.status(400).json({ error: 'Complete your contractor profile before bidding' });
 
+  const debar = activeDebarment(req.user.id);
+  if (debar) return res.status(403).json({ error: 'You are barred from bidding', reason: debar.reason, until: debar.end_date });
+
+  const ownerFlags = contractorFlags(req.user.id);
+  if (ownerFlags.some(f => f.type === 'undeclared')) {
+    return res.status(400).json({ error: 'Declare your beneficial owners before bidding' });
+  }
+
   const existing = db.prepare('SELECT id FROM bids WHERE tender_id=? AND contractor_id=?').get(tender.id, req.user.id);
   if (existing) return res.status(409).json({ error: 'You have already submitted a bid for this tender' });
 
-  const result = db.prepare(
-    `INSERT INTO bids (tender_id, contractor_id, vendor_name, vendor_email, amount, technical_score, proposal)
-     VALUES (?,?,?,?,?,?,?)`
-  ).run(tender.id, req.user.id, profile.company_name, req.user.email,
-        parseFloat(amount), parseFloat(technical_score) || 0, proposal || '');
+  const amt = parseFloat(amount);
+  if (!(amt > 0)) return res.status(400).json({ error: 'amount must be a positive number' });
+  const sealed_payload = seal({ amount: amt, technical_score: parseFloat(technical_score) || 0, proposal: proposal || '' }, 'BID_SEAL_KEY');
+  const commitment = crypto.createHash('sha256').update(sealed_payload).digest('hex');
+  const conflict = ownerFlags.some(f => f.type === 'officer_link') ? 1 : 0;
 
+  const result = db.prepare(
+    `INSERT INTO bids (tender_id, contractor_id, vendor_name, vendor_email, amount, technical_score, proposal, sealed_payload, sealed, conflict_flag)
+     VALUES (?,?,?,?,0,0,'',?,1,?)`
+  ).run(tender.id, req.user.id, profile.company_name, req.user.email, sealed_payload, conflict);
+
+  // The ledger records only a commitment to the sealed bid, never the amount
   writeBlock({
     actor_id: req.user.id, actor_email: req.user.email,
     action_type: 'BID_SUBMIT', entity_type: 'bid', entity_id: result.lastInsertRowid,
-    payload: { tender_id: tender.id, vendor_name: profile.company_name, amount: parseFloat(amount) },
+    payload: { tender_id: tender.id, vendor_name: profile.company_name, sealed: true, commitment },
   });
 
-  res.status(201).json({ id: result.lastInsertRowid, message: 'Bid submitted and sealed until deadline' });
+  res.status(201).json({ id: result.lastInsertRowid, commitment: commitment.slice(0, 16), message: 'Bid encrypted and sealed until the deadline' });
 }));
 
 // POST /api/tenders/:id/award — admin auto-scores and awards
@@ -112,6 +171,10 @@ router.post('/:id/award', authenticate, authorize('admin'), wrap((req, res) => {
   const tender = db.prepare('SELECT * FROM tenders WHERE id = ?').get(req.params.id);
   if (!tender) return res.status(404).json({ error: 'Tender not found' });
   if (tender.status === 'awarded') return res.status(400).json({ error: 'Already awarded' });
+  if (new Date() < new Date(tender.deadline)) {
+    return res.status(400).json({ error: 'Bids stay sealed until the deadline. Award after ' + tender.deadline });
+  }
+  openBids(db, tender, req.user);
 
   const bids = db.prepare('SELECT * FROM bids WHERE tender_id = ? ORDER BY amount ASC').all(tender.id);
   if (bids.length === 0) return res.status(400).json({ error: 'No bids to evaluate' });
@@ -131,7 +194,7 @@ router.post('/:id/award', authenticate, authorize('admin'), wrap((req, res) => {
   }
 
   db.prepare('UPDATE bids SET is_winner=1 WHERE id=?').run(winner.id);
-  db.prepare("UPDATE tenders SET status='awarded', winner_bid_id=? WHERE id=?").run(winner.id, tender.id);
+  db.prepare("UPDATE tenders SET status='awarded', winner_bid_id=?, awarded_at=CURRENT_TIMESTAMP WHERE id=?").run(winner.id, tender.id);
 
   writeBlock({
     actor_id: req.user.id, actor_email: req.user.email,
@@ -140,6 +203,19 @@ router.post('/:id/award', authenticate, authorize('admin'), wrap((req, res) => {
   });
 
   res.json({ success: true, winner: { vendor_name: winner.vendor_name, amount: winner.amount, composite_score: maxScore } });
+}));
+
+// POST /api/tenders/:id/open — admin opens sealed bids once the deadline has passed
+router.post('/:id/open', authenticate, authorize('admin', 'auditor'), wrap((req, res) => {
+  const db = getDb();
+  const tender = db.prepare('SELECT * FROM tenders WHERE id = ?').get(req.params.id);
+  if (!tender) return res.status(404).json({ error: 'Tender not found' });
+  if (new Date() < new Date(tender.deadline)) {
+    return res.status(400).json({ error: 'Bids stay sealed until the deadline. Open after ' + tender.deadline });
+  }
+  const n = openBids(db, tender, req.user);
+  if (tender.status === 'open') db.prepare("UPDATE tenders SET status='closed' WHERE id=?").run(tender.id);
+  res.json({ success: true, opened: n });
 }));
 
 // GET /api/tenders/contractor/my-bids — contractor sees own bids
@@ -153,7 +229,13 @@ router.get('/contractor/my-bids', authenticate, authorize('contractor'), wrap((r
     WHERE b.contractor_id = ?
     ORDER BY b.submitted_at DESC
   `).all(req.user.id);
-  res.json(bids);
+  // A contractor may see their own sealed bid
+  res.json(bids.map(({ sealed_payload, ...b }) => {
+    if (b.sealed && sealed_payload) {
+      try { Object.assign(b, unseal(sealed_payload, 'BID_SEAL_KEY')); } catch { /* */ }
+    }
+    return b;
+  }));
 }));
 
 // GET /api/tenders/contractor/profile — get contractor profile
@@ -191,3 +273,5 @@ router.put('/contractor/profile', authenticate, authorize('contractor'), wrap((r
 }));
 
 module.exports = router;
+module.exports.sealLegacyBids = sealLegacyBids;
+module.exports.openBids = openBids;

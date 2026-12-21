@@ -18,3 +18,8 @@ client/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets, evidence files and ledger anchors stay out of git
+server/keys/
+server/uploads/
+server/anchors/

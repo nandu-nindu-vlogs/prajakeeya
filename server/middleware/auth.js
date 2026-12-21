@@ -33,4 +33,15 @@ function sign(user) {
   );
 }
 
-module.exports = { authenticate, authorize, sign };
+function verifyToken(token) {
+  try { return jwt.verify(token, JWT_SECRET); } catch { return null; }
+}
+
+// Attaches req.user when a valid token is present, but never blocks.
+function optionalAuth(req, res, next) {
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer ')) req.user = verifyToken(header.slice(7)) || undefined;
+  next();
+}
+
+module.exports = { authenticate, authorize, sign, verifyToken, optionalAuth };
