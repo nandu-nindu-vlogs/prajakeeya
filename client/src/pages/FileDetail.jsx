@@ -148,7 +148,7 @@ export default function FileDetail() {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <Typography variant="caption" sx={{ color: '#94A3B8', fontFamily: 'monospace' }}>{t("FILE #")}{file.id}</Typography>
                 <Chip label={t(sc.label)} size="small" sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700 }} />
-                <Chip label={file.priority} size="small" variant="outlined" sx={{ textTransform: 'capitalize', fontWeight: 600 }} />
+                <Chip label={t(file.priority)} size="small" variant="outlined" sx={{ textTransform: 'capitalize', fontWeight: 600 }} />
               </Box>
               <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{file.title}</Typography>
               <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>{file.category} · {file.dept_name}</Typography>

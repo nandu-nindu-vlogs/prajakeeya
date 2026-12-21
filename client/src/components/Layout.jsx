@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
   Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-  Typography, Avatar, Chip, Divider, IconButton, Tooltip, Button, alpha
+  Typography, Avatar, Chip, Divider, IconButton, Tooltip, Button, alpha, useMediaQuery
 } from '@mui/material';
 import {
   Dashboard, Folder, People, AccountBalance, Gavel, Assessment,
@@ -130,7 +130,13 @@ export default function Layout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Start collapsed by default to improve mobile initial view
-  const [open, setOpen] = useState(false);
+  const isMobile = useMediaQuery('(max-width:899px)');
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  // On phones the sidebar is a slide-in drawer that always shows labels.
+  const open = isMobile ? true : desktopOpen;
+  const setOpen = (f) => (isMobile ? setMobileOpen(f) : setDesktopOpen(f));
+  const go = (path) => { navigate(path); setMobileOpen(false); };
 
   const navItems = user ? (NAV[user.role] || NAV.citizen) : NAV.public;
   const roleColor = ROLE_COLORS[user?.role] || NAVY;
@@ -178,7 +184,7 @@ export default function Layout() {
           return (
             <ListItem key={item.path} disablePadding sx={{ mb: 0.25 }}>
               <ListItemButton
-                onClick={() => navigate(item.path)}
+                onClick={() => go(item.path)}
                 sx={{
                   position: 'relative',
                   borderRadius: 1.5,
@@ -237,12 +243,12 @@ export default function Layout() {
     return (
       <Box sx={{ minHeight: '100vh', bgcolor: '#FCFAF5', display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ position: 'sticky', top: 0, zIndex: 10, bgcolor: NAVY, borderBottom: '4px solid', borderImage: 'linear-gradient(90deg, #F5B800 50%, #C8102E 50%) 1' }}>
-          <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 1.5, md: 3 }, py: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 1, md: 3 }, py: 1, display: 'flex', flexWrap: { xs: 'wrap', md: 'nowrap' }, alignItems: 'center', columnGap: { xs: 1, md: 2 }, rowGap: 1 }}>
             <Box onClick={() => navigate('/login')} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, cursor: 'pointer', flexShrink: 0 }}>
               <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: 36, height: 36 }} />
               <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: 18, display: { xs: 'none', sm: 'block' } }}>{t("Prajakeeya")}</Typography>
             </Box>
-            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', gap: 0.5, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+            <Box sx={{ flex: { xs: '1 0 100%', md: 1 }, order: { xs: 3, md: 0 }, minWidth: 0, display: 'flex', gap: 0.5, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
               {navItems.map(item => {
                 const active = pathname === item.path;
                 return (
@@ -254,9 +260,9 @@ export default function Layout() {
                 );
               })}
             </Box>
-            <Box sx={{ bgcolor: '#fff', borderRadius: 2, flexShrink: 0 }}><LangToggle sx={{ ml: 0 }} /></Box>
-            <Button variant="contained" color="secondary" size="small" startIcon={<LoginIcon />} onClick={() => navigate('/login')} sx={{ flexShrink: 0, py: 0.75 }}>
-              {t("Sign In")}
+            <Box sx={{ bgcolor: '#fff', borderRadius: 2, flexShrink: 0, ml: { xs: 'auto', md: 0 } }}><LangToggle sx={{ ml: 0 }} /></Box>
+            <Button variant="contained" color="secondary" size="small" onClick={() => navigate('/login')} sx={{ flexShrink: 0, py: 0.75, minWidth: 0, px: { xs: 1, sm: 2 } }}>
+              <LoginIcon fontSize="small" /><Box component="span" sx={{ ml: 0.75, display: { xs: 'none', sm: 'inline' } }}>{t("Sign In")}</Box>
             </Button>
           </Box>
         </Box>
@@ -270,9 +276,12 @@ export default function Layout() {
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#FCFAF5' }}>
       <Drawer
-        variant="permanent"
+        variant={isMobile ? 'temporary' : 'permanent'}
+        open={isMobile ? mobileOpen : true}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
         sx={{
-          width: open ? DRAWER : 64,
+          width: isMobile ? 0 : open ? DRAWER : 64,
           flexShrink: 0,
           '& .MuiDrawer-paper': { width: open ? DRAWER : 64, boxSizing: 'border-box', bgcolor: NAVY, overflow: 'hidden', transition: 'width 0.2s', border: 'none', borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' },
         }}
@@ -280,14 +289,15 @@ export default function Layout() {
         {drawerContent}
       </Drawer>
 
-      <Box sx={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         {/* Top bar */}
         <Box sx={{ position: 'sticky', top: 0, zIndex: 10, bgcolor: '#fff', borderBottom: '3px solid', borderImage: 'linear-gradient(90deg, #F5B800 50%, #C8102E 50%) 1',
           px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconButton size="small" onClick={() => setOpen(o => !o)}>
-            {open ? <ChevronLeft fontSize="small" /> : <Menu fontSize="small" />}
+          <IconButton size="small" onClick={() => setOpen(o => !o)} aria-label="menu">
+            {open && !isMobile ? <ChevronLeft fontSize="small" /> : <Menu fontSize="small" />}
           </IconButton>
-          <Typography variant="caption" sx={{ color: '#94A3B8', ml: 1 }}>
+          {isMobile && <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: 28, height: 28 }} />}
+          <Typography variant="caption" sx={{ color: '#94A3B8', ml: 1, display: { xs: 'none', sm: 'block' } }}>
             {new Date().toLocaleDateString(LOCALE, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -297,7 +307,7 @@ export default function Layout() {
           </Box>
         </Box>
 
-        <Box sx={{ flex: 1, overflow: 'auto' }}>
+        <Box sx={{ flex: 1, overflow: 'auto', minWidth: 0 }}>
           <Outlet />
         </Box>
       </Box>

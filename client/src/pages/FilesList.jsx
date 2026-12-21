@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { getFiles } from '../api';
 import { useAuth } from '../context/AuthContext';
 
-import { t, LOCALE } from '../i18n';
+import { t, LOCALE , isKn as isKnLang } from '../i18n';
 const NAVY = '#141414';
 
 const STATUS_COLORS = {
@@ -111,7 +111,7 @@ export default function FilesList() {
                         <Typography variant="subtitle1" sx={{ fontWeight: 700, color: NAVY }}>{f.title}</Typography>
                         <Typography variant="caption" color="text.secondary">{f.category} · #{f.id}</Typography>
                       </Box>
-                      <Chip label={f.status.replace('_', ' ')} size="small"
+                      <Chip label={isKnLang ? t(f.status) : f.status.replace('_', ' ')} size="small"
                         sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700, border: `1px solid ${sc.color}33` }} />
                     </Box>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>

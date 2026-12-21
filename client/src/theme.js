@@ -1,11 +1,16 @@
-import { createTheme, alpha } from '@mui/material/styles';
+import { createTheme, responsiveFontSizes, alpha } from '@mui/material/styles';
+import { isKn } from './i18n';
+
+const FONT = isKn
+  ? '"Noto Sans Kannada", "Inter", system-ui, sans-serif'
+  : '"Inter", "Noto Sans Kannada", "Roboto", system-ui, sans-serif';
 
 export const NAVY = '#141414';
 export const TEAL = '#C8102E'; // Karnataka flag red
 export const RED = '#C8102E';
 export const GOLD = '#F5B800';
 
-export const theme = createTheme({
+export const theme = responsiveFontSizes(createTheme({
   palette: {
     mode: 'light',
     primary: { main: NAVY, light: '#2B2B2B', dark: '#000000', contrastText: '#FFFFFF' },
@@ -19,7 +24,7 @@ export const theme = createTheme({
     divider: '#E8E1D2',
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", system-ui, sans-serif',
+    fontFamily: FONT,
     h1: { fontWeight: 800, letterSpacing: '-0.025em' },
     h2: { fontWeight: 700, letterSpacing: '-0.02em' },
     h3: { fontWeight: 700, letterSpacing: '-0.015em' },
@@ -106,6 +111,17 @@ export const theme = createTheme({
         },
       },
     },
+    // Tables scroll sideways on small screens instead of squeezing the page
+    MuiTable: {
+      styleOverrides: {
+        root: { '@media (max-width: 900px)': { display: 'block', overflowX: 'auto', whiteSpace: 'nowrap', WebkitOverflowScrolling: 'touch' } },
+      },
+    },
+    MuiTableContainer: { styleOverrides: { root: { overflowX: 'auto' } } },
+    MuiDialog: {
+      styleOverrides: { paper: { '@media (max-width: 600px)': { margin: 12, width: 'calc(100% - 24px)', maxHeight: 'calc(100% - 24px)' } } },
+    },
+    MuiTabs: { defaultProps: { variant: 'scrollable', scrollButtons: 'auto', allowScrollButtonsMobile: true } },
     MuiTableCell: {
       styleOverrides: {
         root: { borderBottom: '1px solid #F7F3EA', fontSize: 14 },
@@ -133,4 +149,4 @@ export const theme = createTheme({
       },
     },
   },
-});
+}));

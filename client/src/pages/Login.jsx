@@ -73,7 +73,7 @@ export default function Login() {
         </Box>
 
         <Card elevation={0} sx={{ borderRadius: 4, border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)' }}>
-          <CardContent sx={{ p: 4 }}>
+          <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
             <Typography variant="h6" sx={{ color: 'white', fontWeight: 700, mb: 3 }}>{t("Sign in to your account")}</Typography>
             {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
 
@@ -110,7 +110,7 @@ export default function Login() {
                           {acc.desc}
                         </Typography>
                       </Box>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 10, flexShrink: 0 }}>
+                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 10, flexShrink: 0, display: { xs: 'none', sm: 'block' } }}>
                         {acc.email}
                       </Typography>
                     </Box>

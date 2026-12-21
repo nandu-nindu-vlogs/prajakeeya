@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { getOfficerDashboard, getFiles, actionFile } from '../api';
 import { useAuth } from '../context/AuthContext';
 
-import { t, LOCALE } from '../i18n';
+import { t, LOCALE , isKn as isKnLang } from '../i18n';
 const NAVY = '#141414';
 const GOLD = '#F5B800';
 
@@ -140,7 +140,7 @@ export default function OfficerDashboard() {
                         <TableCell><Typography variant="caption">{f.citizen_name || '—'}</Typography></TableCell>
                         <TableCell><Typography variant="caption">{f.category}</Typography></TableCell>
                         <TableCell>
-                          <Chip label={f.status.replace('_',' ')} size="small"
+                          <Chip label={isKnLang ? t(f.status) : f.status.replace('_',' ')} size="small"
                             sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700 }} />
                         </TableCell>
                         <TableCell>
