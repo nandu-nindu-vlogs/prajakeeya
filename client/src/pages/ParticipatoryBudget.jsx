@@ -78,7 +78,7 @@ export default function ParticipatoryBudget() {
                 <Alert severity="info" sx={{ mb: 2 }}>{t('Votes used')}: {cur.my_votes.length}/{cur.votes_per_citizen}. {t('Click a vote again to take it back.')}</Alert>
               )}
               {cur.proposals.map(p => (
-                <Box key={p.id} sx={{ py: 1.5, borderBottom: '1px solid #F1F5F9' }}>
+                <Box key={p.id} sx={{ py: 1.5, borderBottom: '1px solid #F7F3EA' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
                     <Box sx={{ flex: 1, minWidth: 240 }}>
                       <Typography sx={{ fontWeight: 700 }}>{p.title} {p.status !== 'submitted' && <StatusChip status={p.status} />}</Typography>

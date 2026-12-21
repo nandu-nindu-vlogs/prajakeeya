@@ -13,15 +13,15 @@ import { getGrievance, respondGrievance, escalateGrievance } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_CONFIG = {
-  open: { color: '#0891B2', label: t("Open"), bg: '#E0F2FE' },
+  open: { color: '#C8102E', label: t("Open"), bg: '#FDE8EA' },
   in_progress: { color: '#D97706', label: t("In Progress"), bg: '#FEF3C7' },
-  resolved: { color: '#059669', label: t("Resolved"), bg: '#D1FAE5' },
+  resolved: { color: '#1B5E20', label: t("Resolved"), bg: '#E3F1E4' },
   escalated: { color: '#DC2626', label: t("Escalated"), bg: '#FEE2E2' },
-  closed: { color: '#64748B', label: t("Closed"), bg: '#F1F5F9' },
+  closed: { color: '#64748B', label: t("Closed"), bg: '#F7F3EA' },
 };
 
 const ACTION_ICONS = {
@@ -33,8 +33,8 @@ const ACTION_ICONS = {
 };
 
 const ACTION_COLORS = {
-  FILED: '#0891B2', RESPONDED: '#D97706', ASSIGNED: '#8B5CF6',
-  ESCALATED: '#DC2626', RESOLVED: '#059669',
+  FILED: '#C8102E', RESPONDED: '#D97706', ASSIGNED: '#A52A2A',
+  ESCALATED: '#DC2626', RESOLVED: '#1B5E20',
 };
 
 export default function GrievanceDetail() {
@@ -93,7 +93,7 @@ export default function GrievanceDetail() {
       {msg && <Alert severity={msg.type} sx={{ mb: 3 }} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
       {/* Header */}
-      <Card sx={{ mb: 3, border: grievance.sla_breached ? '1px solid #FCA5A5' : '1px solid #E2E8F0' }}>
+      <Card sx={{ mb: 3, border: grievance.sla_breached ? '1px solid #FCA5A5' : '1px solid #E8E1D2' }}>
         <CardContent sx={{ p: 3 }}>
           {grievance.sla_breached && (
             <Alert severity="error" icon={<Warning />} sx={{ mb: 2 }}>
@@ -103,24 +103,24 @@ export default function GrievanceDetail() {
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 2 }}>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#0891B2', fontWeight: 700, fontSize: 13 }}>
+                <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#C8102E', fontWeight: 700, fontSize: 13 }}>
                   {grievance.ticket_id}
                 </Typography>
                 <Chip label={sc.label} size="small" sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700 }} />
-                <Chip label={grievance.priority} size="small" sx={{ textTransform: 'capitalize', bgcolor: grievance.priority === 'critical' ? '#EDE9FE' : '#F1F5F9', color: grievance.priority === 'critical' ? '#7C3AED' : '#64748B', fontWeight: 700 }} />
+                <Chip label={grievance.priority} size="small" sx={{ textTransform: 'capitalize', bgcolor: grievance.priority === 'critical' ? '#F6E3E3' : '#F7F3EA', color: grievance.priority === 'critical' ? '#8B1A1A' : '#64748B', fontWeight: 700 }} />
               </Box>
               <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{grievance.subject}</Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap">
               {canRespond && <Button variant="contained" size="small" onClick={() => setShowReply(true)}
-                sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>{t("Respond")}</Button>}
+                sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>{t("Respond")}</Button>}
               {canRespond && grievance.status !== 'escalated' && (
                 <Button size="small" variant="outlined" color="error" onClick={handleEscalate}>{t("Escalate")}</Button>
               )}
             </Stack>
           </Box>
 
-          <Typography variant="body2" sx={{ color: '#374151', lineHeight: 1.8, mb: 2, bgcolor: '#F8FAFC', p: 2, borderRadius: 2 }}>
+          <Typography variant="body2" sx={{ color: '#374151', lineHeight: 1.8, mb: 2, bgcolor: '#FCFAF5', p: 2, borderRadius: 2 }}>
             {grievance.description}
           </Typography>
 
@@ -132,7 +132,7 @@ export default function GrievanceDetail() {
             <Box><Typography variant="caption" color="text.secondary">{t("Filed on")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{new Date(grievance.created_at).toLocaleString(LOCALE)}</Typography></Box>
             <Box><Typography variant="caption" color="text.secondary">{t("SLA")}</Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, color: grievance.sla_breached ? '#DC2626' : '#059669' }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, color: grievance.sla_breached ? '#DC2626' : '#1B5E20' }}>
                 {grievance.sla_breached ? `${grievance.hours_elapsed}h elapsed (BREACHED)` : `${Math.max(0, grievance.sla_hours - grievance.hours_elapsed)}h remaining`}
               </Typography></Box>
             {grievance.assigned_name && <Box><Typography variant="caption" color="text.secondary">{t("Assigned to")}</Typography>
@@ -155,7 +155,7 @@ export default function GrievanceDetail() {
                     <Avatar sx={{ bgcolor: alpha(color, 0.12), color, width: 36, height: 36 }}>
                       {ACTION_ICONS[update.action] || <Campaign fontSize="small" />}
                     </Avatar>
-                    {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: '#F1F5F9', mt: 1 }} />}
+                    {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: '#F7F3EA', mt: 1 }} />}
                   </Box>
                   <Box sx={{ flex: 1, pb: isLast ? 0 : 2 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
@@ -169,7 +169,7 @@ export default function GrievanceDetail() {
                       </Typography>
                     </Box>
                     {update.note && (
-                      <Box sx={{ bgcolor: '#F8FAFC', border: '1px solid #F1F5F9', borderRadius: 2, p: 1.5 }}>
+                      <Box sx={{ bgcolor: '#FCFAF5', border: '1px solid #F7F3EA', borderRadius: 2, p: 1.5 }}>
                         <Typography variant="body2" sx={{ color: '#374151', lineHeight: 1.6 }}>{update.note}</Typography>
                       </Box>
                     )}
@@ -212,7 +212,7 @@ export default function GrievanceDetail() {
                 <Button onClick={() => setShowReply(false)}>{t("Cancel")}</Button>
                 <Button variant="contained" onClick={handleRespond} disabled={responding || !replyForm.note}
                   startIcon={responding ? <CircularProgress size={16} /> : <Send />}
-                  sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+                  sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
                   {responding ? t("Submitting...") : t("Submit Response")}
                 </Button>
               </Stack>

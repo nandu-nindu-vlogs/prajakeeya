@@ -54,7 +54,7 @@ export default function Navbar() {
   const roleInfo = user ? ROLE_LABELS[user.role] : null;
 
   return (
-    <nav className="bg-[#0D1B2A] text-white shadow-lg sticky top-0 z-50">
+    <nav className="bg-[#141414] text-white shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
         <Link to="/" className="flex items-center gap-2">
           <span className="text-2xl">🏛</span>

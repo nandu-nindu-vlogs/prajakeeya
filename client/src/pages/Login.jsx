@@ -9,14 +9,14 @@ import { useAuth } from '../context/AuthContext';
 import LangToggle from '../components/LangToggle';
 
 import { t } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const DEMO_ACCOUNTS = [
-  { role: 'Citizen',    roleKn: 'ನಾಗರಿಕ',        email: 'citizen1@gmail.com',       password: 'citizen123',    color: '#10B981', desc: t("Apply, track & query projects") },
-  { role: 'Officer',    roleKn: 'ಅಧಿಕಾರಿ',         email: 'officer1@prajakeeya.gov',  password: 'officer123',    color: '#0891B2', desc: t("Approve files & manage welfare") },
+  { role: 'Citizen',    roleKn: 'ನಾಗರಿಕ',        email: 'citizen1@gmail.com',       password: 'citizen123',    color: '#2E7D32', desc: t("Apply, track & query projects") },
+  { role: 'Officer',    roleKn: 'ಅಧಿಕಾರಿ',         email: 'officer1@prajakeeya.gov',  password: 'officer123',    color: '#C8102E', desc: t("Approve files & manage welfare") },
   { role: 'Admin',      roleKn: 'ನಿರ್ವಾಹಕ',         email: 'admin@prajakeeya.gov',     password: 'admin123',      color: GOLD,      desc: t("Full system access & tenders") },
-  { role: 'Auditor',    roleKn: 'ಲೆಕ್ಕ ಪರಿಶೀಲಕ',    email: 'auditor@prajakeeya.gov',   password: 'auditor123',    color: '#8B5CF6', desc: t("Analytics, ledger & fraud") },
+  { role: 'Auditor',    roleKn: 'ಲೆಕ್ಕ ಪರಿಶೀಲಕ',    email: 'auditor@prajakeeya.gov',   password: 'auditor123',    color: '#A52A2A', desc: t("Analytics, ledger & fraud") },
   { role: 'Contractor', roleKn: 'ಗುತ್ತಿಗೆದಾರ',       email: 'contractor1@gmail.com',    password: 'contractor123', color: '#EF4444', desc: t("Bid on tenders & manage projects") },
 ];
 
@@ -58,7 +58,7 @@ export default function Login() {
   return (
     <Box sx={{
       minHeight: '100vh',
-      background: `linear-gradient(135deg, ${NAVY} 0%, #1E3A5F 50%, #0D2B45 100%)`,
+      background: `linear-gradient(135deg, #000 0%, #141414 55%, #2a0a0e 100%)`,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       px: 2, py: 4,
     }}>
@@ -68,11 +68,8 @@ export default function Login() {
       <Box sx={{ width: '100%', maxWidth: 480, position: 'relative', zIndex: 1 }}>
         {/* Header */}
         <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, borderRadius: 3, background: `linear-gradient(135deg, ${GOLD}, #D97706)`, mb: 2, boxShadow: `0 8px 32px rgba(245,158,11,0.4)` }}>
-            <Shield sx={{ color: NAVY, fontSize: 32 }} />
-          </Box>
-          <Typography variant="h4" sx={{ color: 'white', fontWeight: 800, letterSpacing: '-0.02em' }}>{t("Prajakeeya")}</Typography>
-          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.55)', mt: 0.5 }}>{t("ಪ್ರಜಾಕೀಯ · Zero-Corruption Digital Governance")}</Typography>
+          <Box component="img" src="/logo-wordmark.jpg" alt="ಪ್ರಜಾಕೀಯ" sx={{ width: '100%', maxWidth: 360, borderRadius: 2, display: 'block', mx: 'auto', mb: 1 }} />
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.55)', mt: 0.5 }}>{t("Zero-Corruption Digital Governance")}</Typography>
         </Box>
 
         <Card elevation={0} sx={{ borderRadius: 4, border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)' }}>
@@ -87,7 +84,7 @@ export default function Login() {
                   InputProps={{ endAdornment: <InputAdornment position="end"><IconButton onClick={() => setShowPwd(!showPwd)} sx={{ color: 'rgba(255,255,255,0.4)' }}>{showPwd ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}</IconButton></InputAdornment> }} />
                 <Button type="submit" variant="contained" size="large" fullWidth disabled={loading}
                   startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <LoginIcon />}
-                  sx={{ background: `linear-gradient(135deg, ${GOLD}, #D97706)`, color: NAVY, fontWeight: 700, py: 1.5, fontSize: 15 }}>
+                  sx={{ background: `linear-gradient(135deg, #FFD54A, ${GOLD})`, color: '#000', fontWeight: 700, py: 1.5, fontSize: 15 }}>
                   {loading ? t("Signing in...") : t("Sign In")}
                 </Button>
               </Stack>

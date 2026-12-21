@@ -9,8 +9,8 @@ import { useAuth } from '../context/AuthContext';
 import { register } from '../api';
 
 import { t } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const inputSx = {
   '& .MuiOutlinedInput-root': {
@@ -56,7 +56,7 @@ export default function Register() {
   return (
     <Box sx={{
       minHeight: '100vh',
-      background: `linear-gradient(135deg, ${NAVY} 0%, #1E3A5F 50%, #0D2B45 100%)`,
+      background: `linear-gradient(135deg, ${NAVY} 0%, #2B2B2B 50%, #1F1F1F 100%)`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', px: 2, py: 4,
     }}>
       <Box sx={{ width: '100%', maxWidth: 520, position: 'relative', zIndex: 1 }}>

@@ -2,8 +2,8 @@ import React from 'react';
 import { Box, Typography, Card, CardContent, Chip, Alert } from '@mui/material';
 import { t, LOCALE } from '../i18n';
 
-export const NAVY = '#0D1B2A';
-export const GOLD = '#F59E0B';
+export const NAVY = '#141414';
+export const GOLD = '#F5B800';
 
 export const inr = (n) => (n == null ? '—' : '₹' + Math.round(Number(n)).toLocaleString(LOCALE));
 export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -37,13 +37,13 @@ export function Stat({ label, value, color = NAVY, sub }) {
 }
 
 const STATUS_COLORS = {
-  pending: '#D97706', proof_submitted: '#0891B2', verified: '#059669', rejected: '#DC2626', paid: '#7C3AED',
-  accruing: '#D97706', payable: '#DC2626', upheld: '#DC2626', overturned: '#059669',
-  received: '#0891B2', under_investigation: '#D97706', action_taken: '#059669', closed: '#64748B',
-  open: '#059669', proposals: '#0891B2', voting: '#D97706', selected: '#059669', not_selected: '#64748B', submitted: '#0891B2',
-  fulfilled: '#059669', in_progress: '#0891B2', delayed: '#D97706', broken: '#DC2626', not_started: '#64748B',
+  pending: '#D97706', proof_submitted: '#8A6100', verified: '#1B5E20', rejected: '#DC2626', paid: '#8B1A1A',
+  accruing: '#D97706', payable: '#DC2626', upheld: '#DC2626', overturned: '#1B5E20',
+  received: '#C8102E', under_investigation: '#D97706', action_taken: '#1B5E20', closed: '#64748B',
+  open: '#1B5E20', proposals: '#C8102E', voting: '#D97706', selected: '#1B5E20', not_selected: '#64748B', submitted: '#8A6100',
+  fulfilled: '#1B5E20', in_progress: '#C8102E', delayed: '#D97706', broken: '#DC2626', not_started: '#64748B',
   high: '#DC2626', medium: '#D97706', low: '#64748B', critical: '#991B1B',
-  confirm: '#059669', dispute: '#DC2626',
+  confirm: '#1B5E20', dispute: '#DC2626',
 };
 
 export const STATUS_LABELS = {

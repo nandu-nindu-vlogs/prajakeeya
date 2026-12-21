@@ -14,8 +14,8 @@ import { useAuth } from '../context/AuthContext';
 import LangToggle from './LangToggle';
 import { t, LOCALE } from '../i18n';
 
-const NAVY   = '#0D1B2A';
-const GOLD   = '#F59E0B';
+const NAVY   = '#141414';
+const GOLD   = '#F5B800';
 const DRAWER = 220;
 
 // Navigation items by role
@@ -109,11 +109,11 @@ NAV.public = [
 ];
 
 const ROLE_COLORS = {
-  citizen:    '#0891B2',
-  officer:    '#8B5CF6',
+  citizen:    '#C8102E',
+  officer:    '#A52A2A',
   admin:      '#EF4444',
   auditor:    GOLD,
-  contractor: '#10B981',
+  contractor: '#2E7D32',
 };
 
 const ROLE_LABELS = {
@@ -135,14 +135,14 @@ export default function Layout() {
   const roleColor = ROLE_COLORS[user?.role] || NAVY;
 
   const drawerContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: NAVY }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: NAVY, borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' }}>
       {/* Logo */}
       <Box sx={{ p: 2.5, pb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar sx={{ bgcolor: GOLD, color: NAVY, width: 36, height: 36, fontWeight: 800, fontSize: 14 }}>ಪ್ರ</Avatar>
+          <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: 40, height: 40 }} />
           {open && (
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>{t("Prajakeeya")}</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: GOLD, lineHeight: 1.1 }}>{t("Prajakeeya")}</Typography>
               <Typography variant="caption" sx={{ color: '#94A3B8', lineHeight: 1 }}>{t("Zero-Corruption Governance")}</Typography>
             </Box>
           )}
@@ -228,7 +228,7 @@ export default function Layout() {
   );
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#F8FAFC' }}>
+    <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#FCFAF5' }}>
       <Drawer
         variant="permanent"
         sx={{
@@ -242,7 +242,7 @@ export default function Layout() {
 
       <Box sx={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         {/* Top bar */}
-        <Box sx={{ position: 'sticky', top: 0, zIndex: 10, bgcolor: '#fff', borderBottom: '1px solid #E2E8F0',
+        <Box sx={{ position: 'sticky', top: 0, zIndex: 10, bgcolor: '#fff', borderBottom: '3px solid', borderImage: 'linear-gradient(90deg, #F5B800 50%, #C8102E 50%) 1',
           px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
           <IconButton size="small" onClick={() => setOpen(o => !o)}>
             {open ? <ChevronLeft fontSize="small" /> : <Menu fontSize="small" />}
@@ -251,8 +251,8 @@ export default function Layout() {
             {new Date().toLocaleDateString(LOCALE, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Shield sx={{ fontSize: 14, color: '#10B981' }} />
-            <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 600, display: { xs: 'none', sm: 'block' } }}>{t("Immutable Ledger Active")}</Typography>
+            <Shield sx={{ fontSize: 14, color: '#2E7D32' }} />
+            <Typography variant="caption" sx={{ color: '#2E7D32', fontWeight: 600, display: { xs: 'none', sm: 'block' } }}>{t("Immutable Ledger Active")}</Typography>
             <LangToggle />
           </Box>
         </Box>

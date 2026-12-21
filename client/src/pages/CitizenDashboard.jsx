@@ -14,16 +14,16 @@ import { useAuth } from '../context/AuthContext';
 import { getFiles, getMyDocuments, getGrievances } from '../api';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_CONFIG = {
-  submitted: { label: t("Submitted"), color: '#0891B2', bg: '#E0F2FE', icon: <HourglassEmpty fontSize="small" /> },
+  submitted: { label: t("Submitted"), color: '#8A6100', bg: '#FFF4CC', icon: <HourglassEmpty fontSize="small" /> },
   under_review: { label: t("Under Review"), color: '#D97706', bg: '#FEF3C7', icon: <Schedule fontSize="small" /> },
-  approved: { label: t("Approved"), color: '#059669', bg: '#D1FAE5', icon: <CheckCircle fontSize="small" /> },
+  approved: { label: t("Approved"), color: '#1B5E20', bg: '#E3F1E4', icon: <CheckCircle fontSize="small" /> },
   rejected: { label: t("Rejected"), color: '#DC2626', bg: '#FEE2E2', icon: <Error fontSize="small" /> },
-  escalated: { label: t("Escalated"), color: '#7C3AED', bg: '#EDE9FE', icon: <TrendingUp fontSize="small" /> },
-  closed: { label: t("Closed"), color: '#64748B', bg: '#F1F5F9', icon: <CheckCircle fontSize="small" /> },
+  escalated: { label: t("Escalated"), color: '#8B1A1A', bg: '#F6E3E3', icon: <TrendingUp fontSize="small" /> },
+  closed: { label: t("Closed"), color: '#64748B', bg: '#F7F3EA', icon: <CheckCircle fontSize="small" /> },
 };
 
 function KPICard({ label, labelKn, value, icon, color, sublabel }) {
@@ -120,34 +120,34 @@ export default function CitizenDashboard() {
       {/* Quick actions */}
       <Box sx={{ display: 'flex', gap: 2, mb: 4, flexWrap: 'wrap' }}>
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/submit')}
-          sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)`, py: 1.2, px: 3 }}>
+          sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)`, py: 1.2, px: 3 }}>
          {t("New Application")}
         </Button>
-        <Button variant="contained" startIcon={<Bolt sx={{ color: '#10B981' }} />} onClick={() => navigate('/documents')}
-          sx={{ background: `linear-gradient(135deg, #10B981, #059669)`, py: 1.2, px: 3 }}>
+        <Button variant="contained" startIcon={<Bolt sx={{ color: '#2E7D32' }} />} onClick={() => navigate('/documents')}
+          sx={{ background: `linear-gradient(135deg, #2E7D32, #1B5E20)`, py: 1.2, px: 3 }}>
          {t("Get Instant Document")}
         </Button>
         <Button variant="outlined" startIcon={<Campaign />} onClick={() => navigate('/grievances')}
-          sx={{ borderColor: '#E2E8F0', color: NAVY, py: 1.2, px: 3 }}>
+          sx={{ borderColor: '#E8E1D2', color: NAVY, py: 1.2, px: 3 }}>
          {t("File Grievance")}
         </Button>
       </Box>
 
-      <Card sx={{ mb: 4, border: `1px solid ${alpha('#0D1B2A', 0.08)}` }}>
+      <Card sx={{ mb: 4, border: `1px solid ${alpha('#141414', 0.08)}` }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>{t("Activity timeline")}</Typography>
               <Typography variant="caption" sx={{ color: '#64748B' }}>{t("Recent activity across applications, documents, and grievances")}</Typography>
             </Box>
-            <Chip label={t("Live updates")} size="small" sx={{ bgcolor: alpha('#0D1B2A', 0.06), color: NAVY, fontWeight: 700 }} />
+            <Chip label={t("Live updates")} size="small" sx={{ bgcolor: alpha('#141414', 0.06), color: NAVY, fontWeight: 700 }} />
           </Box>
           {timelineItems.length === 0 ? (
             <Typography variant="body2" color="text.secondary">{t("No recent activity yet — start with a new application.")}</Typography>
           ) : (
             <Stack spacing={1.5}>
               {timelineItems.map((item, idx) => (
-                <Box key={`${item.kind}-${idx}`} sx={{ display: 'flex', gap: 1.5, p: 1.5, bgcolor: '#F8FAFC', borderRadius: 2 }}>
+                <Box key={`${item.kind}-${idx}`} sx={{ display: 'flex', gap: 1.5, p: 1.5, bgcolor: '#FCFAF5', borderRadius: 2 }}>
                   <Avatar sx={{ bgcolor: alpha(NAVY, 0.08), color: NAVY, width: 34, height: 34 }}>{item.icon}</Avatar>
                   <Box sx={{ flex: 1 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -171,15 +171,15 @@ export default function CitizenDashboard() {
             sublabel={pending > 0 ? 'Awaiting review' : 'All clear'} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label={t("Approved")} labelKn="ಅನುಮೋದಿಸಲಾಗಿದೆ" value={approved} icon={<CheckCircle />} color="#059669"
+          <KPICard label={t("Approved")} labelKn="ಅನುಮೋದಿಸಲಾಗಿದೆ" value={approved} icon={<CheckCircle />} color="#1B5E20"
             sublabel={approved > 0 ? `${Math.round(approved / Math.max(files.length, 1) * 100)}% success rate` : ''} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label={t("My Documents")} labelKn="ನನ್ನ ದಾಖಲೆಗಳು" value={activeDocs} icon={<ArticleOutlined />} color="#0891B2"
+          <KPICard label={t("My Documents")} labelKn="ನನ್ನ ದಾಖಲೆಗಳು" value={activeDocs} icon={<ArticleOutlined />} color="#C8102E"
             sublabel="Active certificates" />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label={t("Grievances")} labelKn="ದೂರುಗಳು" value={openGrievances} icon={<Campaign />} color="#8B5CF6"
+          <KPICard label={t("Grievances")} labelKn="ದೂರುಗಳು" value={openGrievances} icon={<Campaign />} color="#A52A2A"
             sublabel={openGrievances > 0 ? 'Open tickets' : 'All resolved'} />
         </Grid>
       </Grid>
@@ -203,7 +203,7 @@ export default function CitizenDashboard() {
                 <Stack spacing={1.5}>
                   {files.slice(0, 5).map(f => (
                     <Box key={f.id} onClick={() => navigate(`/files/${f.id}`)}
-                      sx={{ p: 2, border: '1px solid #F1F5F9', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: '#CBD5E1', bgcolor: '#FAFAFA' }, transition: 'all 0.15s' }}>
+                      sx={{ p: 2, border: '1px solid #F7F3EA', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: '#CBD5E1', bgcolor: '#FAFAFA' }, transition: 'all 0.15s' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                         <Box sx={{ flex: 1, minWidth: 0, mr: 1 }}>
                           <Typography variant="body2" sx={{ fontWeight: 600, color: NAVY }}>{f.title}</Typography>
@@ -214,7 +214,7 @@ export default function CitizenDashboard() {
                         <StatusChip status={f.status} />
                       </Box>
                       {f.status === 'under_review' && (
-                        <LinearProgress variant="indeterminate" sx={{ height: 3, borderRadius: 2, bgcolor: '#F1F5F9' }} color="warning" />
+                        <LinearProgress variant="indeterminate" sx={{ height: 3, borderRadius: 2, bgcolor: '#F7F3EA' }} color="warning" />
                       )}
                       {f.status === 'approved' && (
                         <Alert severity="success" sx={{ py: 0, fontSize: 11, borderRadius: 1.5 }}>
@@ -237,23 +237,23 @@ export default function CitizenDashboard() {
         {/* Right column */}
         <Grid item xs={12} md={5}>
           {/* Instant Documents panel */}
-          <Card sx={{ mb: 2.5, border: `1px solid ${alpha('#10B981', 0.2)}`, bgcolor: alpha('#10B981', 0.02) }}>
+          <Card sx={{ mb: 2.5, border: `1px solid ${alpha('#2E7D32', 0.2)}`, bgcolor: alpha('#2E7D32', 0.02) }}>
             <CardContent sx={{ p: 2.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                <Bolt sx={{ color: '#10B981', fontSize: 20 }} />
+                <Bolt sx={{ color: '#2E7D32', fontSize: 20 }} />
                 <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>{t("Instant Document Delivery")}</Typography>
-                <Chip label={t("NEW")} size="small" sx={{ bgcolor: '#10B981', color: 'white', fontSize: 9, height: 18, fontWeight: 800 }} />
+                <Chip label={t("NEW")} size="small" sx={{ bgcolor: '#2E7D32', color: 'white', fontSize: 9, height: 18, fontWeight: 800 }} />
               </Box>
               <Typography variant="body2" sx={{ color: '#64748B', mb: 2, lineHeight: 1.6 }}>
                {t("Get government certificates in seconds — no officer approval needed, no queues.")}
               </Typography>
               {['Income Certificate', 'Caste Certificate', 'Domicile Certificate', 'Scheme Eligibility'].map(doc => (
                 <Box key={doc} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
-                  <CheckCircle sx={{ fontSize: 14, color: '#10B981' }} />
+                  <CheckCircle sx={{ fontSize: 14, color: '#2E7D32' }} />
                   <Typography variant="caption" sx={{ color: '#374151', fontWeight: 500 }}>{doc}</Typography>
                 </Box>
               ))}
-              <Button variant="contained" fullWidth size="small" onClick={() => navigate('/documents')} sx={{ mt: 2, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
+              <Button variant="contained" fullWidth size="small" onClick={() => navigate('/documents')} sx={{ mt: 2, bgcolor: '#2E7D32', '&:hover': { bgcolor: '#1B5E20' } }}>
                {t("Get Documents Instantly")}
               </Button>
             </CardContent>
@@ -272,7 +272,7 @@ export default function CitizenDashboard() {
                 <Stack spacing={1}>
                   {grievances.slice(0, 3).map(g => (
                     <Box key={g.id} onClick={() => navigate(`/grievances/${g.id}`)}
-                      sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: 2, cursor: 'pointer', '&:hover': { bgcolor: '#F1F5F9' } }}>
+                      sx={{ p: 1.5, bgcolor: '#FCFAF5', borderRadius: 2, cursor: 'pointer', '&:hover': { bgcolor: '#F7F3EA' } }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Typography variant="caption" sx={{ fontWeight: 600, color: NAVY, fontSize: 12 }}>{g.ticket_id}</Typography>
                         <Chip label={g.status} size="small" sx={{ height: 18, fontSize: 10, fontWeight: 700 }} color={g.status === 'resolved' ? 'success' : g.status === 'escalated' ? 'error' : 'default'} />
@@ -282,7 +282,7 @@ export default function CitizenDashboard() {
                   ))}
                 </Stack>
               )}
-              <Button variant="outlined" fullWidth size="small" onClick={() => navigate('/grievances')} sx={{ mt: 1.5, borderColor: '#E2E8F0' }}>
+              <Button variant="outlined" fullWidth size="small" onClick={() => navigate('/grievances')} sx={{ mt: 1.5, borderColor: '#E8E1D2' }}>
                {t("+ File New Grievance")}
               </Button>
             </CardContent>

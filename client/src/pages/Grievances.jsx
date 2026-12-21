@@ -12,17 +12,17 @@ import { getGrievances, createGrievance } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
+const NAVY = '#141414';
 
 const STATUS_MAP = {
-  open: { color: '#0891B2', bg: '#E0F2FE', label: t("Open") },
+  open: { color: '#C8102E', bg: '#FDE8EA', label: t("Open") },
   in_progress: { color: '#D97706', bg: '#FEF3C7', label: t("In Progress") },
-  resolved: { color: '#059669', bg: '#D1FAE5', label: t("Resolved") },
+  resolved: { color: '#1B5E20', bg: '#E3F1E4', label: t("Resolved") },
   escalated: { color: '#DC2626', bg: '#FEE2E2', label: t("Escalated") },
-  closed: { color: '#64748B', bg: '#F1F5F9', label: t("Closed") },
+  closed: { color: '#64748B', bg: '#F7F3EA', label: t("Closed") },
 };
 const PRIORITY_MAP = {
-  low: '#94A3B8', medium: '#D97706', high: '#EF4444', critical: '#7C3AED'
+  low: '#94A3B8', medium: '#D97706', high: '#EF4444', critical: '#8B1A1A'
 };
 
 export default function Grievances() {
@@ -84,7 +84,7 @@ export default function Grievances() {
         </Box>
         {user?.role === 'citizen' && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
-            sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
            {t("File Grievance")}
           </Button>
         )}
@@ -96,8 +96,8 @@ export default function Grievances() {
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
         {[
           { label: t("Total"), value: grievances.length, color: NAVY },
-          { label: t("Open / Pending"), value: pending, color: '#0891B2' },
-          { label: t("Resolved"), value: resolved, color: '#059669' },
+          { label: t("Open / Pending"), value: pending, color: '#C8102E' },
+          { label: t("Resolved"), value: resolved, color: '#1B5E20' },
           { label: t("Escalated"), value: grievances.filter(g => g.status === 'escalated').length, color: '#DC2626' },
         ].map(s => (
           <Card key={s.label} sx={{ flex: 1, minWidth: 120 }}>
@@ -144,7 +144,7 @@ export default function Grievances() {
                   return (
                     <TableRow key={g.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/grievances/${g.id}`)}>
                       <TableCell>
-                        <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#0891B2' }}>
+                        <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#C8102E' }}>
                           {g.ticket_id}
                         </Typography>
                       </TableCell>
@@ -173,7 +173,7 @@ export default function Grievances() {
                             <Typography variant="caption" color="text.secondary">
                               {Math.round(Math.max(0, g.sla_hours - hoursElapsed))}{t("h left")}
                             </Typography>
-                            <Typography variant="caption" sx={{ color: '#0891B2', display: 'block' }}>
+                            <Typography variant="caption" sx={{ color: '#C8102E', display: 'block' }}>
                              {t("Expected resolution window")}
                             </Typography>
                           </Box>
@@ -198,7 +198,7 @@ export default function Grievances() {
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ pb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Campaign sx={{ color: '#0891B2' }} />
+            <Campaign sx={{ color: '#C8102E' }} />
            {t("File a Grievance · ದೂರು ದಾಖಲಿಸಿ")}
           </Box>
         </DialogTitle>
@@ -236,7 +236,7 @@ export default function Grievances() {
           <Button onClick={() => setOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleSubmit} disabled={submitting || !form.subject || !form.description}
             startIcon={submitting ? <CircularProgress size={16} /> : <Campaign />}
-            sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
             {submitting ? t("Filing...") : t("Submit Grievance")}
           </Button>
         </DialogActions>

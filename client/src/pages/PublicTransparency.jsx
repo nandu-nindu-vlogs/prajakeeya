@@ -8,9 +8,9 @@ import { BarChart as ReBarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer
 import { getPublicDashboard, getLedger, verifyChain, getProjects, getProjectStats, getTenders } from '../api';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
-const COLORS = ['#0891B2','#10B981',GOLD,'#8B5CF6','#EF4444'];
+const NAVY = '#141414';
+const GOLD = '#F5B800';
+const COLORS = ['#C8102E','#2E7D32',GOLD,'#A52A2A','#EF4444'];
 
 export default function PublicTransparency() {
   const [data, setData] = useState(null);
@@ -94,7 +94,7 @@ export default function PublicTransparency() {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)`, py: 5, px: 3 }}>
+      <Box sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)`, py: 5, px: 3 }}>
         <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
             <Public sx={{ color: GOLD, fontSize: 28 }} />
@@ -110,8 +110,8 @@ export default function PublicTransparency() {
         {/* Live stats */}
         <Grid container spacing={2.5} sx={{ mb: 4 }}>
           {[
-            { label: t("Total Files"), value: dataSafe.total_files, color: '#0891B2' },
-            { label: t("Approved"), value: dataSafe.approved_files, color: '#10B981' },
+            { label: t("Total Files"), value: dataSafe.total_files, color: '#C8102E' },
+            { label: t("Approved"), value: dataSafe.approved_files, color: '#2E7D32' },
             { label: t("Ledger Blocks"), value: dataSafe.total_ledger_blocks, color: GOLD },
             { label: t("Frauds Blocked"), value: dataSafe.duplicate_beneficiaries, color: '#EF4444' },
           ].map(s => (
@@ -147,10 +147,10 @@ export default function PublicTransparency() {
             <Card sx={{ height: '100%' }}>
               <CardContent sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                  <AssignmentTurnedIn sx={{ color: '#10B981' }} />
+                  <AssignmentTurnedIn sx={{ color: '#2E7D32' }} />
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{t("Tender activity")}</Typography>
                 </Box>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: '#10B981' }}>{tendersList.length}</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#2E7D32' }}>{tendersList.length}</Typography>
                 <Typography variant="caption" color="text.secondary">
                   {tendersList.filter(t => t.status === 'open').length} {t("active tenders •")} {tendersList.filter(t => t.status === 'awarded').length} {t("awarded")}
                 </Typography>
@@ -161,10 +161,10 @@ export default function PublicTransparency() {
             <Card sx={{ height: '100%' }}>
               <CardContent sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                  <TrendingUp sx={{ color: '#0891B2' }} />
+                  <TrendingUp sx={{ color: '#C8102E' }} />
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{t("Project performance")}</Typography>
                 </Box>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: '#0891B2' }}>{projectsList.filter(p => p.status === 'completed').length}</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#C8102E' }}>{projectsList.filter(p => p.status === 'completed').length}</Typography>
                 <Typography variant="caption" color="text.secondary">
                  {t("Completed projects out of")} {projectsList.length} {t("visible initiatives")}
                 </Typography>
@@ -230,7 +230,7 @@ export default function PublicTransparency() {
               </Box>
               <Button variant="contained" onClick={handleVerify} disabled={verifying}
                 startIcon={verifying ? <CircularProgress size={16} color="inherit" /> : <Verified />}
-                sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+                sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
                 {verifying ? t("Verifying...") : t("Verify Chain Now")}
               </Button>
             </Box>
@@ -248,14 +248,14 @@ export default function PublicTransparency() {
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Recent Ledger Activity")}</Typography>
               <Stack spacing={1.5}>
               {ledgerList.map(block => (
-                <Box key={block.id} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                <Box key={block.id} sx={{ p: 2, bgcolor: '#FCFAF5', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Typography variant="caption" sx={{ color: '#94A3B8', fontFamily: 'monospace' }}>#{block.id}</Typography>
                     <Chip label={block.action_type.replace(/_/g,' ')} size="small" sx={{ fontSize: 10, fontWeight: 700 }} />
                     <Typography variant="caption" color="text.secondary">{block.actor_email || t("System")}</Typography>
                   </Box>
                   <Box sx={{ textAlign: 'right' }}>
-                    <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#0D9488', display: 'block', fontSize: 10 }}>
+                    <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#A30D25', display: 'block', fontSize: 10 }}>
                       {block.block_hash?.slice(0,24)}...
                     </Typography>
                     <Typography variant="caption" color="text.secondary">

@@ -24,7 +24,7 @@ export default function Promises() {
             </Box>
           </Box>
           {r.promises.map(p => (
-            <Box key={p.id} sx={{ py: 1.5, borderTop: '1px solid #F1F5F9' }}>
+            <Box key={p.id} sx={{ py: 1.5, borderTop: '1px solid #F7F3EA' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
                 <Box>
                   <Typography sx={{ fontWeight: 700 }}>“{pick(p, 'text')}”</Typography>
@@ -33,7 +33,7 @@ export default function Promises() {
                 <StatusChip status={p.status} />
               </Box>
               {p.projects.map(pr => (
-                <Box key={pr.id} sx={{ mt: 1, pl: 2, borderLeft: '3px solid #E2E8F0' }}>
+                <Box key={pr.id} sx={{ mt: 1, pl: 2, borderLeft: '3px solid #E8E1D2' }}>
                   <Typography variant="body2">{pr.title} — <StatusChip status={pr.status} /> {inr(pr.actual_cost)} / {inr(pr.budget)}</Typography>
                   <LinearProgress variant="determinate" value={pr.completion_pct} sx={{ maxWidth: 300 }} />
                 </Box>

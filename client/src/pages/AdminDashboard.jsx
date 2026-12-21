@@ -14,10 +14,10 @@ import { getAdminDashboard, getAnalyticsOverview, resolveAlert } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
-const SEV_COLORS = { critical: '#DC2626', high: '#EA580C', medium: '#D97706', low: '#2563EB' };
+const SEV_COLORS = { critical: '#DC2626', high: '#EA580C', medium: '#D97706', low: '#C8102E' };
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -64,14 +64,14 @@ export default function AdminDashboard() {
       {/* KPI cards */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         {[
-          { label: t("Total Files"), value: k.totalFiles, color: '#0891B2', icon: <FolderOpen />, path: '/files' },
-          { label: t("Approval Rate"), value: `${k.approvalRate}%`, color: '#10B981', icon: <CheckCircle /> },
+          { label: t("Total Files"), value: k.totalFiles, color: '#C8102E', icon: <FolderOpen />, path: '/files' },
+          { label: t("Approval Rate"), value: `${k.approvalRate}%`, color: '#2E7D32', icon: <CheckCircle /> },
           { label: t("Pending"), value: k.pendingFiles, color: '#D97706', icon: <TrendingUp />, path: '/files' },
-          { label: t("Active Alerts"), value: unresolved.length, color: unresolved.length > 0 ? '#DC2626' : '#10B981', icon: <Warning /> },
+          { label: t("Active Alerts"), value: unresolved.length, color: unresolved.length > 0 ? '#DC2626' : '#2E7D32', icon: <Warning /> },
           { label: t("Total Citizens"), value: k.totalCitizens, color: NAVY, icon: <Group /> },
           { label: t("Frauds Blocked"), value: k.duplicatesBlocked, color: '#EF4444', icon: <Security /> },
-          { label: t("Open Grievances"), value: k.openGrievances, color: '#8B5CF6', icon: <Campaign />, path: '/grievances' },
-          { label: t("Docs Issued"), value: k.docsIssued, color: '#10B981', icon: <CheckCircle /> },
+          { label: t("Open Grievances"), value: k.openGrievances, color: '#A52A2A', icon: <Campaign />, path: '/grievances' },
+          { label: t("Docs Issued"), value: k.docsIssued, color: '#2E7D32', icon: <CheckCircle /> },
         ].map(item => (
           <Grid item xs={6} sm={3} key={item.label}>
             <Card
@@ -105,7 +105,7 @@ export default function AdminDashboard() {
                   <XAxis dataKey="dept" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="approved" name="Approved" fill="#10B981" radius={[4,4,0,0]} />
+                  <Bar dataKey="approved" name="Approved" fill="#2E7D32" radius={[4,4,0,0]} />
                   <Bar dataKey="pending" name="Pending" fill={GOLD} radius={[4,4,0,0]} />
                   <Bar dataKey="rejected" name="Rejected" fill="#EF4444" radius={[4,4,0,0]} />
                 </ReBarChart>
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
               </Box>
               {unresolved.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 3 }}>
-                  <CheckCircle sx={{ fontSize: 40, color: '#10B981', mb: 1 }} />
+                  <CheckCircle sx={{ fontSize: 40, color: '#2E7D32', mb: 1 }} />
                   <Typography variant="body2" color="text.secondary">{t("No active alerts")}</Typography>
                 </Box>
               ) : (
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
                           <Typography variant="caption" sx={{ display: 'block', color: '#374151', lineHeight: 1.4 }}>{a.message}</Typography>
                         </Box>
                         {user?.role === 'admin' && (
-                          <Button size="small" sx={{ fontSize: 10, py: 0, minWidth: 'auto', color: '#10B981' }} onClick={() => handleResolve(a.id)}>
+                          <Button size="small" sx={{ fontSize: 10, py: 0, minWidth: 'auto', color: '#2E7D32' }} onClick={() => handleResolve(a.id)}>
                            {t("Resolve")}
                           </Button>
                         )}
@@ -162,7 +162,7 @@ export default function AdminDashboard() {
               <Grid container spacing={2}>
                 {(dashboard?.budgets || []).map(b => {
                   const pct = Math.min(100, Math.round((b.spent / b.allocated) * 100));
-                  const color = pct >= 95 ? '#DC2626' : pct >= 75 ? '#D97706' : '#10B981';
+                  const color = pct >= 95 ? '#DC2626' : pct >= 75 ? '#D97706' : '#2E7D32';
                   return (
                     <Grid item xs={12} sm={6} md={3} key={b.id}>
                       <Box>
@@ -171,7 +171,7 @@ export default function AdminDashboard() {
                           <Typography variant="caption" sx={{ color, fontWeight: 700 }}>{pct}%</Typography>
                         </Box>
                         <LinearProgress variant="determinate" value={pct}
-                          sx={{ height: 8, borderRadius: 4, bgcolor: '#F1F5F9', '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 } }} />
+                          sx={{ height: 8, borderRadius: 4, bgcolor: '#F7F3EA', '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 } }} />
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
                           <Typography variant="caption" color="text.secondary">₹{(b.spent/1e5).toFixed(1)}{t("L spent")}</Typography>
                           <Typography variant="caption" color="text.secondary">₹{(b.allocated/1e5).toFixed(1)}{t("L total")}</Typography>

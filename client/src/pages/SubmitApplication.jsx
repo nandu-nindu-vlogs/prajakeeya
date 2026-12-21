@@ -9,8 +9,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { submitFile, getServices } from '../api';
 import { pick, t, isKn } from '../i18n';
 
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const CATEGORIES = ['Ration Card', 'Income Certificate', 'Pension', 'Housing Scheme', 'Education Grant', 'Health Scheme', 'Land Records', 'Business License', 'Other'];
 const DEPT_IDS = [
@@ -47,10 +47,10 @@ export default function SubmitApplication() {
     return (
       <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 600, mx: 'auto' }}>
         <Card sx={{ textAlign: 'center', p: 4 }}>
-          <CheckCircle sx={{ fontSize: 64, color: '#10B981', mb: 2 }} />
+          <CheckCircle sx={{ fontSize: 64, color: '#2E7D32', mb: 2 }} />
           <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY, mb: 1 }}>{t("Application Submitted!")}</Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>{success.title}</Typography>
-          <Typography variant="caption" sx={{ fontFamily: 'monospace', bgcolor: '#F8FAFC', px: 2, py: 1, borderRadius: 1, display: 'inline-block', mb: 3 }}>
+          <Typography variant="caption" sx={{ fontFamily: 'monospace', bgcolor: '#FCFAF5', px: 2, py: 1, borderRadius: 1, display: 'inline-block', mb: 3 }}>
            {t("File ID: #")}{success.id}
           </Typography>
           <Alert severity="info" sx={{ mb: 3, textAlign: 'left' }}>
@@ -58,7 +58,7 @@ export default function SubmitApplication() {
           </Alert>
           <Stack direction="row" spacing={2} justifyContent="center">
             <Button variant="contained" onClick={() => navigate('/files')}
-              sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+              sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
              {t("Track My Applications")}
             </Button>
             <Button variant="outlined" onClick={() => { setSuccess(null); setForm({ title: '', description: '', category: '', dept_id: '', priority: 'normal' }); }}>
@@ -133,7 +133,7 @@ export default function SubmitApplication() {
               </Alert>
               <Button type="submit" variant="contained" size="large" disabled={loading || (!service && (!form.title || !form.category))}
                 startIcon={loading ? <CircularProgress size={18} /> : <Send />}
-                sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)`, py: 1.5 }}>
+                sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)`, py: 1.5 }}>
                 {loading ? t("Submitting...") : t("Submit Application")}
               </Button>
             </Stack>

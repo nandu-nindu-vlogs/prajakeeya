@@ -14,21 +14,21 @@ import { t, pick, LOCALE } from '../i18n';
 import { Rating } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_CONFIG = {
-  submitted: { color: '#0891B2', bg: '#E0F2FE', label: t("Submitted") },
+  submitted: { color: '#8A6100', bg: '#FFF4CC', label: t("Submitted") },
   under_review: { color: '#D97706', bg: '#FEF3C7', label: t("Under Review") },
-  approved: { color: '#059669', bg: '#D1FAE5', label: t("Approved") },
+  approved: { color: '#1B5E20', bg: '#E3F1E4', label: t("Approved") },
   rejected: { color: '#DC2626', bg: '#FEE2E2', label: t("Rejected") },
-  escalated: { color: '#7C3AED', bg: '#EDE9FE', label: t("Escalated") },
-  closed: { color: '#64748B', bg: '#F1F5F9', label: t("Closed") },
+  escalated: { color: '#8B1A1A', bg: '#F6E3E3', label: t("Escalated") },
+  closed: { color: '#64748B', bg: '#F7F3EA', label: t("Closed") },
 };
 
 const ACTION_COLORS = {
-  submit: '#0891B2', approve: '#059669', reject: '#DC2626',
-  escalate: '#7C3AED', review: '#D97706', login: '#94A3B8',
+  submit: '#C8102E', approve: '#1B5E20', reject: '#DC2626',
+  escalate: '#8B1A1A', review: '#D97706', login: '#94A3B8',
 };
 
 export default function FileDetail() {
@@ -89,9 +89,9 @@ export default function FileDetail() {
 
   const ACTIONS = [
     { key: 'review', label: t("Mark Under Review"), color: '#D97706', icon: <RateReview /> },
-    { key: 'approve', label: t("Approve"), color: '#10B981', icon: <CheckCircle /> },
+    { key: 'approve', label: t("Approve"), color: '#2E7D32', icon: <CheckCircle /> },
     { key: 'reject', label: t("Reject"), color: '#EF4444', icon: <Cancel /> },
-    { key: 'escalate', label: t("Escalate"), color: '#8B5CF6', icon: <TrendingUp /> },
+    { key: 'escalate', label: t("Escalate"), color: '#A52A2A', icon: <TrendingUp /> },
   ];
 
   return (
@@ -171,15 +171,15 @@ export default function FileDetail() {
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
               <Typography variant="caption" sx={{ fontWeight: 600, color: '#374151' }}>{t("SLA Progress")}</Typography>
-              <Typography variant="caption" sx={{ color: slaBreached ? '#DC2626' : hoursLeft < 12 ? '#D97706' : '#10B981', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: slaBreached ? '#DC2626' : hoursLeft < 12 ? '#D97706' : '#2E7D32', fontWeight: 600 }}>
                 {slaBreached ? `${Math.round(hoursElapsed)}h elapsed — BREACHED` : `${Math.round(hoursLeft)}h remaining of ${file.sla_hours}h`}
               </Typography>
             </Box>
-            <Box sx={{ height: 8, borderRadius: 4, bgcolor: '#F1F5F9', overflow: 'hidden' }}>
+            <Box sx={{ height: 8, borderRadius: 4, bgcolor: '#F7F3EA', overflow: 'hidden' }}>
               <Box sx={{
                 height: '100%', borderRadius: 4,
                 width: `${slaPercent}%`,
-                bgcolor: slaBreached ? '#DC2626' : slaPercent > 75 ? '#D97706' : '#10B981',
+                bgcolor: slaBreached ? '#DC2626' : slaPercent > 75 ? '#D97706' : '#2E7D32',
                 transition: 'width 0.5s ease',
               }} />
             </Box>
@@ -203,7 +203,7 @@ export default function FileDetail() {
           </Grid>
 
           {file.description && (
-            <Box sx={{ mt: 2.5, p: 2, bgcolor: '#F8FAFC', borderRadius: 2 }}>
+            <Box sx={{ mt: 2.5, p: 2, bgcolor: '#FCFAF5', borderRadius: 2 }}>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>{t("Description")}</Typography>
               <Typography variant="body2" sx={{ lineHeight: 1.7 }}>{file.description}</Typography>
             </Box>
@@ -232,7 +232,7 @@ export default function FileDetail() {
                       <Avatar sx={{ bgcolor: alpha(color, 0.12), color, width: 36, height: 36 }}>
                         <Person fontSize="small" />
                       </Avatar>
-                      {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: '#F1F5F9', mt: 1, minHeight: 24 }} />}
+                      {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: '#F7F3EA', mt: 1, minHeight: 24 }} />}
                     </Box>
                     <Box sx={{ flex: 1, pb: isLast ? 0 : 1 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5, flexWrap: 'wrap', gap: 0.5 }}>
@@ -244,7 +244,7 @@ export default function FileDetail() {
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                               <Typography variant="caption" color="text.secondary">→</Typography>
                               <Chip label={action.to_status.replace('_',' ')} size="small"
-                                sx={{ bgcolor: (STATUS_CONFIG[action.to_status] || {}).bg || '#F1F5F9', color: (STATUS_CONFIG[action.to_status] || {}).color || '#64748B', height: 20, fontSize: 10, fontWeight: 700 }} />
+                                sx={{ bgcolor: (STATUS_CONFIG[action.to_status] || {}).bg || '#F7F3EA', color: (STATUS_CONFIG[action.to_status] || {}).color || '#64748B', height: 20, fontSize: 10, fontWeight: 700 }} />
                             </Box>
                           )}
                         </Box>
@@ -253,7 +253,7 @@ export default function FileDetail() {
                         </Typography>
                       </Box>
                       {action.note && (
-                        <Box sx={{ bgcolor: '#F8FAFC', border: '1px solid #F1F5F9', borderRadius: 2, p: 1.5 }}>
+                        <Box sx={{ bgcolor: '#FCFAF5', border: '1px solid #F7F3EA', borderRadius: 2, p: 1.5 }}>
                           <Typography variant="body2" sx={{ color: '#374151', lineHeight: 1.6 }}>{action.note}</Typography>
                         </Box>
                       )}
@@ -290,7 +290,7 @@ export default function FileDetail() {
           <Button onClick={() => setActionDialog(null)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleAction} disabled={actioning || (actionDialog === 'reject' && !code)}
             startIcon={actioning ? <CircularProgress size={16} /> : <Send />}
-            sx={{ background: ACTION_COLORS[actionDialog] ? ACTION_COLORS[actionDialog] : `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: ACTION_COLORS[actionDialog] ? ACTION_COLORS[actionDialog] : `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
             {actioning ? t("Processing...") : `Confirm ${actionDialog}`}
           </Button>
         </DialogActions>

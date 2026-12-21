@@ -1,21 +1,22 @@
 import { createTheme, alpha } from '@mui/material/styles';
 
-export const NAVY = '#0D1B2A';
-export const TEAL = '#0891B2';
-export const GOLD = '#F59E0B';
+export const NAVY = '#141414';
+export const TEAL = '#C8102E'; // Karnataka flag red
+export const RED = '#C8102E';
+export const GOLD = '#F5B800';
 
 export const theme = createTheme({
   palette: {
     mode: 'light',
-    primary: { main: NAVY, light: '#1E3A5F', dark: '#060D14', contrastText: '#FFFFFF' },
-    secondary: { main: GOLD, light: '#FCD34D', dark: '#B45309', contrastText: NAVY },
+    primary: { main: NAVY, light: '#2B2B2B', dark: '#000000', contrastText: '#FFFFFF' },
+    secondary: { main: GOLD, light: '#FFE082', dark: '#B45309', contrastText: '#000' },
     info: { main: TEAL, contrastText: '#FFFFFF' },
-    success: { main: '#10B981', contrastText: '#FFFFFF' },
+    success: { main: '#2E7D32', contrastText: '#FFFFFF' },
     error: { main: '#EF4444', contrastText: '#FFFFFF' },
-    warning: { main: '#F59E0B', contrastText: NAVY },
-    background: { default: '#F1F5F9', paper: '#FFFFFF' },
+    warning: { main: '#F5B800', contrastText: NAVY },
+    background: { default: '#F7F3EA', paper: '#FFFFFF' },
     text: { primary: '#0F172A', secondary: '#64748B' },
-    divider: '#E2E8F0',
+    divider: '#E8E1D2',
   },
   typography: {
     fontFamily: '"Inter", "Roboto", system-ui, sans-serif',
@@ -61,12 +62,12 @@ export const theme = createTheme({
       styleOverrides: {
         root: { borderRadius: 8, paddingTop: 10, paddingBottom: 10, fontSize: 14 },
         containedPrimary: {
-          background: `linear-gradient(135deg, #1E3A5F 0%, ${NAVY} 100%)`,
-          '&:hover': { background: `linear-gradient(135deg, #2a4f7c 0%, #142236 100%)` },
+          background: `linear-gradient(135deg, #2B2B2B 0%, ${NAVY} 100%)`,
+          '&:hover': { background: `linear-gradient(135deg, #3A3A3A 0%, #0A0A0A 100%)` },
         },
         containedSecondary: {
-          background: `linear-gradient(135deg, #FBBF24 0%, ${GOLD} 100%)`,
-          '&:hover': { background: `linear-gradient(135deg, #FCD34D 0%, #D97706 100%)` },
+          background: `linear-gradient(135deg, #FFD54A 0%, ${GOLD} 100%)`,
+          '&:hover': { background: `linear-gradient(135deg, #FFE082 0%, #D97706 100%)` },
         },
       },
     },
@@ -74,7 +75,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 16,
-          border: '1px solid #E2E8F0',
+          border: '1px solid #E8E1D2',
           boxShadow: '0 1px 3px rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.06)',
         },
       },
@@ -92,20 +93,20 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiTableCell-head': {
-            backgroundColor: '#F8FAFC',
+            backgroundColor: '#FCFAF5',
             fontWeight: 700,
             fontSize: 12,
             textTransform: 'uppercase',
             letterSpacing: '0.06em',
             color: '#64748B',
-            borderBottom: '2px solid #E2E8F0',
+            borderBottom: '2px solid #E8E1D2',
           },
         },
       },
     },
     MuiTableCell: {
       styleOverrides: {
-        root: { borderBottom: '1px solid #F1F5F9', fontSize: 14 },
+        root: { borderBottom: '1px solid #F7F3EA', fontSize: 14 },
       },
     },
     MuiLinearProgress: {

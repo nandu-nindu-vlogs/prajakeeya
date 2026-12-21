@@ -13,8 +13,8 @@ import { getAvailableDocTypes, generateDocument, getMyDocuments } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const DOC_ICONS = {
   income: '💰', caste: '🏷️', domicile: '🏠', scheme_eligibility: '📋'
@@ -24,12 +24,12 @@ function CertificateView({ data, meta, cert }) {
   if (!data) return null;
   return (
     <Box sx={{
-      border: '3px double #0D1B2A', borderRadius: 2, p: 3,
+      border: '3px double #141414', borderRadius: 2, p: 3,
       background: 'linear-gradient(135deg, #FAFAF8 0%, #F5F3E8 100%)',
       position: 'relative', fontFamily: 'serif',
     }}>
       {/* Header */}
-      <Box sx={{ textAlign: 'center', mb: 2, borderBottom: '2px solid #0D1B2A', pb: 2 }}>
+      <Box sx={{ textAlign: 'center', mb: 2, borderBottom: '2px solid #141414', pb: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 800, color: NAVY, fontSize: 14 }}>
          {t("🏛️ GOVERNMENT OF KARNATAKA · ಕರ್ನಾಟಕ ಸರ್ಕಾರ")}
         </Typography>
@@ -241,9 +241,9 @@ export default function Documents() {
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1000, mx: 'auto' }}>
       <Box sx={{ mb: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-          <Bolt sx={{ color: '#10B981', fontSize: 28 }} />
+          <Bolt sx={{ color: '#2E7D32', fontSize: 28 }} />
           <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Instant Document Delivery")}</Typography>
-          <Chip label={t("NO QUEUE")} size="small" sx={{ bgcolor: '#10B981', color: 'white', fontWeight: 800 }} />
+          <Chip label={t("NO QUEUE")} size="small" sx={{ bgcolor: '#2E7D32', color: 'white', fontWeight: 800 }} />
         </Box>
         <Typography variant="body2" color="text.secondary">
          {t("Government certificates issued instantly by the system — no officer approval needed if eligibility criteria are met.")}
@@ -254,7 +254,7 @@ export default function Documents() {
         <Alert severity={msg.type} sx={{ mb: 3 }} onClose={() => setMsg(null)}>{msg.text}</Alert>
       )}
 
-      <Card sx={{ mb: 4, border: `1px solid ${alpha('#10B981', 0.16)}`, bgcolor: alpha('#10B981', 0.03) }}>
+      <Card sx={{ mb: 4, border: `1px solid ${alpha('#2E7D32', 0.16)}`, bgcolor: alpha('#2E7D32', 0.03) }}>
         <CardContent sx={{ p: 2.5 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, color: NAVY }}>{t("Eligibility checklist")}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -268,7 +268,7 @@ export default function Documents() {
               ['Scheme Eligibility', 'Scheme name and relevant eligibility details'],
             ].map(([label, hint]) => (
               <Grid item xs={12} sm={6} key={label}>
-                <Box sx={{ p: 1.5, bgcolor: 'white', borderRadius: 2, border: '1px solid #E2E8F0' }}>
+                <Box sx={{ p: 1.5, bgcolor: 'white', borderRadius: 2, border: '1px solid #E8E1D2' }}>
                   <Typography variant="body2" sx={{ fontWeight: 700, color: NAVY }}>{label}</Typography>
                   <Typography variant="caption" color="text.secondary">{hint}</Typography>
                 </Box>
@@ -286,7 +286,7 @@ export default function Documents() {
         {docTypes.map(dt => (
           <Grid item xs={12} sm={6} key={dt.key}>
             <Card sx={{
-              border: dt.eligible ? `1px solid ${alpha('#10B981', 0.3)}` : '1px solid #E2E8F0',
+              border: dt.eligible ? `1px solid ${alpha('#2E7D32', 0.3)}` : '1px solid #E8E1D2',
               transition: 'all 0.2s',
               '&:hover': dt.eligible ? { boxShadow: '0 8px 24px rgba(16,185,129,0.15)', transform: 'translateY(-2px)' } : {}
             }}>
@@ -300,9 +300,9 @@ export default function Documents() {
                     </Box>
                   </Box>
                   {dt.existing ? (
-                    <Chip label={t("ACTIVE")} size="small" sx={{ bgcolor: '#D1FAE5', color: '#059669', fontWeight: 700 }} />
+                    <Chip label={t("ACTIVE")} size="small" sx={{ bgcolor: '#E3F1E4', color: '#1B5E20', fontWeight: 700 }} />
                   ) : dt.eligible ? (
-                    <Chip label={t("ELIGIBLE")} size="small" sx={{ bgcolor: '#E0F2FE', color: '#0891B2', fontWeight: 700 }} />
+                    <Chip label={t("ELIGIBLE")} size="small" sx={{ bgcolor: '#FDE8EA', color: '#C8102E', fontWeight: 700 }} />
                   ) : (
                     <Chip label={t("NEEDS AADHAAR")} size="small" color="warning" variant="outlined" />
                   )}
@@ -327,7 +327,7 @@ export default function Documents() {
                       startIcon={dt.existing ? <Add /> : <Bolt />}
                       onClick={() => setDialog(dt)}
                       disabled={!dt.eligible}
-                      sx={!dt.existing ? { bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } } : {}}
+                      sx={!dt.existing ? { bgcolor: '#2E7D32', '&:hover': { bgcolor: '#1B5E20' } } : {}}
                     >
                       {dt.existing ? t("Renew") : t("Get Now")}
                     </Button>
@@ -361,7 +361,7 @@ export default function Documents() {
                      {t("Issued:")} {new Date(doc.issued_at).toLocaleDateString(LOCALE)}
                     </Typography>
                     {doc.valid_until && (
-                      <Typography variant="caption" sx={{ color: doc.is_expired ? '#EF4444' : '#10B981', fontWeight: 600 }}>
+                      <Typography variant="caption" sx={{ color: doc.is_expired ? '#EF4444' : '#2E7D32', fontWeight: 600 }}>
                         {doc.is_expired ? t("EXPIRED") : `Valid until ${new Date(doc.valid_until).toLocaleDateString(LOCALE)}`}
                       </Typography>
                     )}
@@ -380,7 +380,7 @@ export default function Documents() {
       <Dialog open={!!dialog} onClose={() => setDialog(null)} maxWidth="sm" fullWidth>
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Bolt sx={{ color: '#10B981' }} />
+            <Bolt sx={{ color: '#2E7D32' }} />
            {t("Get")} {dialog?.label}
           </Box>
         </DialogTitle>
@@ -473,7 +473,7 @@ export default function Documents() {
               return false;
             })()}
             startIcon={generating ? <CircularProgress size={16} /> : <Bolt />}
-            sx={{ bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
+            sx={{ bgcolor: '#2E7D32', '&:hover': { bgcolor: '#1B5E20' } }}>
             {generating ? t("Generating...") : t("Generate Instantly")}
           </Button>
         </DialogActions>

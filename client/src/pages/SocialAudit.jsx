@@ -76,7 +76,7 @@ export default function SocialAudit() {
                   <Box key={type} sx={{ mt: 2 }}>
                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#64748B', textTransform: 'uppercase' }}>{t(TYPE_LABEL[type])}</Typography>
                     {items.map(i => (
-                      <Box key={i.id} sx={{ py: 1.5, borderBottom: '1px solid #F1F5F9' }}>
+                      <Box key={i.id} sx={{ py: 1.5, borderBottom: '1px solid #F7F3EA' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
                           <Box>
                             <Typography variant="body2" sx={{ fontWeight: 600 }}>{i.label}</Typography>
@@ -94,7 +94,7 @@ export default function SocialAudit() {
                           </Box>
                         </Box>
                         {i.comments.map((c, k) => (
-                          <Typography key={k} variant="caption" display="block" sx={{ color: c.verdict === 'dispute' ? '#DC2626' : '#059669', mt: 0.5 }}>
+                          <Typography key={k} variant="caption" display="block" sx={{ color: c.verdict === 'dispute' ? '#DC2626' : '#1B5E20', mt: 0.5 }}>
                             “{c.comment}” — {fmtDate(c.created_at)}
                           </Typography>
                         ))}

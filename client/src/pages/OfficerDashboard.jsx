@@ -10,15 +10,15 @@ import { getOfficerDashboard, getFiles, actionFile } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_COLORS = {
-  submitted: { color: '#0891B2', bg: '#E0F2FE' },
+  submitted: { color: '#8A6100', bg: '#FFF4CC' },
   under_review: { color: '#D97706', bg: '#FEF3C7' },
-  approved: { color: '#059669', bg: '#D1FAE5' },
+  approved: { color: '#1B5E20', bg: '#E3F1E4' },
   rejected: { color: '#DC2626', bg: '#FEE2E2' },
-  escalated: { color: '#7C3AED', bg: '#EDE9FE' },
+  escalated: { color: '#8B1A1A', bg: '#F6E3E3' },
 };
 
 export default function OfficerDashboard() {
@@ -79,7 +79,7 @@ export default function OfficerDashboard() {
         {[
           { label: t("Pending Action"), labelKn: 'ಬಾಕಿ', value: pending.length, color: '#D97706', icon: <FolderOpen /> },
           { label: t("SLA Breaches"), labelKn: 'SLA ಉಲ್ಲಂಘನೆ', value: slaBreached.length, color: '#DC2626', icon: <Warning /> },
-          { label: t("Approved Today"), labelKn: 'ಇಂದು ಅನುಮೋದಿಸಿದ', value: dashboard?.today_approved || 0, color: '#10B981', icon: <CheckCircle /> },
+          { label: t("Approved Today"), labelKn: 'ಇಂದು ಅನುಮೋದಿಸಿದ', value: dashboard?.today_approved || 0, color: '#2E7D32', icon: <CheckCircle /> },
           { label: t("Total Processed"), labelKn: 'ಒಟ್ಟು ಸಂಸ್ಕರಿಸಿದ', value: files.filter(f => ['approved','rejected'].includes(f.status)).length, color: NAVY, icon: <TrendingUp /> },
         ].map(k => (
           <Grid item xs={6} sm={3} key={k.label}>
@@ -106,8 +106,8 @@ export default function OfficerDashboard() {
           </Typography>
           {pending.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <CheckCircle sx={{ fontSize: 48, color: '#10B981', mb: 1 }} />
-              <Typography variant="h6" sx={{ color: '#10B981' }}>{t("Queue Clear!")}</Typography>
+              <CheckCircle sx={{ fontSize: 48, color: '#2E7D32', mb: 1 }} />
+              <Typography variant="h6" sx={{ color: '#2E7D32' }}>{t("Queue Clear!")}</Typography>
               <Typography variant="body2" color="text.secondary">{t("All files have been actioned")}</Typography>
             </Box>
           ) : (
@@ -133,7 +133,7 @@ export default function OfficerDashboard() {
                       <TableRow key={f.id} sx={!slaOk ? { bgcolor: '#FFF5F5' } : {}}>
                         <TableCell>
                           <Box sx={{ cursor: 'pointer' }} onClick={() => navigate(`/files/${f.id}`)}>
-                            <Typography variant="body2" sx={{ fontWeight: 600, color: '#0891B2' }}>{f.title}</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600, color: '#C8102E' }}>{f.title}</Typography>
                             <Typography variant="caption" color="text.secondary">#{f.id} · {f.priority}</Typography>
                           </Box>
                         </TableCell>
@@ -145,7 +145,7 @@ export default function OfficerDashboard() {
                         </TableCell>
                         <TableCell>
                           {slaOk ? (
-                            <Typography variant="caption" sx={{ color: hoursLeft < 12 ? '#D97706' : '#10B981', fontWeight: 600 }}>
+                            <Typography variant="caption" sx={{ color: hoursLeft < 12 ? '#D97706' : '#2E7D32', fontWeight: 600 }}>
                               {Math.round(hoursLeft)}{t("h left")}
                             </Typography>
                           ) : (

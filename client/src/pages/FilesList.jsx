@@ -11,15 +11,15 @@ import { getFiles } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
+const NAVY = '#141414';
 
 const STATUS_COLORS = {
-  submitted: { color: '#0891B2', bg: '#E0F2FE' },
+  submitted: { color: '#8A6100', bg: '#FFF4CC' },
   under_review: { color: '#D97706', bg: '#FEF3C7' },
-  approved: { color: '#059669', bg: '#D1FAE5' },
+  approved: { color: '#1B5E20', bg: '#E3F1E4' },
   rejected: { color: '#DC2626', bg: '#FEE2E2' },
-  escalated: { color: '#7C3AED', bg: '#EDE9FE' },
-  closed: { color: '#64748B', bg: '#F1F5F9' },
+  escalated: { color: '#8B1A1A', bg: '#F6E3E3' },
+  closed: { color: '#64748B', bg: '#F7F3EA' },
 };
 
 const PRIORITY_COLORS = { low: '#94A3B8', normal: '#64748B', high: '#D97706', urgent: '#DC2626' };
@@ -83,7 +83,7 @@ export default function FilesList() {
           </FormControl>
           {user?.role === 'citizen' && (
             <Button variant="contained" onClick={() => navigate('/submit')}
-              sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+              sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
              {t("+ New Application")}
             </Button>
           )}
@@ -130,7 +130,7 @@ export default function FilesList() {
                           sla.breached ? (
                             <Chip label={`${sla.hours}h elapsed`} size="small" color="error" variant="outlined" />
                           ) : (
-                            <Typography variant="caption" sx={{ color: sla.remaining < 12 ? '#D97706' : '#10B981', fontWeight: 600 }}>
+                            <Typography variant="caption" sx={{ color: sla.remaining < 12 ? '#D97706' : '#2E7D32', fontWeight: 600 }}>
                               {sla.remaining}{t("h left")}
                             </Typography>
                           )

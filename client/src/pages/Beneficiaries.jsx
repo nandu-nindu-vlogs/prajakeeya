@@ -10,12 +10,12 @@ import { getBeneficiaries, addBeneficiary, verifyBeneficiary, transferBeneficiar
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
+const NAVY = '#141414';
 
 const STATUS_COLORS = {
   pending: { color: '#D97706', bg: '#FEF3C7' },
-  verified: { color: '#0891B2', bg: '#E0F2FE' },
-  approved: { color: '#059669', bg: '#D1FAE5' },
+  verified: { color: '#C8102E', bg: '#FDE8EA' },
+  approved: { color: '#1B5E20', bg: '#E3F1E4' },
   rejected: { color: '#DC2626', bg: '#FEE2E2' },
   duplicate: { color: '#DC2626', bg: '#FEE2E2' },
 };
@@ -77,7 +77,7 @@ export default function Beneficiaries() {
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
-          sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+          sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
          {t("Add Beneficiary")}
         </Button>
       </Box>
@@ -94,8 +94,8 @@ export default function Beneficiaries() {
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
         {[
           { label: t("Total"), value: bens.length, color: NAVY },
-          { label: t("Verified"), value: bens.filter(b => b.status === 'verified').length, color: '#0891B2' },
-          { label: t("Approved / Paid"), value: bens.filter(b => b.status === 'approved').length, color: '#10B981' },
+          { label: t("Verified"), value: bens.filter(b => b.status === 'verified').length, color: '#C8102E' },
+          { label: t("Approved / Paid"), value: bens.filter(b => b.status === 'approved').length, color: '#2E7D32' },
           { label: t("Duplicates Blocked"), value: duplicates, color: '#DC2626' },
         ].map(s => (
           <Card key={s.label} sx={{ flex: 1, minWidth: 120 }}>
@@ -130,7 +130,7 @@ export default function Beneficiaries() {
                     <TableRow key={b.id} sx={b.status === 'duplicate' ? { bgcolor: '#FFF5F5' } : {}}>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Avatar sx={{ width: 32, height: 32, bgcolor: alpha('#0891B2', 0.1), color: '#0891B2', fontSize: 13 }}>
+                          <Avatar sx={{ width: 32, height: 32, bgcolor: alpha('#C8102E', 0.1), color: '#C8102E', fontSize: 13 }}>
                             {b.name?.[0]}
                           </Avatar>
                           <Box>
@@ -170,7 +170,7 @@ export default function Beneficiaries() {
                             <Chip label={t("BLOCKED")} size="small" color="error" variant="outlined" />
                           )}
                           {b.transfer_ref && (
-                            <Typography variant="caption" sx={{ color: '#10B981', fontFamily: 'monospace' }}>
+                            <Typography variant="caption" sx={{ color: '#2E7D32', fontFamily: 'monospace' }}>
                               {b.transfer_ref}
                             </Typography>
                           )}
@@ -211,7 +211,7 @@ export default function Beneficiaries() {
           <Button variant="contained" onClick={handleAdd}
             disabled={submitting || !form.name || !form.aadhaar_id || !form.scheme || !form.amount}
             startIcon={submitting ? <CircularProgress size={16} /> : <Send />}
-            sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
             {submitting ? t("Checking...") : t("Add & Verify")}
           </Button>
         </DialogActions>

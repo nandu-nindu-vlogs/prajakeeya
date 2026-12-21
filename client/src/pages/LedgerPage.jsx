@@ -8,15 +8,15 @@ import { Security, Verified, Warning } from '@mui/icons-material';
 import { getLedger, verifyChain } from '../api';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
+const NAVY = '#141414';
 const ACTION_COLORS = {
-  FILE_SUBMIT: '#0891B2', FILE_APPROVE: '#10B981', FILE_REJECT: '#EF4444',
-  FILE_REVIEW: '#D97706', FILE_ESCALATE: '#7C3AED',
-  TENDER_CREATE: '#8B5CF6', BID_SUBMIT: '#6366F1', TENDER_AWARD: '#7C3AED',
-  BENEFICIARY_ADD: '#0D9488', BENEFICIARY_DUPLICATE_BLOCKED: '#DC2626',
-  PO_CREATE: '#D97706', GOODS_RECEIVED: '#0D9488', INVOICE_MATCHED: '#10B981',
+  FILE_SUBMIT: '#C8102E', FILE_APPROVE: '#2E7D32', FILE_REJECT: '#EF4444',
+  FILE_REVIEW: '#D97706', FILE_ESCALATE: '#8B1A1A',
+  TENDER_CREATE: '#A52A2A', BID_SUBMIT: '#6366F1', TENDER_AWARD: '#8B1A1A',
+  BENEFICIARY_ADD: '#A30D25', BENEFICIARY_DUPLICATE_BLOCKED: '#DC2626',
+  PO_CREATE: '#D97706', GOODS_RECEIVED: '#A30D25', INVOICE_MATCHED: '#2E7D32',
   USER_LOGIN: '#94A3B8', USER_REGISTER: '#64748B',
-  GRIEVANCE_FILED: '#0891B2', DOCUMENT_GENERATED: '#10B981',
+  GRIEVANCE_FILED: '#C8102E', DOCUMENT_GENERATED: '#2E7D32',
   SYSTEM_INIT: '#CBD5E1',
 };
 
@@ -52,7 +52,7 @@ export default function LedgerPage() {
         </Box>
         <Button variant="contained" onClick={handleVerify} disabled={verifying}
           startIcon={verifying ? <CircularProgress size={16} color="inherit" /> : <Verified />}
-          sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+          sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
           {verifying ? t("Verifying...") : t("Verify Chain Integrity")}
         </Button>
       </Box>
@@ -66,14 +66,14 @@ export default function LedgerPage() {
       )}
 
       {/* Hash formula */}
-      <Card sx={{ mb: 3, bgcolor: '#0D1B2A', color: 'white' }}>
+      <Card sx={{ mb: 3, bgcolor: '#141414', color: 'white' }}>
         <CardContent sx={{ p: 2 }}>
           <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#94A3B8', display: 'block', mb: 0.5 }}>
            {t("HASH FORMULA")}
           </Typography>
-          <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#E2E8F0' }}>
+          <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#E8E1D2' }}>
            {t("block_hash = SHA256(")}
-            <span style={{ color: '#F59E0B' }}>{t("prev_hash")}</span> +
+            <span style={{ color: '#F5B800' }}>{t("prev_hash")}</span> +
             <span style={{ color: '#60A5FA' }}> {t("timestamp")}</span> +
             <span style={{ color: '#A78BFA' }}> {t("actor_id")}</span> +
             <span style={{ color: '#F87171' }}> {t("action")}</span> +
@@ -125,7 +125,7 @@ export default function LedgerPage() {
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#0D9488', fontSize: 10 }}>
+                          <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#A30D25', fontSize: 10 }}>
                             {block.block_hash?.slice(0, 16)}...
                           </Typography>
                         </TableCell>

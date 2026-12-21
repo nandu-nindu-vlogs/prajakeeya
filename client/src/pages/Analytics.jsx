@@ -12,9 +12,9 @@ import {
 import { getAnalyticsOverview, getSlaAnalytics, getOfficerAnalytics, getFraudAnalytics } from '../api';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
-const COLORS = ['#0891B2', '#10B981', GOLD, '#8B5CF6', '#EF4444', '#F59E0B'];
+const NAVY = '#141414';
+const GOLD = '#F5B800';
+const COLORS = ['#C8102E', '#2E7D32', GOLD, '#A52A2A', '#EF4444', '#F5B800'];
 
 function KPICard({ label, value, sublabel, color, icon }) {
   return (
@@ -61,15 +61,15 @@ export default function Analytics() {
 
       {/* KPI row */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Total Files")} value={k.totalFiles} color="#0891B2" icon={<BarChart />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Approval Rate")} value={`${k.approvalRate}%`} color="#10B981" icon={<CheckCircle />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label={t("SLA Compliance")} value={`${sla?.complianceRate ?? '—'}%`} color={sla?.complianceRate >= 80 ? '#10B981' : '#EF4444'} icon={<Speed />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Total Files")} value={k.totalFiles} color="#C8102E" icon={<BarChart />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Approval Rate")} value={`${k.approvalRate}%`} color="#2E7D32" icon={<CheckCircle />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("SLA Compliance")} value={`${sla?.complianceRate ?? '—'}%`} color={sla?.complianceRate >= 80 ? '#2E7D32' : '#EF4444'} icon={<Speed />} /></Grid>
         <Grid item xs={6} sm={4} md={2}><KPICard label={t("Frauds Blocked")} value={k.duplicatesBlocked} color="#EF4444" icon={<Warning />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Open Alerts")} value={k.openAlerts} color={k.openAlerts > 0 ? '#D97706' : '#10B981'} icon={<TrendingUp />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Docs Issued")} value={k.docsIssued} color="#8B5CF6" icon={<ShowChart />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Open Alerts")} value={k.openAlerts} color={k.openAlerts > 0 ? '#D97706' : '#2E7D32'} icon={<TrendingUp />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Docs Issued")} value={k.docsIssued} color="#A52A2A" icon={<ShowChart />} /></Grid>
       </Grid>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E2E8F0' }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E8E1D2' }}>
         <Tab label={t("Overview")} />
         <Tab label={t("SLA Performance")} />
         <Tab label={t("Officer Scorecards")} />
@@ -85,12 +85,12 @@ export default function Analytics() {
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Files by Department")}</Typography>
                 <ResponsiveContainer width="100%" height={260}>
                   <ReBarChart data={overview?.byDept}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F7F3EA" />
                     <XAxis dataKey="dept" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="approved" name="Approved" fill="#10B981" radius={[4,4,0,0]} />
+                    <Bar dataKey="approved" name="Approved" fill="#2E7D32" radius={[4,4,0,0]} />
                     <Bar dataKey="pending" name="Pending" fill={GOLD} radius={[4,4,0,0]} />
                     <Bar dataKey="rejected" name="Rejected" fill="#EF4444" radius={[4,4,0,0]} />
                   </ReBarChart>
@@ -130,7 +130,7 @@ export default function Analytics() {
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Application Trend (Last 14 Days)")}</Typography>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={overview?.trend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F7F3EA" />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip />
@@ -149,7 +149,7 @@ export default function Analytics() {
           <Grid item xs={12} md={4}>
             <Card>
               <CardContent sx={{ p: 3, textAlign: 'center' }}>
-                <Typography variant="h2" sx={{ fontWeight: 800, color: sla?.complianceRate >= 80 ? '#10B981' : '#EF4444' }}>
+                <Typography variant="h2" sx={{ fontWeight: 800, color: sla?.complianceRate >= 80 ? '#2E7D32' : '#EF4444' }}>
                   {sla?.complianceRate}%
                 </Typography>
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>{t("SLA Compliance Rate")}</Typography>
@@ -168,11 +168,11 @@ export default function Analytics() {
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Avg Resolution Time by Department")}</Typography>
                 <ResponsiveContainer width="100%" height={200}>
                   <ReBarChart data={sla?.avgByDept} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F7F3EA" horizontal={false} />
                     <XAxis type="number" tick={{ fontSize: 11 }} />
                     <YAxis type="category" dataKey="dept" width={100} tick={{ fontSize: 11 }} />
                     <Tooltip formatter={v => [`${v}h`, 'Avg Resolution']} />
-                    <Bar dataKey="avg_hours" name="Avg Hours" fill="#0891B2" radius={[0,4,4,0]} />
+                    <Bar dataKey="avg_hours" name="Avg Hours" fill="#C8102E" radius={[0,4,4,0]} />
                   </ReBarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -239,12 +239,12 @@ export default function Analytics() {
                       (Math.max(0, 48 - (o.avg_response_hours || 48)) / 48 * 40) +
                       (1 - (o.escalated || 0) / Math.max(1, o.files_actioned)) * 20
                     );
-                    const scoreColor = score >= 70 ? '#10B981' : score >= 40 ? '#D97706' : '#EF4444';
+                    const scoreColor = score >= 70 ? '#2E7D32' : score >= 40 ? '#D97706' : '#EF4444';
                     return (
                       <TableRow key={o.id} hover>
                         <TableCell>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Avatar sx={{ width: 32, height: 32, bgcolor: '#0891B2', fontSize: 13 }}>{o.name?.[0]}</Avatar>
+                            <Avatar sx={{ width: 32, height: 32, bgcolor: '#C8102E', fontSize: 13 }}>{o.name?.[0]}</Avatar>
                             <Box>
                               <Typography variant="body2" sx={{ fontWeight: 600 }}>{o.name}</Typography>
                               <Typography variant="caption" color="text.secondary">{o.email}</Typography>
@@ -253,11 +253,11 @@ export default function Analytics() {
                         </TableCell>
                         <TableCell><Typography variant="caption">{o.dept || '—'}</Typography></TableCell>
                         <TableCell align="center"><Typography variant="body2" sx={{ fontWeight: 700 }}>{o.files_actioned || 0}</Typography></TableCell>
-                        <TableCell align="center"><Typography variant="body2" sx={{ color: '#10B981', fontWeight: 600 }}>{o.approved || 0}</Typography></TableCell>
+                        <TableCell align="center"><Typography variant="body2" sx={{ color: '#2E7D32', fontWeight: 600 }}>{o.approved || 0}</Typography></TableCell>
                         <TableCell align="center"><Typography variant="body2" sx={{ color: '#EF4444', fontWeight: 600 }}>{o.rejected || 0}</Typography></TableCell>
                         <TableCell align="center"><Typography variant="body2" sx={{ color: '#D97706', fontWeight: 600 }}>{o.escalated || 0}</Typography></TableCell>
                         <TableCell>
-                          <Typography variant="caption" sx={{ color: (o.avg_response_hours || 0) > 48 ? '#DC2626' : '#10B981', fontWeight: 600 }}>
+                          <Typography variant="caption" sx={{ color: (o.avg_response_hours || 0) > 48 ? '#DC2626' : '#2E7D32', fontWeight: 600 }}>
                             {o.avg_response_hours ? `${o.avg_response_hours}h` : '—'}
                           </Typography>
                         </TableCell>
@@ -265,7 +265,7 @@ export default function Analytics() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Typography variant="body2" sx={{ fontWeight: 800, color: scoreColor }}>{score}</Typography>
                             <LinearProgress variant="determinate" value={score}
-                              sx={{ flex: 1, height: 6, borderRadius: 3, bgcolor: '#F1F5F9',
+                              sx={{ flex: 1, height: 6, borderRadius: 3, bgcolor: '#F7F3EA',
                                 '& .MuiLinearProgress-bar': { bgcolor: scoreColor, borderRadius: 3 } }} />
                           </Box>
                         </TableCell>
@@ -321,7 +321,7 @@ export default function Analytics() {
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Alert Activity (30 days)")}</Typography>
                 <ResponsiveContainer width="100%" height={220}>
                   <ReBarChart data={fraud?.alerts}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F7F3EA" />
                     <XAxis dataKey="type" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip />

@@ -9,10 +9,10 @@ import { getFraudAnalytics, getAnalyticsOverview } from '../api';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 const RED  = '#EF4444';
-const PIE_COLORS = ['#EF4444','#F59E0B','#0891B2','#10B981','#8B5CF6','#64748B','#EC4899','#06B6D4'];
+const PIE_COLORS = ['#EF4444','#F5B800','#C8102E','#2E7D32','#A52A2A','#64748B','#EC4899','#06B6D4'];
 
 function StatCard({ label, value, sublabel, color, icon }) {
   return (
@@ -67,7 +67,7 @@ export default function FraudAnalysis() {
         <Grid item xs={6} sm={3}><StatCard label={t("Frauds Blocked")}        value={k.duplicatesBlocked}  color={RED}       icon={<Block />}        sublabel="Duplicate Aadhaar" /></Grid>
         <Grid item xs={6} sm={3}><StatCard label={t("Invoice Mismatches")}    value={mismatches.length}    color="#D97706"   icon={<ReceiptLong />}  sublabel="Payment blocked" /></Grid>
         <Grid item xs={6} sm={3}><StatCard label={t("Open Alerts")}           value={allAlerts.length}     color={GOLD}      icon={<Warning />}      sublabel="Require action" /></Grid>
-        <Grid item xs={6} sm={3}><StatCard label={t("Corruption Complaints")} value={corruptionCount}      color="#8B5CF6"   icon={<Gavel />}        sublabel="Under investigation" /></Grid>
+        <Grid item xs={6} sm={3}><StatCard label={t("Corruption Complaints")} value={corruptionCount}      color="#A52A2A"   icon={<Gavel />}        sublabel="Under investigation" /></Grid>
       </Grid>
 
       <Alert severity="success" icon={<Shield />} sx={{ mb:3 }}>
@@ -214,7 +214,7 @@ export default function FraudAnalysis() {
               ) : (
                 <Stack spacing={1.5} sx={{ maxHeight:300, overflow:'auto', pr:0.5 }}>
                   {allAlerts.map(a => {
-                    const sevColor = { critical:'#EF4444', high:'#EA580C', medium:'#D97706', low:'#2563EB' }[a.severity] || NAVY;
+                    const sevColor = { critical:'#EF4444', high:'#EA580C', medium:'#D97706', low:'#C8102E' }[a.severity] || NAVY;
                     return (
                       <Paper key={a.id} variant="outlined" sx={{ p:1.5, borderRadius:2, borderColor:alpha(sevColor,0.3), bgcolor:alpha(sevColor,0.02) }}>
                         <Box sx={{ display:'flex', gap:1, mb:0.5, flexWrap:'wrap' }}>
@@ -242,13 +242,13 @@ export default function FraudAnalysis() {
             <Card>
               <CardContent sx={{ p:3 }}>
                 <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
-                  <Person sx={{ color:'#8B5CF6' }} />
+                  <Person sx={{ color:'#A52A2A' }} />
                   <Typography variant="h6" sx={{ fontWeight:700 }}>{t("Rapid Approval Anomalies")}</Typography>
-                  <Chip label={t("Under Review")} size="small" sx={{ bgcolor:alpha('#8B5CF6',0.1), color:'#8B5CF6', ml:'auto' }} />
+                  <Chip label={t("Under Review")} size="small" sx={{ bgcolor:alpha('#A52A2A',0.1), color:'#A52A2A', ml:'auto' }} />
                 </Box>
                 <TableContainer>
                   <Table size="small">
-                    <TableHead sx={{ bgcolor:'#F8FAFC' }}>
+                    <TableHead sx={{ bgcolor:'#FCFAF5' }}>
                       <TableRow>
                         {['Officer','Files Processed','Avg Time (hrs)','Risk Level'].map(h => (
                           <TableCell key={h} sx={{ fontWeight:700 }}>{h}</TableCell>
@@ -258,7 +258,7 @@ export default function FraudAnalysis() {
                     <TableBody>
                       {rapidApprovals.map(r => {
                         const risk = r.avg_hours < 0.5 ? 'HIGH' : r.avg_hours < 2 ? 'MEDIUM' : 'LOW';
-                        const rColor = risk === 'HIGH' ? RED : risk === 'MEDIUM' ? '#D97706' : '#10B981';
+                        const rColor = risk === 'HIGH' ? RED : risk === 'MEDIUM' ? '#D97706' : '#2E7D32';
                         return (
                           <TableRow key={r.officer_id} hover>
                             <TableCell>

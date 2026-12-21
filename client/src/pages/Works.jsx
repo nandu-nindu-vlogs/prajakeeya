@@ -156,13 +156,13 @@ function Contractors({ user, setMsg }) {
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>{c.company_name || c.name}</Typography>
                 {c.debarred ? <Chip color="error" size="small" label={t('Barred')} /> : <Chip color="success" size="small" label={t('Eligible')} />}
               </Box>
-              <Typography variant="h3" sx={{ fontWeight: 800, color: c.score >= 75 ? '#059669' : c.score >= c.threshold ? '#D97706' : '#DC2626' }}>{c.score}</Typography>
+              <Typography variant="h3" sx={{ fontWeight: 800, color: c.score >= 75 ? '#1B5E20' : c.score >= c.threshold ? '#D97706' : '#DC2626' }}>{c.score}</Typography>
               <LinearProgress variant="determinate" value={c.score} sx={{ mb: 1 }} />
               <Typography variant="caption" color="text.secondary">{t('Debarment threshold')}: {c.threshold} · {c.projects} {t('projects')}</Typography>
               {c.breakdown.filter(b => b.count).map(b => (
                 <Box key={b.key} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">{t(BREAKDOWN[b.key])} × {b.count}</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700, color: b.points < 0 ? '#DC2626' : '#059669' }}>{b.points > 0 ? '+' : ''}{b.points}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 700, color: b.points < 0 ? '#DC2626' : '#1B5E20' }}>{b.points > 0 ? '+' : ''}{b.points}</Typography>
                 </Box>
               ))}
               {c.debarment && <Alert severity="error" sx={{ mt: 1 }}>{c.debarment.reason} ({t('until')} {fmtDate(c.debarment.end_date)})</Alert>}

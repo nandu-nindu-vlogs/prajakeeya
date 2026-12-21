@@ -13,15 +13,15 @@ import { getPOs, createPO, submitGR, submitInvoice, getBudget } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const PO_STEP_COLORS = {
-  created: { label: t("PO Created"), color: '#0891B2', bg: '#E0F2FE' },
+  created: { label: t("PO Created"), color: '#C8102E', bg: '#FDE8EA' },
   gr_submitted: { label: t("GR Received"), color: '#D97706', bg: '#FEF3C7' },
-  invoice_submitted: { label: t("Invoice Submitted"), color: '#7C3AED', bg: '#EDE9FE' },
-  matched: { label: t("3-Way Matched ✓"), color: '#059669', bg: '#D1FAE5' },
-  paid: { label: t("Payment Released"), color: '#10B981', bg: '#ECFDF5' },
+  invoice_submitted: { label: t("Invoice Submitted"), color: '#8B1A1A', bg: '#F6E3E3' },
+  matched: { label: t("3-Way Matched ✓"), color: '#1B5E20', bg: '#E3F1E4' },
+  paid: { label: t("Payment Released"), color: '#2E7D32', bg: '#ECFDF5' },
   mismatch: { label: t("⚠ Mismatch"), color: '#DC2626', bg: '#FEE2E2' },
 };
 
@@ -30,14 +30,14 @@ function MatchStep({ label, done, active }) {
     <Box sx={{ textAlign: 'center', flex: 1 }}>
       <Box sx={{
         width: 32, height: 32, borderRadius: '50%', mx: 'auto', mb: 0.5,
-        bgcolor: done ? '#10B981' : active ? GOLD : '#E2E8F0',
+        bgcolor: done ? '#2E7D32' : active ? GOLD : '#E8E1D2',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         transition: 'all 0.3s',
       }}>
         {done ? <CheckCircle sx={{ color: 'white', fontSize: 18 }} /> :
           <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: active ? NAVY : '#94A3B8' }} />}
       </Box>
-      <Typography variant="caption" sx={{ color: done ? '#10B981' : active ? NAVY : '#94A3B8', fontWeight: done ? 700 : 500, fontSize: 10 }}>
+      <Typography variant="caption" sx={{ color: done ? '#2E7D32' : active ? NAVY : '#94A3B8', fontWeight: done ? 700 : 500, fontSize: 10 }}>
         {label}
       </Typography>
     </Box>
@@ -127,7 +127,7 @@ export default function Finance() {
         </Box>
         {user?.role !== 'auditor' && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
-            sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
            {t("Create Purchase Order")}
           </Button>
         )}
@@ -173,7 +173,7 @@ export default function Finance() {
                         <React.Fragment key={s}>
                           <MatchStep label={s} done={step > i} active={step === i} />
                           {i < 4 && (
-                            <Box sx={{ flex: 0, width: 24, height: 2, bgcolor: step > i ? '#10B981' : '#E2E8F0', mt: -2.5 }} />
+                            <Box sx={{ flex: 0, width: 24, height: 2, bgcolor: step > i ? '#2E7D32' : '#E8E1D2', mt: -2.5 }} />
                           )}
                         </React.Fragment>
                       ))}
@@ -219,7 +219,7 @@ export default function Finance() {
         <Stack spacing={2}>
           {budget.departments?.map(dept => {
             const pct = Math.min(100, Math.round((dept.utilized / dept.allocated) * 100));
-            const color = pct > 90 ? '#EF4444' : pct > 70 ? '#F59E0B' : '#10B981';
+            const color = pct > 90 ? '#EF4444' : pct > 70 ? '#F5B800' : '#2E7D32';
             return (
               <Card key={dept.name}>
                 <CardContent>
@@ -265,7 +265,7 @@ export default function Finance() {
           <Button variant="contained" onClick={handleCreate}
             disabled={submitting || !form.vendor || !form.description || !form.amount}
             startIcon={submitting ? <CircularProgress size={16} /> : <AccountBalance />}
-            sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
+            sx={{ background: `linear-gradient(135deg, ${NAVY}, #2B2B2B)` }}>
             {submitting ? t("Creating...") : t("Create PO")}
           </Button>
         </DialogActions>

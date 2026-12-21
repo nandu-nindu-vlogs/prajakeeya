@@ -11,14 +11,14 @@ import { getTenders, getTenderDetail, createTender, submitBid, awardTender } fro
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_CFG = {
-  open:      { label:t("Open for Bids"),  color:'#059669', bg:'#D1FAE5', icon:<LockOpen sx={{ fontSize:14 }} /> },
+  open:      { label:t("Open for Bids"),  color:'#1B5E20', bg:'#E3F1E4', icon:<LockOpen sx={{ fontSize:14 }} /> },
   closed:    { label:t("Closed"),         color:'#DC2626', bg:'#FEE2E2', icon:<Lock sx={{ fontSize:14 }} />     },
-  awarded:   { label:t("Awarded"),        color:'#7C3AED', bg:'#EDE9FE', icon:<EmojiEvents sx={{ fontSize:14 }} /> },
-  cancelled: { label:t("Cancelled"),      color:'#94A3B8', bg:'#F1F5F9', icon:null },
+  awarded:   { label:t("Awarded"),        color:'#8B1A1A', bg:'#F6E3E3', icon:<EmojiEvents sx={{ fontSize:14 }} /> },
+  cancelled: { label:t("Cancelled"),      color:'#94A3B8', bg:'#F7F3EA', icon:null },
 };
 
 function TenderCard({ tender, onBid, onAward, userRole }) {
@@ -42,7 +42,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
   const canCreate = userRole === 'admin';
 
   return (
-    <Card sx={{ border: tender.status === 'awarded' ? `1px solid ${alpha('#7C3AED',0.3)}` : '1px solid #E2E8F0' }}>
+    <Card sx={{ border: tender.status === 'awarded' ? `1px solid ${alpha('#8B1A1A',0.3)}` : '1px solid #E8E1D2' }}>
       <CardContent sx={{ p:3 }}>
         <Box sx={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:2 }}>
           <Box sx={{ flex:1 }}>
@@ -74,7 +74,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
 
           <Stack direction="row" spacing={1} alignItems="flex-start" flexShrink={0}>
             <Button size="small" variant="outlined" startIcon={<Visibility />} onClick={loadDetail}
-              sx={{ borderColor:'#E2E8F0' }}>
+              sx={{ borderColor:'#E8E1D2' }}>
               {expanded ? t("Collapse") : t("View Details")}
             </Button>
             {canBid && (
@@ -85,7 +85,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
             )}
             {canAward && (
               <Button size="small" variant="contained" startIcon={<EmojiEvents />}
-                onClick={() => onAward(tender.id)} sx={{ bgcolor:'#7C3AED' }}>
+                onClick={() => onAward(tender.id)} sx={{ bgcolor:'#8B1A1A' }}>
                {t("Auto-Award")}
               </Button>
             )}
@@ -126,7 +126,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                   </Typography>
                   <TableContainer component={Paper} variant="outlined">
                     <Table size="small">
-                      <TableHead sx={{ bgcolor:'#F8FAFC' }}>
+                      <TableHead sx={{ bgcolor:'#FCFAF5' }}>
                         <TableRow>
                           <TableCell sx={{ fontWeight:700 }}>{t("Company")}</TableCell>
                           <TableCell sx={{ fontWeight:700 }}>{t("Bid Amount")}</TableCell>
@@ -138,7 +138,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                       </TableHead>
                       <TableBody>
                         {detail.bids.map(bid => (
-                          <TableRow key={bid.id} sx={ bid.is_winner ? { bgcolor:alpha('#7C3AED',0.05) } : {} } hover>
+                          <TableRow key={bid.id} sx={ bid.is_winner ? { bgcolor:alpha('#8B1A1A',0.05) } : {} } hover>
                             <TableCell>
                               <Typography variant="body2" sx={{ fontWeight:600 }}>{bid.vendor_name}</Typography>
                               {bid.company_name && bid.company_name !== bid.vendor_name && (
@@ -154,14 +154,14 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                               {bid.technical_score != null ? (
                                 <Box sx={{ display:'flex', alignItems:'center', gap:1, minWidth:80 }}>
                                   <LinearProgress variant="determinate" value={bid.technical_score}
-                                    sx={{ flex:1, '& .MuiLinearProgress-bar':{ bgcolor:'#0891B2' } }} />
+                                    sx={{ flex:1, '& .MuiLinearProgress-bar':{ bgcolor:'#C8102E' } }} />
                                   <Typography variant="caption">{bid.technical_score}</Typography>
                                 </Box>
                               ) : <Typography variant="caption" color="text.secondary">{t("Sealed")}</Typography>}
                             </TableCell>
                             <TableCell>
                               {bid.score != null
-                                ? <Chip label={bid.score.toFixed(1)} size="small" sx={{ bgcolor: bid.is_winner ? alpha('#7C3AED',0.1) : alpha(NAVY,0.06), color: bid.is_winner ? '#7C3AED' : NAVY, fontWeight:700 }} />
+                                ? <Chip label={bid.score.toFixed(1)} size="small" sx={{ bgcolor: bid.is_winner ? alpha('#8B1A1A',0.1) : alpha(NAVY,0.06), color: bid.is_winner ? '#8B1A1A' : NAVY, fontWeight:700 }} />
                                 : <Typography variant="caption" color="text.secondary">—</Typography>}
                             </TableCell>
                             <TableCell>
@@ -172,7 +172,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                             {tender.status === 'awarded' && (
                               <TableCell>
                                 {bid.is_winner
-                                  ? <Chip label={t("🏆 Winner")} size="small" sx={{ bgcolor:'#EDE9FE', color:'#7C3AED', fontWeight:700 }} />
+                                  ? <Chip label={t("🏆 Winner")} size="small" sx={{ bgcolor:'#F6E3E3', color:'#8B1A1A', fontWeight:700 }} />
                                   : <Chip label={t("Not Selected")} size="small" variant="outlined" sx={{ color:'#94A3B8' }} />}
                               </TableCell>
                             )}
@@ -271,9 +271,9 @@ export default function Procurement() {
       <Grid container spacing={2} sx={{ mb:3 }}>
         {[
           { label:t("Total Tenders"), value:tenders.length,                                   color:NAVY      },
-          { label:t("Open for Bids"), value:tenders.filter(t=>t.status==='open').length,     color:'#059669' },
-          { label:t("Awarded"),       value:tenders.filter(t=>t.status==='awarded').length,  color:'#7C3AED' },
-          { label:t("Total Bids"),    value:tenders.reduce((s,t)=>s+(t.bid_count||0),0),     color:'#0891B2' },
+          { label:t("Open for Bids"), value:tenders.filter(t=>t.status==='open').length,     color:'#1B5E20' },
+          { label:t("Awarded"),       value:tenders.filter(t=>t.status==='awarded').length,  color:'#8B1A1A' },
+          { label:t("Total Bids"),    value:tenders.reduce((s,t)=>s+(t.bid_count||0),0),     color:'#C8102E' },
         ].map(s => (
           <Grid item xs={6} sm={3} key={s.label}>
             <Card>

@@ -5,7 +5,7 @@ import { getBudgetTracker } from '../api';
 import { PageHeader, Stat, StatusChip, inr } from '../components/Ui';
 import { t, pick } from '../i18n';
 
-const STATUS_COLOR = { ongoing: '#0891B2', completed: '#059669', delayed: '#DC2626', planning: '#94A3B8', suspended: '#7C3AED', cancelled: '#64748B' };
+const STATUS_COLOR = { ongoing: '#C8102E', completed: '#1B5E20', delayed: '#DC2626', planning: '#94A3B8', suspended: '#8B1A1A', cancelled: '#64748B' };
 
 /** Simple projected map of project locations (no external map library needed). */
 function ProjectMap({ projects, selected, onSelect }) {
@@ -19,7 +19,7 @@ function ProjectMap({ projects, selected, onSelect }) {
   const y = lat => H - ((lat - minLat) / (maxLat - minLat)) * H;
   const maxB = Math.max(...pts.map(p => p.budget || 0));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', background: '#F1F5F9', borderRadius: 12 }}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', background: '#F7F3EA', borderRadius: 12 }}>
       {pts.map(p => (
         <g key={p.id} style={{ cursor: 'pointer' }} onClick={() => onSelect(p)}>
           <circle cx={x(p.lng)} cy={y(p.lat)} r={8 + 18 * Math.sqrt((p.budget || 0) / maxB)}
@@ -43,7 +43,7 @@ export default function BudgetTracker() {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={4}><Stat label={t('Allocated')} value={inr(d.totals.allocated)} /></Grid>
         <Grid item xs={12} sm={4}><Stat label={t('Spent')} value={inr(d.totals.spent)} color="#D97706" /></Grid>
-        <Grid item xs={12} sm={4}><Stat label={t('Remaining')} value={inr(d.totals.remaining)} color="#059669" /></Grid>
+        <Grid item xs={12} sm={4}><Stat label={t('Remaining')} value={inr(d.totals.remaining)} color="#1B5E20" /></Grid>
       </Grid>
       <Grid container spacing={3}>
         <Grid item xs={12} md={7}>
@@ -52,7 +52,7 @@ export default function BudgetTracker() {
             <Typography variant="caption" color="text.secondary">{t("Circle size shows budget; colour shows status. Click a circle for details.")}</Typography>
             <ProjectMap projects={d.projects} selected={sel} onSelect={setSel} />
             {sel && (
-              <Box sx={{ mt: 1, p: 1.5, bgcolor: '#F8FAFC', borderRadius: 2 }}>
+              <Box sx={{ mt: 1, p: 1.5, bgcolor: '#FCFAF5', borderRadius: 2 }}>
                 <Typography sx={{ fontWeight: 700 }}>{sel.title}</Typography>
                 <Typography variant="body2">{pick(sel, 'dept_name')} · {t(sel.ward)} · <StatusChip status={sel.status} /></Typography>
                 <Typography variant="body2">{t('Budget')} {inr(sel.budget)} · {t('Spent')} {inr(sel.actual_cost)} · {sel.completion_pct}% {t('complete')}</Typography>

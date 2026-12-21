@@ -11,16 +11,16 @@ import { useNavigate } from 'react-router-dom';
 import { getPublicDashboard } from '../api';
 
 import { t } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const FEATURES = [
-  { icon: <Lock />, title: t("Immutable Ledger"), titleKn: 'ಅಚಲ ಲೆಜರ್', desc: t("Every action SHA-256 hash-chained. No record can be altered without detection."), color: '#0891B2' },
-  { icon: <Speed />, title: t("Instant Documents"), titleKn: 'ತಕ್ಷಣ ದಾಖಲೆಗಳು', desc: t("Auto-verified certificates issued in seconds — no officer queue, no delays."), color: '#10B981' },
-  { icon: <Shield />, title: t("Ghost-Proof DBT"), titleKn: 'ಅದೃಶ್ಯ-ರಹಿತ ಡಿಬಿಟಿ', desc: t("Aadhaar deduplication blocks duplicate beneficiaries before payment."), color: '#8B5CF6' },
+  { icon: <Lock />, title: t("Immutable Ledger"), titleKn: 'ಅಚಲ ಲೆಜರ್', desc: t("Every action SHA-256 hash-chained. No record can be altered without detection."), color: '#C8102E' },
+  { icon: <Speed />, title: t("Instant Documents"), titleKn: 'ತಕ್ಷಣ ದಾಖಲೆಗಳು', desc: t("Auto-verified certificates issued in seconds — no officer queue, no delays."), color: '#2E7D32' },
+  { icon: <Shield />, title: t("Ghost-Proof DBT"), titleKn: 'ಅದೃಶ್ಯ-ರಹಿತ ಡಿಬಿಟಿ', desc: t("Aadhaar deduplication blocks duplicate beneficiaries before payment."), color: '#A52A2A' },
   { icon: <Gavel />, title: t("Sealed Bidding"), titleKn: 'ಮುಚ್ಚಿದ ಬಿಡ್', desc: t("Tender bids hidden until deadline, auto-scored by algorithm — no favoritism."), color: GOLD },
   { icon: <VerifiedUser />, title: t("3-Way Match"), titleKn: '3-ಮಾರ್ಗ ಹೊಂದಾಣಿಕೆ', desc: t("PO + Goods Receipt + Invoice must all match before any payment releases."), color: '#EF4444' },
-  { icon: <TrendingUp />, title: t("AI Anomaly Detection"), titleKn: 'AI ಅಸಂಗತ ಪತ್ತೆ', desc: t("Real-time monitoring of rapid approvals, budget overspend, vendor concentration."), color: '#F59E0B' },
+  { icon: <TrendingUp />, title: t("AI Anomaly Detection"), titleKn: 'AI ಅಸಂಗತ ಪತ್ತೆ', desc: t("Real-time monitoring of rapid approvals, budget overspend, vendor concentration."), color: '#F5B800' },
 ];
 
 function StatCard({ label, labelKn, value, color }) {
@@ -42,7 +42,7 @@ export default function Home() {
     <Box>
       {/* Hero */}
       <Box sx={{
-        background: `linear-gradient(135deg, ${NAVY} 0%, #1A2F45 40%, #0D2B45 100%)`,
+        background: `linear-gradient(135deg, ${NAVY} 0%, #262626 40%, #1F1F1F 100%)`,
         minHeight: '92vh', display: 'flex', alignItems: 'center',
         position: 'relative', overflow: 'hidden',
       }}>
@@ -52,7 +52,7 @@ export default function Home() {
           backgroundSize: '40px 40px',
         }} />
         <Box sx={{ position: 'absolute', top: '10%', right: '5%', width: 400, height: 400, borderRadius: '50%', background: `radial-gradient(circle, ${alpha(GOLD, 0.08)}, transparent 70%)` }} />
-        <Box sx={{ position: 'absolute', bottom: '10%', left: '5%', width: 300, height: 300, borderRadius: '50%', background: `radial-gradient(circle, ${alpha('#0891B2', 0.08)}, transparent 70%)` }} />
+        <Box sx={{ position: 'absolute', bottom: '10%', left: '5%', width: 300, height: 300, borderRadius: '50%', background: `radial-gradient(circle, ${alpha('#C8102E', 0.08)}, transparent 70%)` }} />
 
         <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
           <Grid container spacing={6} alignItems="center">
@@ -64,7 +64,7 @@ export default function Home() {
                 lineHeight: 1.1, mb: 2, letterSpacing: '-0.03em'
               }}>
                 ಪ್ರಜಾಕೀಯ<br />
-                <Box component="span" sx={{ background: `linear-gradient(135deg, ${GOLD}, #FCD34D)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                <Box component="span" sx={{ background: `linear-gradient(135deg, ${GOLD}, #FFE082)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                  {t("Prajakeeya")}
                 </Box>
               </Typography>
@@ -91,14 +91,14 @@ export default function Home() {
               <Box sx={{ bgcolor: alpha('#FFFFFF', 0.04), borderRadius: 4, border: `1px solid ${alpha('#FFFFFF', 0.08)}`, p: 3, backdropFilter: 'blur(10px)' }}>
                 <Typography variant="overline" sx={{ color: GOLD, fontWeight: 700, fontSize: 11 }}>{t("LIVE SYSTEM STATS")}</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
-                  <Grid item xs={6}><StatCard label={t("Files Processed")} labelKn="ಸಂಸ್ಕರಿಸಿದ ಫೈಲ್ಗಳು" value={stats?.total_files ?? '—'} color="#10B981" /></Grid>
+                  <Grid item xs={6}><StatCard label={t("Files Processed")} labelKn="ಸಂಸ್ಕರಿಸಿದ ಫೈಲ್ಗಳು" value={stats?.total_files ?? '—'} color="#2E7D32" /></Grid>
                   <Grid item xs={6}><StatCard label={t("Ledger Blocks")} labelKn="ಲೆಜರ್ ಬ್ಲಾಕ್ಗಳು" value={stats?.total_ledger_blocks ?? '—'} color={GOLD} /></Grid>
                   <Grid item xs={6}><StatCard label={t("Frauds Blocked")} labelKn="ತಡೆಗಟ್ಟಿದ ವಂಚನೆ" value={stats?.duplicate_beneficiaries ?? '—'} color="#EF4444" /></Grid>
-                  <Grid item xs={6}><StatCard label={t("Citizens Served")} labelKn="ಸೇವೆ ಪಡೆದ ನಾಗರಿಕರು" value={stats?.total_citizens ?? '—'} color="#0891B2" /></Grid>
+                  <Grid item xs={6}><StatCard label={t("Citizens Served")} labelKn="ಸೇವೆ ಪಡೆದ ನಾಗರಿಕರು" value={stats?.total_citizens ?? '—'} color="#C8102E" /></Grid>
                 </Grid>
                 <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.08)' }} />
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10B981', boxShadow: '0 0 8px #10B981' }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#2E7D32', boxShadow: '0 0 8px #2E7D32' }} />
                   <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
                    {t("Chain integrity: VERIFIED ·")} {stats?.total_ledger_blocks ?? 0} {t("blocks")}
                   </Typography>
@@ -135,7 +135,7 @@ export default function Home() {
       </Container>
 
       {/* CTA */}
-      <Box sx={{ background: `linear-gradient(135deg, ${NAVY}, #1A2F45)`, py: 8 }}>
+      <Box sx={{ background: `linear-gradient(135deg, ${NAVY}, #262626)`, py: 8 }}>
         <Container maxWidth="md" sx={{ textAlign: 'center' }}>
           <Typography variant="h4" sx={{ color: 'white', fontWeight: 700, mb: 2 }}>
             ಡಿಜಿಟಲ್ ಇಂಡಿಯಾ · ಭ್ರಷ್ಟಾಚಾರ ರಹಿತ ಆಡಳಿತ

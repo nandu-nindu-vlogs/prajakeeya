@@ -26,8 +26,8 @@ function Compensation({ user, setMsg }) {
     <>
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} sm={4}><Stat label={t('Owed to citizens')} value={inr(data.totals.citizen_owed)} color="#DC2626" /></Grid>
-        <Grid item xs={12} sm={4}><Stat label={t('Paid to citizens')} value={inr(data.totals.citizen_paid)} color="#059669" /></Grid>
-        <Grid item xs={12} sm={4}><Stat label={t('Penalties on officers')} value={inr(data.totals.officer_penalties)} color="#7C3AED" /></Grid>
+        <Grid item xs={12} sm={4}><Stat label={t('Paid to citizens')} value={inr(data.totals.citizen_paid)} color="#1B5E20" /></Grid>
+        <Grid item xs={12} sm={4}><Stat label={t('Penalties on officers')} value={inr(data.totals.officer_penalties)} color="#8B1A1A" /></Grid>
       </Grid>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
        {t("When a file misses its time limit, the citizen is owed a fixed amount per day of delay and the same amount is recovered from the officer who held it (Karnataka Sakala Act).")}
@@ -40,7 +40,7 @@ function Compensation({ user, setMsg }) {
         <TableBody>
           {data.rows.map(r => (
             <TableRow key={r.id} hover>
-              <TableCell sx={{ cursor: 'pointer', color: '#0891B2' }} onClick={() => navigate(`/files/${r.file_id}`)}>#{r.file_id} {r.file_title}</TableCell>
+              <TableCell sx={{ cursor: 'pointer', color: '#C8102E' }} onClick={() => navigate(`/files/${r.file_id}`)}>#{r.file_id} {r.file_title}</TableCell>
               <TableCell>{r.citizen_name}</TableCell>
               <TableCell>{r.officer_name || '—'}</TableCell>
               <TableCell>{r.days_late}</TableCell>
@@ -83,7 +83,7 @@ function Appeals({ user, setMsg }) {
         <TableBody>
           {rows.map(a => (
             <TableRow key={a.id}>
-              <TableCell sx={{ cursor: 'pointer', color: '#0891B2' }} onClick={() => navigate(`/files/${a.file_id}`)}>#{a.file_id} {a.file_title}</TableCell>
+              <TableCell sx={{ cursor: 'pointer', color: '#C8102E' }} onClick={() => navigate(`/files/${a.file_id}`)}>#{a.file_id} {a.file_title}</TableCell>
               <TableCell>{a.citizen_name}</TableCell>
               <TableCell>{a.original_officer_name}</TableCell>
               <TableCell>{a.appellate_officer_name}</TableCell>

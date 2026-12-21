@@ -18,8 +18,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE, t as i18nT } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const CONTRACTOR_TYPES = ['Civil', 'Electrical', 'Mechanical', 'Hydraulic', 'IT & Technology', 'General', 'Environmental'];
 
@@ -41,7 +41,7 @@ function ProfileCard({ profile, onEdit }) {
           <Box>
             {profile.verified ? (
               <Chip icon={<Shield fontSize="small" />} label={t("Verified")} size="small"
-                sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981', border: '1px solid #10B981', fontWeight: 700 }} />
+                sx={{ bgcolor: alpha('#2E7D32', 0.1), color: '#2E7D32', border: '1px solid #2E7D32', fontWeight: 700 }} />
             ) : (
               <Chip label={t("Pending Verification")} size="small"
                 sx={{ bgcolor: alpha(GOLD, 0.1), color: '#92400E', border: `1px solid ${alpha(GOLD, 0.4)}` }} />
@@ -198,11 +198,11 @@ export default function ContractorDashboard() {
           <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Total Bids")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: '#10B981' }}>{bids.filter(b => b.is_winner).length}</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: '#2E7D32' }}>{bids.filter(b => b.is_winner).length}</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Tenders Won")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: '#0891B2' }}>{myProjects.length}</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: '#C8102E' }}>{myProjects.length}</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Active Projects")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
@@ -211,7 +211,7 @@ export default function ContractorDashboard() {
         </CardContent></Card></Grid>
       </Grid>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E2E8F0' }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E8E1D2' }}>
         <Tab label={t("My Profile")} />
         <Tab label={`Open Tenders (${tenders.length})`} />
         <Tab label={`My Bids (${bids.length})`} />
@@ -261,12 +261,12 @@ export default function ContractorDashboard() {
             const daysLeft = Math.ceil((deadline - new Date()) / (1000*60*60*24));
             return (
               <Grid item xs={12} sm={6} key={t.id}>
-                <Card sx={{ border: hasBid ? `2px solid #10B981` : '1px solid #E2E8F0' }}>
+                <Card sx={{ border: hasBid ? `2px solid #2E7D32` : '1px solid #E8E1D2' }}>
                   <CardContent sx={{ p: 2.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Chip label={t.category} size="small" variant="outlined" sx={{ color: '#64748B' }} />
                       {hasBid && <Chip icon={<CheckCircle fontSize="small" />} label={i18nT("Bid Submitted")} size="small"
-                        sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981' }} />}
+                        sx={{ bgcolor: alpha('#2E7D32', 0.1), color: '#2E7D32' }} />}
                     </Box>
                     <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>{t.title}</Typography>
                     <Typography variant="caption" color="text.secondary">{t.dept_name}</Typography>
@@ -304,7 +304,7 @@ export default function ContractorDashboard() {
       {tab === 2 && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#F8FAFC' }}>
+            <TableHead sx={{ bgcolor: '#FCFAF5' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700 }}>{t("Tender")}</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>{t("Department")}</TableCell>
@@ -332,14 +332,14 @@ export default function ContractorDashboard() {
                   <TableCell>
                     {b.score != null ? (
                       <Chip label={`${b.score}`} size="small"
-                        sx={{ bgcolor: b.is_winner ? alpha('#10B981', 0.1) : alpha(NAVY, 0.05),
-                          color: b.is_winner ? '#10B981' : NAVY, fontWeight: 700 }} />
+                        sx={{ bgcolor: b.is_winner ? alpha('#2E7D32', 0.1) : alpha(NAVY, 0.05),
+                          color: b.is_winner ? '#2E7D32' : NAVY, fontWeight: 700 }} />
                     ) : '—'}
                   </TableCell>
                   <TableCell>
                     {b.is_winner ? (
                       <Chip icon={<Star fontSize="small" />} label={t("WON")} size="small"
-                        sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981', fontWeight: 700 }} />
+                        sx={{ bgcolor: alpha('#2E7D32', 0.1), color: '#2E7D32', fontWeight: 700 }} />
                     ) : b.tender_status === 'awarded' ? (
                       <Chip label={t("Not selected")} size="small" sx={{ color: '#64748B' }} />
                     ) : (
@@ -368,8 +368,8 @@ export default function ContractorDashboard() {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Chip label={p.status.toUpperCase()} size="small"
-                      sx={{ bgcolor: p.status === 'completed' ? alpha('#10B981', 0.1) : p.status === 'delayed' ? alpha('#EF4444', 0.1) : alpha('#0891B2', 0.1),
-                        color: p.status === 'completed' ? '#10B981' : p.status === 'delayed' ? '#EF4444' : '#0891B2', fontWeight: 700 }} />
+                      sx={{ bgcolor: p.status === 'completed' ? alpha('#2E7D32', 0.1) : p.status === 'delayed' ? alpha('#EF4444', 0.1) : alpha('#C8102E', 0.1),
+                        color: p.status === 'completed' ? '#2E7D32' : p.status === 'delayed' ? '#EF4444' : '#C8102E', fontWeight: 700 }} />
                     <Typography variant="caption" color="text.secondary">{p.dept_name}</Typography>
                   </Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>{p.title}</Typography>

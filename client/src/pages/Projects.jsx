@@ -14,15 +14,15 @@ import { getProjects, getProjectStats, getProjectDetail, fileObjection } from '.
 import { useAuth } from '../context/AuthContext';
 
 import { t, LOCALE } from '../i18n';
-const NAVY = '#0D1B2A';
-const GOLD = '#F59E0B';
+const NAVY = '#141414';
+const GOLD = '#F5B800';
 
 const STATUS_CONFIG = {
-  planning:  { label:t("Planning"),   color:'#8B5CF6', icon:<Schedule fontSize="small" /> },
-  ongoing:   { label:t("Ongoing"),    color:'#0891B2', icon:<Construction fontSize="small" /> },
-  completed: { label:t("Completed"),  color:'#10B981', icon:<CheckCircle fontSize="small" /> },
+  planning:  { label:t("Planning"),   color:'#A52A2A', icon:<Schedule fontSize="small" /> },
+  ongoing:   { label:t("Ongoing"),    color:'#C8102E', icon:<Construction fontSize="small" /> },
+  completed: { label:t("Completed"),  color:'#2E7D32', icon:<CheckCircle fontSize="small" /> },
   delayed:   { label:t("Delayed"),    color:'#EF4444', icon:<Warning fontSize="small" /> },
-  suspended: { label:t("Suspended"),  color:'#F59E0B', icon:<Cancel fontSize="small" /> },
+  suspended: { label:t("Suspended"),  color:'#F5B800', icon:<Cancel fontSize="small" /> },
   cancelled: { label:t("Cancelled"),  color:'#6B7280', icon:<Cancel fontSize="small" /> },
 };
 
@@ -68,7 +68,7 @@ function ProjectCard({ project, onClick }) {
             size="small"
             sx={{ bgcolor: alpha(sc.color, 0.1), color: sc.color, fontWeight: 700, border: `1px solid ${alpha(sc.color, 0.3)}` }}
           />
-          <Chip label={project.category} size="small" variant="outlined" sx={{ color: '#64748B', borderColor: '#E2E8F0' }} />
+          <Chip label={project.category} size="small" variant="outlined" sx={{ color: '#64748B', borderColor: '#E8E1D2' }} />
         </Box>
 
         <Typography variant="subtitle1" sx={{ fontWeight: 700, color: NAVY, mb: 0.5, lineHeight: 1.3 }}>
@@ -96,7 +96,7 @@ function ProjectCard({ project, onClick }) {
           </Grid>
           <Grid item xs={6}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <AttachMoney sx={{ fontSize: 14, color: '#10B981' }} />
+              <AttachMoney sx={{ fontSize: 14, color: '#2E7D32' }} />
               <Typography variant="caption" color="text.secondary">{t("Spent:")} <strong>{spent}</strong></Typography>
             </Box>
           </Grid>
@@ -120,7 +120,7 @@ function ProjectCard({ project, onClick }) {
         <Box sx={{ display: 'flex', gap: 1, mt: 1.5 }}>
           {project.update_count > 0 && (
             <Chip size="small" icon={<Update fontSize="inherit" />} label={`${project.update_count} updates`}
-              sx={{ fontSize: 10, height: 20, bgcolor: '#F1F5F9', color: '#64748B' }} />
+              sx={{ fontSize: 10, height: 20, bgcolor: '#F7F3EA', color: '#64748B' }} />
           )}
           {project.objection_count > 0 && (
             <Chip size="small" icon={<Forum fontSize="inherit" />} label={`${project.objection_count} queries`}
@@ -204,8 +204,8 @@ function ProjectDetailDialog({ project, open, onClose }) {
         ) : detail ? (
           <>
             {/* Key Info */}
-            <Box sx={{ p: 3, borderBottom: '1px solid #F1F5F9' }}>
-              <Card sx={{ mb: 2, bgcolor: alpha('#0891B2', 0.04), border: `1px solid ${alpha('#0891B2', 0.16)}` }}>
+            <Box sx={{ p: 3, borderBottom: '1px solid #F7F3EA' }}>
+              <Card sx={{ mb: 2, bgcolor: alpha('#C8102E', 0.04), border: `1px solid ${alpha('#C8102E', 0.16)}` }}>
                 <CardContent sx={{ p: 2.2 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: NAVY, mb: 1 }}>{t("Milestone progress")}</Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -235,7 +235,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                       <Typography variant="caption" color="text.secondary">{t("Amount Spent")}</Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>₹{detail.actual_cost?.toLocaleString(LOCALE)}</Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: '#2E7D32' }}>₹{detail.actual_cost?.toLocaleString(LOCALE)}</Typography>
                     </Box>
                     <LinearProgress variant="determinate"
                       value={detail.budget > 0 ? Math.min(100, (detail.actual_cost / detail.budget) * 100) : 0}
@@ -270,7 +270,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
             </Box>
 
             {/* Tabs: Updates | Queries/Objections */}
-            <Tabs value={objTab} onChange={(_, v) => setObjTab(v)} sx={{ px: 3, borderBottom: '1px solid #F1F5F9' }}>
+            <Tabs value={objTab} onChange={(_, v) => setObjTab(v)} sx={{ px: 3, borderBottom: '1px solid #F7F3EA' }}>
               <Tab label={`Progress Updates (${detail.updates?.length || 0})`} />
               <Tab label={`Public Queries & Objections (${detail.objections?.length || 0})`} />
             </Tabs>
@@ -284,16 +284,16 @@ function ProjectDetailDialog({ project, open, onClose }) {
                     {detail.updates.map((u, i) => (
                       <Box key={u.id} sx={{ display: 'flex', gap: 2 }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                          <Avatar sx={{ width: 32, height: 32, bgcolor: u.update_type === 'completion' ? '#10B981' : u.update_type === 'delay' ? '#EF4444' : NAVY, fontSize: 12 }}>
+                          <Avatar sx={{ width: 32, height: 32, bgcolor: u.update_type === 'completion' ? '#2E7D32' : u.update_type === 'delay' ? '#EF4444' : NAVY, fontSize: 12 }}>
                             {u.actor_role === 'contractor' ? 'C' : 'O'}
                           </Avatar>
-                          {i < detail.updates.length - 1 && <Box sx={{ width: 2, flex: 1, bgcolor: '#E2E8F0', mt: 0.5 }} />}
+                          {i < detail.updates.length - 1 && <Box sx={{ width: 2, flex: 1, bgcolor: '#E8E1D2', mt: 0.5 }} />}
                         </Box>
                         <Box sx={{ flex: 1, pb: 1 }}>
                           <Box sx={{ display: 'flex', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
                             <Chip size="small" label={u.update_type.toUpperCase()} sx={{ fontSize: 10, height: 18,
-                              bgcolor: u.update_type === 'delay' ? alpha('#EF4444', 0.1) : u.update_type === 'completion' ? alpha('#10B981', 0.1) : alpha(NAVY, 0.05),
-                              color: u.update_type === 'delay' ? '#EF4444' : u.update_type === 'completion' ? '#10B981' : NAVY }} />
+                              bgcolor: u.update_type === 'delay' ? alpha('#EF4444', 0.1) : u.update_type === 'completion' ? alpha('#2E7D32', 0.1) : alpha(NAVY, 0.05),
+                              color: u.update_type === 'delay' ? '#EF4444' : u.update_type === 'completion' ? '#2E7D32' : NAVY }} />
                             <Typography variant="caption" color="text.secondary">{u.actor_name} · {new Date(u.created_at).toLocaleDateString(LOCALE)}</Typography>
                             {u.completion_pct !== null && <Chip size="small" label={`${u.completion_pct}%`} sx={{ fontSize: 10, height: 18, bgcolor: alpha(GOLD, 0.1), color: '#92400E' }} />}
                           </Box>
@@ -351,15 +351,15 @@ function ProjectDetailDialog({ project, open, onClose }) {
                   <Stack spacing={2}>
                     {detail.objections.map(obj => (
                       <Paper key={obj.id} variant="outlined" sx={{ p: 2, borderRadius: 2,
-                        borderColor: obj.status === 'answered' ? alpha('#10B981', 0.3) : obj.category === 'objection' ? alpha('#EF4444', 0.3) : '#E2E8F0' }}>
+                        borderColor: obj.status === 'answered' ? alpha('#2E7D32', 0.3) : obj.category === 'objection' ? alpha('#EF4444', 0.3) : '#E8E1D2' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                             <Chip size="small" label={obj.category.toUpperCase()} sx={{ fontSize: 10, height: 18,
-                              bgcolor: obj.category === 'objection' ? alpha('#EF4444', 0.1) : obj.category === 'complaint' ? alpha('#D97706', 0.1) : alpha('#0891B2', 0.1),
-                              color: obj.category === 'objection' ? '#EF4444' : obj.category === 'complaint' ? '#D97706' : '#0891B2' }} />
+                              bgcolor: obj.category === 'objection' ? alpha('#EF4444', 0.1) : obj.category === 'complaint' ? alpha('#D97706', 0.1) : alpha('#C8102E', 0.1),
+                              color: obj.category === 'objection' ? '#EF4444' : obj.category === 'complaint' ? '#D97706' : '#C8102E' }} />
                             <Chip size="small" label={obj.status === 'answered' ? t("ANSWERED") : t("OPEN")} sx={{ fontSize: 10, height: 18,
-                              bgcolor: obj.status === 'answered' ? alpha('#10B981', 0.1) : alpha('#F59E0B', 0.1),
-                              color: obj.status === 'answered' ? '#10B981' : '#D97706' }} />
+                              bgcolor: obj.status === 'answered' ? alpha('#2E7D32', 0.1) : alpha('#F5B800', 0.1),
+                              color: obj.status === 'answered' ? '#2E7D32' : '#D97706' }} />
                           </Box>
                           <Typography variant="caption" color="text.secondary">{new Date(obj.created_at).toLocaleDateString(LOCALE)}</Typography>
                         </Box>
@@ -368,8 +368,8 @@ function ProjectDetailDialog({ project, open, onClose }) {
                         <Typography variant="caption" color="text.secondary">— {obj.citizen_name}</Typography>
 
                         {obj.response && (
-                          <Box sx={{ mt: 1.5, p: 1.5, bgcolor: alpha('#10B981', 0.05), borderRadius: 1.5, borderLeft: '3px solid #10B981' }}>
-                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981', display: 'block', mb: 0.5 }}>
+                          <Box sx={{ mt: 1.5, p: 1.5, bgcolor: alpha('#2E7D32', 0.05), borderRadius: 1.5, borderLeft: '3px solid #2E7D32' }}>
+                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#2E7D32', display: 'block', mb: 0.5 }}>
                              {t("OFFICIAL RESPONSE")}
                             </Typography>
                             <Typography variant="body2">{obj.response}</Typography>
@@ -385,7 +385,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
           </>
         ) : <Alert severity="error" sx={{ m: 3 }}>{t("Failed to load project details.")}</Alert>}
       </DialogContent>
-      <DialogActions sx={{ p: 2, borderTop: '1px solid #F1F5F9' }}>
+      <DialogActions sx={{ p: 2, borderTop: '1px solid #F7F3EA' }}>
         <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
@@ -430,11 +430,11 @@ export default function Projects() {
       {/* Stats */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         <Grid item xs={6} sm={4} md={2}><StatCard label={t("Total Projects")} value={stats?.total} color={NAVY} icon={<AccountBalance />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Ongoing")} value={stats?.ongoing} color="#0891B2" icon={<Construction />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Completed")} value={stats?.completed} color="#10B981" icon={<CheckCircle />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Ongoing")} value={stats?.ongoing} color="#C8102E" icon={<Construction />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Completed")} value={stats?.completed} color="#2E7D32" icon={<CheckCircle />} /></Grid>
         <Grid item xs={6} sm={4} md={2}><StatCard label={t("Delayed")} value={stats?.delayed} color="#EF4444" icon={<Warning />} /></Grid>
         <Grid item xs={6} sm={4} md={2}><StatCard label={t("Total Budget")} value={`₹${((stats?.totalBudget||0)/10000000).toFixed(1)}Cr`} color={GOLD} icon={<AttachMoney />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Amount Spent")} value={`₹${((stats?.totalSpent||0)/10000000).toFixed(1)}Cr`} color="#10B981" icon={<TrendingUp />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Amount Spent")} value={`₹${((stats?.totalSpent||0)/10000000).toFixed(1)}Cr`} color="#2E7D32" icon={<TrendingUp />} /></Grid>
       </Grid>
 
       {/* Filters */}
@@ -473,7 +473,7 @@ export default function Projects() {
 
       {projects.length === 0 && (
         <Box sx={{ textAlign: 'center', py: 10 }}>
-          <Construction sx={{ fontSize: 48, color: '#E2E8F0', mb: 2 }} />
+          <Construction sx={{ fontSize: 48, color: '#E8E1D2', mb: 2 }} />
           <Typography color="text.secondary">{t("No projects found matching the filters.")}</Typography>
         </Box>
       )}

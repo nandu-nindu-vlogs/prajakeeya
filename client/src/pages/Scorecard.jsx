@@ -6,7 +6,7 @@ import { PageHeader, inr } from '../components/Ui';
 import { t, pick } from '../i18n';
 
 const pct = v => (v == null ? '—' : v + '%');
-const scoreColor = s => (s >= 75 ? '#059669' : s >= 50 ? '#D97706' : '#DC2626');
+const scoreColor = s => (s >= 75 ? '#1B5E20' : s >= 50 ? '#D97706' : '#DC2626');
 
 function Score({ value }) {
   if (value == null) return '—';
