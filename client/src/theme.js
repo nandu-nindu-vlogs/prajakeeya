@@ -64,10 +64,12 @@ export const theme = createTheme({
         containedPrimary: {
           background: `linear-gradient(135deg, #2B2B2B 0%, ${NAVY} 100%)`,
           '&:hover': { background: `linear-gradient(135deg, #3A3A3A 0%, #0A0A0A 100%)` },
+          '&.Mui-disabled': { background: '#E7E5E4', color: '#A8A29E' },
         },
         containedSecondary: {
           background: `linear-gradient(135deg, #FFD54A 0%, ${GOLD} 100%)`,
           '&:hover': { background: `linear-gradient(135deg, #FFE082 0%, #D97706 100%)` },
+          '&.Mui-disabled': { background: '#E7E5E4', color: '#A8A29E' },
         },
       },
     },

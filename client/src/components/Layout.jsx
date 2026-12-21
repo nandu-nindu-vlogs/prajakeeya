@@ -16,7 +16,7 @@ import { t, LOCALE } from '../i18n';
 
 const NAVY   = '#141414';
 const GOLD   = '#F5B800';
-const DRAWER = 220;
+const DRAWER = 252;
 
 // Navigation items by role
 const NAV = {
@@ -135,15 +135,15 @@ export default function Layout() {
   const roleColor = ROLE_COLORS[user?.role] || NAVY;
 
   const drawerContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: NAVY, boxSizing: 'border-box', borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: NAVY }}>
       {/* Logo */}
-      <Box sx={{ px: open ? 2.5 : 0, py: 2 }}>
+      <Box sx={{ px: open ? 2.5 : 0, py: 2, flexShrink: 0 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: open ? 'flex-start' : 'center', gap: 1.5 }}>
           <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: open ? 40 : 36, height: open ? 40 : 36, flexShrink: 0 }} />
           {open && (
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 800, color: GOLD, lineHeight: 1.1 }}>{t("Prajakeeya")}</Typography>
-              <Typography variant="caption" sx={{ color: '#94A3B8', lineHeight: 1 }}>{t("Zero-Corruption Governance")}</Typography>
+              <Typography variant="caption" noWrap sx={{ color: '#A8A29E', lineHeight: 1.2, display: 'block', fontSize: 11 }}>{t("Zero-Corruption Governance")}</Typography>
             </Box>
           )}
         </Box>
@@ -153,7 +153,7 @@ export default function Layout() {
 
       {/* User badge */}
       {open && user && (
-        <Box sx={{ p: 2, mx: 1.5, mt: 1.5, bgcolor: alpha('#fff', 0.05), borderRadius: 2 }}>
+        <Box sx={{ p: 1.5, mx: 1.5, mt: 1.5, flexShrink: 0, bgcolor: alpha('#fff', 0.05), border: `1px solid ${alpha(GOLD, 0.15)}`, borderRadius: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
             <Avatar sx={{ width: 32, height: 32, bgcolor: roleColor, fontSize: 13, fontWeight: 700 }}>
               {user.name?.[0]?.toUpperCase()}
@@ -171,7 +171,7 @@ export default function Layout() {
       )}
 
       {/* Nav */}
-      <List sx={{ flex: 1, px: 1, mt: 1 }}>
+      <List sx={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', px: 1, py: 1, '&::-webkit-scrollbar': { width: 6 }, '&::-webkit-scrollbar-thumb': { bgcolor: alpha('#fff', 0.15), borderRadius: 3 }, scrollbarWidth: 'thin', scrollbarColor: `${alpha('#fff', 0.2)} transparent` }}>
         {navItems.map(item => {
           const active = pathname === item.path || pathname.startsWith(item.path + '/');
           return (
@@ -179,20 +179,24 @@ export default function Layout() {
               <ListItemButton
                 onClick={() => navigate(item.path)}
                 sx={{
+                  position: 'relative',
                   borderRadius: 1.5,
-                  px: open ? 2 : 1.5,
-                  py: 1,
-                  bgcolor: active ? alpha(GOLD, 0.15) : 'transparent',
-                  '&:hover': { bgcolor: active ? alpha(GOLD, 0.2) : alpha('#fff', 0.07) },
+                  minHeight: 40,
+                  px: open ? 1.75 : 0,
+                  py: 0.75,
+                  justifyContent: open ? 'flex-start' : 'center',
+                  bgcolor: active ? alpha(GOLD, 0.14) : 'transparent',
+                  '&::before': active ? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 3, borderRadius: 2, bgcolor: GOLD } : {},
+                  '&:hover': { bgcolor: active ? alpha(GOLD, 0.2) : alpha('#fff', 0.06) },
                 }}
               >
-                <ListItemIcon sx={{ minWidth: open ? 36 : 'auto', color: active ? GOLD : '#94A3B8' }}>
+                <ListItemIcon sx={{ minWidth: open ? 34 : 'auto', color: active ? GOLD : '#A8A29E', '& svg': { fontSize: 20 } }}>
                   {item.icon}
                 </ListItemIcon>
                 {open && (
                   <ListItemText
                     primary={t(item.label)}
-                    primaryTypographyProps={{ variant: 'body2', fontWeight: active ? 700 : 500, color: active ? GOLD : '#CBD5E1', fontSize: 13 }}
+                    primaryTypographyProps={{ variant: 'body2', noWrap: true, fontWeight: active ? 700 : 500, color: active ? GOLD : '#E7E5E4', fontSize: 13.5 }}
                   />
                 )}
               </ListItemButton>
@@ -204,22 +208,22 @@ export default function Layout() {
       <Divider sx={{ borderColor: alpha('#fff', 0.1) }} />
 
       {/* Footer */}
-      <Box sx={{ p: 1.5 }}>
+      <Box sx={{ p: 1, flexShrink: 0 }}>
         {user ? (
         <ListItemButton onClick={() => { logout(); navigate('/login'); }}
-          sx={{ borderRadius: 1.5, px: 2, py: 1, '&:hover': { bgcolor: alpha('#EF4444', 0.1) } }}>
-          <ListItemIcon sx={{ minWidth: open ? 36 : 'auto', color: '#64748B' }}><Logout fontSize="small" /></ListItemIcon>
-          {open && <ListItemText primary={t("Sign Out")} primaryTypographyProps={{ variant: 'body2', color: '#64748B', fontSize: 13 }} />}
+          sx={{ borderRadius: 1.5, px: open ? 1.75 : 0, py: 0.75, justifyContent: open ? 'flex-start' : 'center', '&:hover': { bgcolor: alpha('#C8102E', 0.18) } }}>
+          <ListItemIcon sx={{ minWidth: open ? 34 : 'auto', color: '#F87171' }}><Logout fontSize="small" /></ListItemIcon>
+          {open && <ListItemText primary={t("Sign Out")} primaryTypographyProps={{ variant: 'body2', color: '#FCA5A5', fontSize: 13.5, fontWeight: 600 }} />}
         </ListItemButton>
         ) : (
         <ListItemButton onClick={() => navigate('/login')}
-          sx={{ borderRadius: 1.5, px: 2, py: 1, '&:hover': { bgcolor: alpha(GOLD, 0.1) } }}>
-          <ListItemIcon sx={{ minWidth: open ? 36 : 'auto', color: GOLD }}><LoginIcon fontSize="small" /></ListItemIcon>
+          sx={{ borderRadius: 1.5, px: open ? 1.75 : 0, py: 0.75, justifyContent: open ? 'flex-start' : 'center', '&:hover': { bgcolor: alpha(GOLD, 0.1) } }}>
+          <ListItemIcon sx={{ minWidth: open ? 34 : 'auto', color: GOLD }}><LoginIcon fontSize="small" /></ListItemIcon>
           {open && <ListItemText primary={t("Sign In")} primaryTypographyProps={{ variant: 'body2', color: GOLD, fontSize: 13 }} />}
         </ListItemButton>
         )}
         {open && (
-          <Typography variant="caption" sx={{ color: '#334155', display: 'block', textAlign: 'center', mt: 1 }}>
+          <Typography variant="caption" sx={{ color: '#78716C', display: 'block', textAlign: 'center', mt: 0.5 }}>
             v2.0 · ಪ್ರಜಾಕೀಯ ವ್ಯವಸ್ಥೆ
           </Typography>
         )}
@@ -234,7 +238,7 @@ export default function Layout() {
         sx={{
           width: open ? DRAWER : 64,
           flexShrink: 0,
-          '& .MuiDrawer-paper': { width: open ? DRAWER : 64, border: 'none', overflowX: 'hidden', transition: 'width 0.2s' },
+          '& .MuiDrawer-paper': { width: open ? DRAWER : 64, boxSizing: 'border-box', bgcolor: NAVY, overflow: 'hidden', transition: 'width 0.2s', border: 'none', borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' },
         }}
       >
         {drawerContent}
