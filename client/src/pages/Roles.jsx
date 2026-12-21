@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Card, CardContent, Typography, Grid, Chip, Button, Stack } from '@mui/material';
-import { Groups, Person, Badge, AccountBalance, AdminPanelSettings, FactCheck, Engineering, CheckCircle, Block, Login as LoginIcon } from '@mui/icons-material';
+import { Groups, Person, RecordVoiceOver, Badge, AccountBalance, AdminPanelSettings, FactCheck, Engineering, CheckCircle, Block, Login as LoginIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader, NAVY } from '../components/Ui';
 import { t, isKn } from '../i18n';
@@ -13,10 +13,10 @@ const ROLES = [
   {
     icon: <Person />, color: '#1B5E20',
     en: { name: 'Citizen', login: 'citizen1@gmail.com / citizen123',
-      does: ['Apply for services from the Citizen Charter and track every file', 'Get certificates instantly when eligible', 'File grievances and raise public queries or objections on projects', 'Appeal a rejection to a different officer, and rate the officer', 'Receive delay compensation when a file misses its time limit', 'Vote on ward budgets and confirm or dispute social audit lines'],
+      does: ['Apply for services from the Citizen Charter and track every file', 'Get certificates instantly when eligible', 'File grievances and raise public queries or objections on projects', 'Appeal a rejection to a different officer, and rate the officer', 'Receive delay compensation when a file misses its time limit', 'Vote on ward budgets and confirm or dispute social audit lines', 'Book a phone or video call with their own MLA or MP about a serious issue'],
       limits: ['Sees only their own files and documents'] },
     kn: { name: 'ನಾಗರಿಕ',
-      does: ['ನಾಗರಿಕ ಸನ್ನದಿನ ಸೇವೆಗಳಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಪ್ರತಿ ಕಡತವನ್ನು ಗಮನಿಸುವುದು', 'ಅರ್ಹರಾಗಿದ್ದರೆ ತಕ್ಷಣ ಪ್ರಮಾಣಪತ್ರ ಪಡೆಯುವುದು', 'ಕುಂದುಕೊರತೆ ಸಲ್ಲಿಸುವುದು ಮತ್ತು ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಸಾರ್ವಜನಿಕ ಪ್ರಶ್ನೆ/ಆಕ್ಷೇಪಣೆ ಎತ್ತುವುದು', 'ತಿರಸ್ಕಾರದ ವಿರುದ್ಧ ಬೇರೆ ಅಧಿಕಾರಿಗೆ ಮೇಲ್ಮನವಿ ಮತ್ತು ಅಧಿಕಾರಿಗೆ ರೇಟಿಂಗ್ ನೀಡುವುದು', 'ಕಡತ ಸಮಯಮಿತಿ ಮೀರಿದರೆ ವಿಳಂಬ ಪರಿಹಾರ ಪಡೆಯುವುದು', 'ವಾರ್ಡ್ ಬಜೆಟ್‌ಗೆ ಮತ ನೀಡುವುದು ಮತ್ತು ಸಾಮಾಜಿಕ ಪರಿಶೋಧನೆಯ ಸಾಲುಗಳನ್ನು ದೃಢೀಕರಿಸುವುದು/ಆಕ್ಷೇಪಿಸುವುದು'],
+      does: ['ನಾಗರಿಕ ಸನ್ನದಿನ ಸೇವೆಗಳಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಪ್ರತಿ ಕಡತವನ್ನು ಗಮನಿಸುವುದು', 'ಅರ್ಹರಾಗಿದ್ದರೆ ತಕ್ಷಣ ಪ್ರಮಾಣಪತ್ರ ಪಡೆಯುವುದು', 'ಕುಂದುಕೊರತೆ ಸಲ್ಲಿಸುವುದು ಮತ್ತು ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಸಾರ್ವಜನಿಕ ಪ್ರಶ್ನೆ/ಆಕ್ಷೇಪಣೆ ಎತ್ತುವುದು', 'ತಿರಸ್ಕಾರದ ವಿರುದ್ಧ ಬೇರೆ ಅಧಿಕಾರಿಗೆ ಮೇಲ್ಮನವಿ ಮತ್ತು ಅಧಿಕಾರಿಗೆ ರೇಟಿಂಗ್ ನೀಡುವುದು', 'ಕಡತ ಸಮಯಮಿತಿ ಮೀರಿದರೆ ವಿಳಂಬ ಪರಿಹಾರ ಪಡೆಯುವುದು', 'ವಾರ್ಡ್ ಬಜೆಟ್‌ಗೆ ಮತ ನೀಡುವುದು ಮತ್ತು ಸಾಮಾಜಿಕ ಪರಿಶೋಧನೆಯ ಸಾಲುಗಳನ್ನು ದೃಢೀಕರಿಸುವುದು/ಆಕ್ಷೇಪಿಸುವುದು', 'ಗಂಭೀರ ಸಮಸ್ಯೆಯ ಬಗ್ಗೆ ತಮ್ಮ ಶಾಸಕ ಅಥವಾ ಸಂಸದರೊಂದಿಗೆ ಫೋನ್ ಅಥವಾ ವೀಡಿಯೊ ಕರೆ ಕಾಯ್ದಿರಿಸುವುದು'],
       limits: ['ತಮ್ಮ ಕಡತಗಳು ಮತ್ತು ದಾಖಲೆಗಳನ್ನು ಮಾತ್ರ ನೋಡಬಹುದು'] },
   },
   {
@@ -63,6 +63,15 @@ const ROLES = [
     kn: { name: 'ಗುತ್ತಿಗೆದಾರರು',
       does: ['ಕಂಪನಿಯ ನೈಜ ಮಾಲೀಕರನ್ನು ಘೋಷಿಸುವುದು', 'ತೆರೆದ ಟೆಂಡರ್‌ಗಳಿಗೆ ಮುದ್ರಿತ ಬಿಡ್ ಸಲ್ಲಿಸುವುದು', 'ಪ್ರತಿ ಹಂತಕ್ಕೆ ಸ್ಥಳ ಮುದ್ರೆಯ ಫೋಟೋ ಪುರಾವೆ ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದು', 'ಖರೀದಿ ಆದೇಶ ಮತ್ತು ಸರಕು ಸ್ವೀಕೃತಿಗೆ ಹೊಂದುವ ಬಿಲ್ ಸಲ್ಲಿಸುವುದು'],
       limits: ['ಕಾರ್ಯಕ್ಷಮತೆ ಅಂಕ 50ಕ್ಕಿಂತ ಕಡಿಮೆಯಾದರೆ ಸ್ವಯಂಚಾಲಿತ ನಿಷೇಧ', 'ಮಾಲೀಕರನ್ನು ಘೋಷಿಸದೆ ಬಿಡ್ ಮಾಡಲಾಗದು', 'ಹಂತ ಪರಿಶೀಲನೆಯಾದ ನಂತರವೇ ಪಾವತಿ'] },
+  },
+  {
+    icon: <RecordVoiceOver />, color: '#8B1A1A',
+    en: { name: 'MLA / MP (elected representative)', login: 'mla.jayanagar@prajakeeya.gov / rep123 (MP: mp.bengalurusouth@prajakeeya.gov / rep123)',
+      does: ['Publish a one-month calendar with call hours, sessions and public meetings', 'Confirm or decline citizens\' call requests, giving a reason for every decline', 'Hold the call by phone or video and record what was agreed', 'Answer for promises and area development funds on the Promise Tracker'],
+      limits: ['Only citizens from their own constituency can book a call', 'Every reply is written to the public ledger', 'Calls held, declined and unanswered are shown publicly'] },
+    kn: { name: 'ಶಾಸಕ / ಸಂಸದ (ಜನಪ್ರತಿನಿಧಿ)',
+      does: ['ಕರೆ ಸಮಯ, ಅಧಿವೇಶನ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸಭೆಗಳ ಒಂದು ತಿಂಗಳ ಕ್ಯಾಲೆಂಡರ್ ಪ್ರಕಟಿಸುವುದು', 'ನಾಗರಿಕರ ಕರೆ ವಿನಂತಿಗಳನ್ನು ದೃಢೀಕರಿಸುವುದು ಅಥವಾ ಕಾರಣ ನೀಡಿ ತಿರಸ್ಕರಿಸುವುದು', 'ಫೋನ್ ಅಥವಾ ವೀಡಿಯೊ ಮೂಲಕ ಮಾತನಾಡಿ ಒಪ್ಪಿದ ಕ್ರಮವನ್ನು ದಾಖಲಿಸುವುದು', 'ಭರವಸೆ ಪರಿಶೀಲಕದಲ್ಲಿ ಭರವಸೆಗಳು ಮತ್ತು ಕ್ಷೇತ್ರಾಭಿವೃದ್ಧಿ ನಿಧಿಗೆ ಉತ್ತರದಾಯಿಯಾಗುವುದು'],
+      limits: ['ತಮ್ಮ ಕ್ಷೇತ್ರದ ನಾಗರಿಕರು ಮಾತ್ರ ಕರೆ ಕಾಯ್ದಿರಿಸಬಹುದು', 'ಪ್ರತಿ ಉತ್ತರ ಸಾರ್ವಜನಿಕ ಲೆಡ್ಜರ್‌ನಲ್ಲಿ ದಾಖಲಾಗುತ್ತದೆ', 'ನಡೆಸಿದ, ತಿರಸ್ಕರಿಸಿದ ಮತ್ತು ಉತ್ತರಿಸದ ಕರೆಗಳ ಸಂಖ್ಯೆ ಸಾರ್ವಜನಿಕವಾಗಿ ಕಾಣುತ್ತದೆ'] },
   },
 ];
 

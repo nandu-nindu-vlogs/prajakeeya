@@ -30,7 +30,7 @@ function initSchema() {
       name TEXT NOT NULL, name_kn TEXT,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('citizen','officer','admin','auditor','contractor')),
+      role TEXT NOT NULL CHECK(role IN ('citizen','officer','admin','auditor','contractor','representative')),
       aadhaar_id TEXT UNIQUE,
       dept_id INTEGER REFERENCES departments(id),
       is_active INTEGER DEFAULT 1,
@@ -359,6 +359,30 @@ function runMigrations() {
   addCol('goods_receipts', 'upload_id', 'INTEGER');
   addCol('beneficiaries', 'ward', 'TEXT');
   addCol('tenders', 'awarded_at', 'DATETIME');
+
+  // ── v4: MLA / MP constituencies and representative call booking ────────────
+  addCol('users', 'mla_ac_id', 'INTEGER');   // assembly constituency (MLA)
+  addCol('users', 'mp_pc_id', 'INTEGER');    // parliamentary constituency (MP)
+  addCol('users', 'phone', 'TEXT');
+
+  // Allow the 'representative' role on databases created before it existed.
+  // Rebuild users from its own stored definition so every later column is kept.
+  try {
+    const info = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
+    if (info && !info.sql.includes("'representative'")) {
+      console.log('[MIGRATE] Adding representative role to users...');
+      const newSql = info.sql
+        .replace(/CREATE TABLE\s+"?users"?\s*\(/i, 'CREATE TABLE users_v4 (')
+        .replace("'contractor'))", "'contractor','representative'))");
+      db.exec('DROP TABLE IF EXISTS users_v4');
+      db.exec(newSql);
+      db.exec('INSERT INTO users_v4 SELECT * FROM users');
+      db.exec('DROP TABLE users');
+      db.exec('ALTER TABLE users_v4 RENAME TO users');
+    }
+  } catch (e) {
+    console.error('[MIGRATE] representative role migration error:', e.message);
+  }
 }
 
 function initV3Schema() {
@@ -603,6 +627,63 @@ function initV3Schema() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Assembly (AC, MLA) and parliamentary (PC, MP) constituencies; an AC sits inside one PC
+    CREATE TABLE IF NOT EXISTS constituencies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL CHECK(type IN ('AC','PC')),
+      name TEXT NOT NULL, name_kn TEXT,
+      parent_id INTEGER REFERENCES constituencies(id),
+      UNIQUE(type, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS constituency_wards (
+      ac_id INTEGER NOT NULL REFERENCES constituencies(id),
+      ward TEXT NOT NULL UNIQUE
+    );
+
+    -- Weekly hours when a representative takes citizen calls
+    CREATE TABLE IF NOT EXISTS rep_availability (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rep_id INTEGER NOT NULL REFERENCES representatives(id),
+      weekday INTEGER NOT NULL CHECK(weekday BETWEEN 0 AND 6),
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      slot_minutes INTEGER DEFAULT 20
+    );
+
+    -- Public calendar entries (assembly sessions, visits, meetings); blocks_calls closes the day for calls
+    CREATE TABLE IF NOT EXISTS rep_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rep_id INTEGER NOT NULL REFERENCES representatives(id),
+      date DATE NOT NULL,
+      start_time TEXT, end_time TEXT,
+      title TEXT NOT NULL, title_kn TEXT,
+      kind TEXT DEFAULT 'meeting',
+      location TEXT,
+      blocks_calls INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS rep_calls (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rep_id INTEGER NOT NULL REFERENCES representatives(id),
+      citizen_id INTEGER NOT NULL REFERENCES users(id),
+      date DATE NOT NULL,
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      mode TEXT DEFAULT 'phone' CHECK(mode IN ('phone','video')),
+      category TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      description TEXT NOT NULL,
+      phone TEXT,
+      status TEXT DEFAULT 'requested' CHECK(status IN ('requested','confirmed','declined','completed','cancelled')),
+      call_link TEXT,
+      rep_note TEXT,
+      outcome TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME
+    );
+
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER REFERENCES users(id),
@@ -612,6 +693,10 @@ function initV3Schema() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  for (const col of ['constituency_id', 'user_id']) {
+    const cols = db.prepare('PRAGMA table_info(representatives)').all().map(c => c.name);
+    if (!cols.includes(col)) db.exec(`ALTER TABLE representatives ADD COLUMN ${col} INTEGER`);
+  }
 }
 
 module.exports = { getDb };

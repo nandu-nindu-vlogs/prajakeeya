@@ -37,6 +37,7 @@ export function Stat({ label, value, color = NAVY, sub }) {
 }
 
 const STATUS_COLORS = {
+  completed: '#1B5E20',
   pending: '#D97706', proof_submitted: '#8A6100', verified: '#1B5E20', rejected: '#DC2626', paid: '#8B1A1A',
   accruing: '#D97706', payable: '#DC2626', upheld: '#DC2626', overturned: '#1B5E20',
   received: '#C8102E', under_investigation: '#D97706', action_taken: '#1B5E20', closed: '#64748B',
@@ -44,6 +45,7 @@ const STATUS_COLORS = {
   fulfilled: '#1B5E20', in_progress: '#C8102E', delayed: '#D97706', broken: '#DC2626', not_started: '#64748B',
   high: '#DC2626', medium: '#D97706', low: '#64748B', critical: '#991B1B',
   confirm: '#1B5E20', dispute: '#DC2626',
+  requested: '#8A6100', confirmed: '#1B5E20', declined: '#DC2626', cancelled: '#64748B',
 };
 
 export const STATUS_LABELS = {
@@ -54,6 +56,7 @@ export const STATUS_LABELS = {
   fulfilled: 'Fulfilled', in_progress: 'In progress', delayed: 'Delayed', broken: 'Broken', not_started: 'Not started',
   high: 'High', medium: 'Medium', low: 'Low', critical: 'Critical', confirm: 'Confirmed', dispute: 'Disputed',
   ongoing: 'Ongoing', completed: 'Completed', planning: 'Planning',
+  requested: 'Requested', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled',
 };
 
 export function StatusChip({ status }) {

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Box, Card, CardContent, Grid, Typography, Table, TableHead, TableRow, TableCell, TableBody, LinearProgress, TableContainer, Link } from '@mui/material';
 import { AccountBalanceWallet } from '@mui/icons-material';
 import { getBudgetTracker } from '../api';
+import AreaFilter from '../components/AreaFilter';
+import useArea from '../hooks/useArea';
 import { PageHeader, Stat, StatusChip, inr } from '../components/Ui';
 import { t, pick } from '../i18n';
 
@@ -34,12 +36,14 @@ function ProjectMap({ projects, selected, onSelect }) {
 export default function BudgetTracker() {
   const [d, setD] = useState(null);
   const [sel, setSel] = useState(null);
-  useEffect(() => { getBudgetTracker().then(r => setD(r.data)); }, []);
+  const { area, setArea, params } = useArea();
+  useEffect(() => { setSel(null); getBudgetTracker(params).then(r => setD(r.data)); }, [area]);
   if (!d) return <LinearProgress />;
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1300, mx: 'auto' }}>
       <PageHeader icon={<AccountBalanceWallet />} title={t("Public Budget Tracker")}
-        subtitle={`${t('Money sanctioned, spent and left, by department and ward')} — FY ${d.year}`} />
+        subtitle={`${t('Money sanctioned, spent and left, by department and ward')} — FY ${d.year}`}
+        action={<AreaFilter value={area} onChange={setArea} />} />
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={4}><Stat label={t('Allocated')} value={inr(d.totals.allocated)} /></Grid>
         <Grid item xs={12} sm={4}><Stat label={t('Spent')} value={inr(d.totals.spent)} color="#D97706" /></Grid>

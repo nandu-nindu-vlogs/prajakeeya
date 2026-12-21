@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box, Card, CardContent, TextField, Button, Typography, Alert, Stack,
   CircularProgress, MenuItem, Select, FormControl, InputLabel, Collapse, alpha
@@ -7,8 +7,9 @@ import { Shield, PersonAdd } from '@mui/icons-material';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { register } from '../api';
+import { loadConstituencies } from '../hooks/useArea';
 
-import { t } from '../i18n';
+import { t, pick } from '../i18n';
 const NAVY = '#141414';
 const GOLD = '#F5B800';
 
@@ -26,13 +27,20 @@ const inputSx = {
 
 export default function Register() {
   const [form, setForm] = useState({
-    name: '', email: '', password: '', aadhaar_id: '', role: 'citizen',
+    name: '', email: '', password: '', aadhaar_id: '', role: 'citizen', mla_ac_id: '', mp_pc_id: '', phone: '',
     company_name: '', contractor_type: 'Civil', license_no: '', gst_no: '', pan_no: '',
     experience_years: '', address: '', specialization: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
-  const { login } = useAuth();
+  const { loginUser } = useAuth();
+  const [cons, setCons] = useState({ assembly: [], parliamentary: [] });
+  useEffect(() => { loadConstituencies().then(setCons); }, []);
+  // Each assembly constituency lies inside one Lok Sabha constituency, so pick the MP area for the user
+  const setMla = (e) => {
+    const ac = cons.assembly.find(a => a.id === e.target.value);
+    setForm(f => ({ ...f, mla_ac_id: e.target.value, mp_pc_id: ac?.parent_id || f.mp_pc_id }));
+  };
   const navigate = useNavigate();
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
@@ -43,8 +51,7 @@ export default function Register() {
     try {
       const res = await register(form);
       const { token, user } = res.data;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
+      loginUser(token, user);
       navigate(user.role === 'contractor' ? '/contractor' : '/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed');
@@ -75,9 +82,9 @@ export default function Register() {
 
             <form onSubmit={handleSubmit}>
               <Stack spacing={2.5}>
-                <TextField label={t("Full Name *")} value={form.name} onChange={set('name')} required fullWidth sx={inputSx} />
-                <TextField label={t("Email Address *")} type="email" value={form.email} onChange={set('email')} required fullWidth sx={inputSx} />
-                <TextField label={t("Password *")} type="password" value={form.password} onChange={set('password')} required fullWidth sx={inputSx} />
+                <TextField label={t("Full Name *")} value={form.name} onChange={set('name')} required InputLabelProps={{ required: false }} fullWidth sx={inputSx} />
+                <TextField label={t("Email Address *")} type="email" value={form.email} onChange={set('email')} required InputLabelProps={{ required: false }} fullWidth sx={inputSx} />
+                <TextField label={t("Password *")} type="password" value={form.password} onChange={set('password')} required InputLabelProps={{ required: false }} fullWidth sx={inputSx} />
                 <TextField label={t("Aadhaar ID (optional)")} value={form.aadhaar_id} onChange={set('aadhaar_id')} fullWidth sx={inputSx}
                   placeholder={t("XXXX-XXXX-XXXX")} helperText={<span style={{ color:'rgba(255,255,255,0.35)' }}>{t("Required for scheme benefits")}</span>} />
 
@@ -89,6 +96,20 @@ export default function Register() {
                     <MenuItem value="contractor">{t("Contractor (ಗುತ್ತಿಗೆದಾರ) — Bid on government tenders")}</MenuItem>
                   </Select>
                 </FormControl>
+
+                {!isContractor && (<>
+                  <TextField select label={t("MLA constituency (Assembly)")} value={form.mla_ac_id} onChange={setMla} required fullWidth sx={inputSx}
+                    SelectProps={{ MenuProps: { PaperProps: { sx: { maxHeight: 360 } } } }}>
+                    {cons.assembly.map(a => <MenuItem key={a.id} value={a.id}>{pick(a, 'name')}</MenuItem>)}
+                  </TextField>
+                  <TextField select label={t("MP constituency (Lok Sabha)")} value={form.mp_pc_id} onChange={set('mp_pc_id')} required fullWidth sx={inputSx}
+                    helperText={<span style={{ color:'rgba(255,255,255,0.35)' }}>{t("Filled in from your MLA constituency. Change it if it is wrong.")}</span>}>
+                    {cons.parliamentary.map(p => <MenuItem key={p.id} value={p.id}>{pick(p, 'name')}</MenuItem>)}
+                  </TextField>
+                  <TextField label={t("Mobile number (optional)")} value={form.phone} onChange={set('phone')} fullWidth sx={inputSx}
+                    inputProps={{ inputMode: 'tel' }}
+                    helperText={<span style={{ color:'rgba(255,255,255,0.35)' }}>{t("Used when you book a call with your MLA or MP")}</span>} />
+                </>)}
 
                 {/* Contractor-specific fields */}
                 <Collapse in={isContractor}>

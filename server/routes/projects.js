@@ -1,4 +1,5 @@
 const wrap = require('../middleware/wrap');
+const { resolveArea, inList } = require('../services/area');
 const express = require('express');
 const { getDb } = require('../db/schema');
 const { authenticate, authorize } = require('../middleware/auth');
@@ -33,6 +34,8 @@ router.get('/', wrap((req, res) => {
   if (status) { sql += ' AND p.status = ?'; params.push(status); }
   if (category) { sql += ' AND p.category = ?'; params.push(category); }
   if (dept_id) { sql += ' AND p.dept_id = ?'; params.push(dept_id); }
+  const area = resolveArea(db, req.query);
+  if (area) { const f = inList('p.ward', area.wards); sql += f.sql; params.push(...f.params); }
   sql += ' ORDER BY p.created_at DESC';
   res.json(db.prepare(sql).all(...params));
 }));

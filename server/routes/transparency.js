@@ -10,6 +10,7 @@
  */
 const express = require('express');
 const wrap = require('../middleware/wrap');
+const { resolveArea, inList } = require('../services/area');
 const { getDb } = require('../db/schema');
 const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
 const { writeBlock, readAnchorFile, anchorNow } = require('../services/ledger');
@@ -22,8 +23,9 @@ const DISPUTE_ALERT_THRESHOLD = 2;
 router.get('/wards', wrap((req, res) => {
   const db = getDb();
   const rows = db.prepare(`SELECT ward FROM projects WHERE ward IS NOT NULL UNION SELECT ward FROM beneficiaries WHERE ward IS NOT NULL
-    UNION SELECT ward FROM users WHERE ward IS NOT NULL ORDER BY ward`).all();
-  res.json(rows.map(r => r.ward));
+    UNION SELECT ward FROM users WHERE ward IS NOT NULL UNION SELECT ward FROM constituency_wards ORDER BY ward`).all();
+  const area = resolveArea(db, req.query);
+  res.json(rows.map(r => r.ward).filter(w => !area || area.wards.includes(w)));
 }));
 
 router.get('/social-audits', wrap((req, res) => {
@@ -33,7 +35,8 @@ router.get('/social-audits', wrap((req, res) => {
       (SELECT COUNT(*) FROM social_audit_responses r JOIN social_audit_items i ON i.id=r.item_id WHERE i.audit_id=a.id AND r.verdict='dispute') AS disputes,
       (SELECT COUNT(*) FROM social_audit_responses r JOIN social_audit_items i ON i.id=r.item_id WHERE i.audit_id=a.id AND r.verdict='confirm') AS confirms
     FROM social_audits a ORDER BY a.id DESC`).all();
-  res.json(rows);
+  const area = resolveArea(db, req.query);
+  res.json(area ? rows.filter(r => area.wards.includes(r.ward)) : rows);
 }));
 
 router.get('/social-audits/:id', optionalAuth, wrap((req, res) => {
@@ -223,6 +226,10 @@ router.get('/red-flags', wrap((req, res) => {
 router.get('/budget-tracker', wrap((req, res) => {
   const db = getDb();
   const year = parseInt(req.query.year, 10) || 2026;
+  const area = resolveArea(db, req.query);
+  const wf = area ? inList('ward', area.wards) : { sql: '', params: [] };
+  const pf = area ? inList('p.ward', area.wards) : { sql: '', params: [] };
+  const rf = area ? inList('r.constituency_id', area.repConstituencies) : { sql: '', params: [] };
   const departments = db.prepare(`SELECT d.id, d.name, d.name_kn, b.allocated, b.spent,
       (b.allocated - b.spent) AS remaining,
       (SELECT COUNT(*) FROM projects p WHERE p.dept_id=d.id) AS projects
@@ -231,12 +238,12 @@ router.get('/budget-tracker', wrap((req, res) => {
   const wards = db.prepare(`SELECT ward, COUNT(*) AS projects, SUM(budget) AS sanctioned, SUM(actual_cost) AS spent,
       SUM(budget) - SUM(actual_cost) AS remaining,
       SUM(CASE WHEN status='delayed' THEN 1 ELSE 0 END) AS delayed
-    FROM projects WHERE is_public=1 AND ward IS NOT NULL GROUP BY ward ORDER BY sanctioned DESC`).all();
+    FROM projects WHERE is_public=1 AND ward IS NOT NULL${wf.sql} GROUP BY ward ORDER BY sanctioned DESC`).all(...wf.params);
   const projects = db.prepare(`SELECT p.id, p.title, p.ward, p.status, p.budget, p.actual_cost, p.completion_pct, p.lat, p.lng,
       p.location, d.name AS dept_name, d.name_kn AS dept_name_kn
-    FROM projects p LEFT JOIN departments d ON d.id=p.dept_id WHERE p.is_public=1`).all();
+    FROM projects p LEFT JOIN departments d ON d.id=p.dept_id WHERE p.is_public=1${pf.sql}`).all(...pf.params);
   const repFunds = db.prepare(`SELECT r.name, r.name_kn, r.constituency, f.fund, SUM(f.sanctioned) sanctioned, SUM(f.released) released
-    FROM rep_funds f JOIN representatives r ON r.id=f.rep_id WHERE f.fiscal_year=? GROUP BY r.id, f.fund`).all(year);
+    FROM rep_funds f JOIN representatives r ON r.id=f.rep_id WHERE f.fiscal_year=?${rf.sql} GROUP BY r.id, f.fund`).all(year, ...rf.params);
   const totals = departments.reduce((t, d) => ({ allocated: t.allocated + (d.allocated || 0), spent: t.spent + (d.spent || 0) }), { allocated: 0, spent: 0 });
   res.json({ year, totals: { ...totals, remaining: totals.allocated - totals.spent }, departments, wards, projects, repFunds });
 }));
@@ -247,7 +254,8 @@ router.get('/pb/cycles', wrap((req, res) => {
   res.json(db.prepare(`SELECT c.*, d.name AS dept_name,
       (SELECT COUNT(*) FROM pb_proposals p WHERE p.cycle_id=c.id) AS proposals,
       (SELECT COUNT(*) FROM pb_votes v WHERE v.cycle_id=c.id) AS votes
-    FROM pb_cycles c LEFT JOIN departments d ON d.id=c.dept_id ORDER BY c.id DESC`).all());
+    FROM pb_cycles c LEFT JOIN departments d ON d.id=c.dept_id ORDER BY c.id DESC`).all()
+    .filter(c => { const area = resolveArea(db, req.query); return !area || area.wards.includes(c.ward); }));
 }));
 
 router.get('/pb/cycles/:id', optionalAuth, wrap((req, res) => {
@@ -354,7 +362,11 @@ function promiseStatus(projects, targetDate) {
 
 router.get('/promises', wrap((req, res) => {
   const db = getDb();
-  const reps = db.prepare('SELECT * FROM representatives ORDER BY id').all();
+  const area = resolveArea(db, req.query);
+  let reps = db.prepare('SELECT * FROM representatives ORDER BY id').all();
+  // With an area: that area's MLA and MP. Without: everyone with a promise or fund on record.
+  reps = area ? reps.filter(r => area.repConstituencies.includes(r.constituency_id))
+    : reps.filter(r => db.prepare('SELECT 1 FROM promises WHERE rep_id=? UNION SELECT 1 FROM rep_funds WHERE rep_id=?').get(r.id, r.id));
   res.json(reps.map(r => {
     const promises = db.prepare('SELECT * FROM promises WHERE rep_id=? ORDER BY made_on').all(r.id).map(p => {
       const projects = db.prepare(`SELECT pr.id, pr.title, pr.status, pr.completion_pct, pr.budget, pr.actual_cost FROM promise_projects pp

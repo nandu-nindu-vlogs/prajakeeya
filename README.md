@@ -121,6 +121,15 @@ Built for Prajakeeya · ಭ್ರಷ್ಟಾಚಾರ ರಹಿತ ಡಿಜಿ
 
 New demo accounts: department heads `head.revenue@prajakeeya.gov` (also `.pwd`, `.health`, `.education`, `.welfare`, `.water`) and `officer4@prajakeeya.gov`, all with password `officer123`.
 
+### MLA / MP constituencies and calls
+
+- Citizens choose their MLA (assembly) and MP (Lok Sabha) constituency when they register. The MP constituency is filled in from the MLA one.
+- Projects, Budget Tracker, Promise Tracker, Social Audit and Ward Budget Voting have a constituency filter that starts on the citizen's own MLA area.
+- `/representatives` shows each MLA and MP with a one-month public calendar: call hours, sessions (no calls), and public meetings.
+- Citizens can book a 20-minute phone or video call only with their own MLA or MP, about a serious issue from a fixed list, with a description of at least 30 characters. One open call per representative at a time.
+- The MLA or MP confirms (video calls get a Jitsi link), declines with a reason, or marks the call done with what was agreed. Every step is written to the ledger, and counts of calls held and declined are public.
+- Demo representative logins: `mla.jayanagar@prajakeeya.gov` and `mp.bengalurusouth@prajakeeya.gov`, password `rep123`. `citizen1@gmail.com` lives in Jayanagar (Bengaluru South).
+
 ### Keys and settings
 
 Secrets are kept outside the database. Set them as environment variables, or let the server create them in `server/keys/` (git-ignored) on first start:

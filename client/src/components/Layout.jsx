@@ -8,7 +8,7 @@ import {
   Dashboard, Folder, People, AccountBalance, Gavel, Assessment,
   Book, Public, Warning, ChevronLeft, Menu, Article, SupportAgent,
   Construction, Business, Shield, Groups, Person, Logout, TrendingUp, Login as LoginIcon,
-  MenuBook, Leaderboard, Campaign, Balance, Engineering, AccountBalanceWallet, FactCheck, HowToVote, RecordVoiceOver, Dataset
+  MenuBook, Leaderboard, CalendarMonth, PhoneInTalk, Campaign, Balance, Engineering, AccountBalanceWallet, FactCheck, HowToVote, RecordVoiceOver, Dataset
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import LangToggle from './LangToggle';
@@ -26,6 +26,7 @@ const NAV = {
     { label: t("Documents"),          path: '/documents',     icon: <Article fontSize="small" /> },
     { label: t("Dev Projects"),       path: '/projects',      icon: <Construction fontSize="small" /> },
     { label: t("Grievances"),         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
+    { label: t("Talk to your MLA / MP"), path: '/representatives', icon: <CalendarMonth fontSize="small" /> },
     { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
     { label: t("Citizen Charter"),    path: '/charter',       icon: <MenuBook fontSize="small" /> },
     { label: t("Appeals & Compensation"), path: '/accountability', icon: <Balance fontSize="small" /> },
@@ -69,7 +70,19 @@ const NAV = {
     { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
     { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },
     { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+    { label: t("MLA and MP calendars"), path: '/representatives', icon: <CalendarMonth fontSize="small" /> },
+    { label: t("Citizen call requests"), path: '/rep-calls',  icon: <PhoneInTalk fontSize="small" /> },
     { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
+  ],
+  representative: [
+    { label: t("Citizen call requests"), path: '/dashboard',  icon: <PhoneInTalk fontSize="small" /> },
+    { label: t("MLA and MP calendars"), path: '/representatives', icon: <CalendarMonth fontSize="small" /> },
+    { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+    { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },
+    { label: t("Dev Projects"),       path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+    { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
+    { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
   ],
   auditor: [
     { label: t("Dashboard"),          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
@@ -105,6 +118,7 @@ NAV.public = [
   { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
   { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
   { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+  { label: t("MLA and MP calendars"), path: '/representatives', icon: <CalendarMonth fontSize="small" /> },
   { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
   { label: t("Report Corruption"),  path: '/whistleblower', icon: <Campaign fontSize="small" /> },
 ];
@@ -115,6 +129,7 @@ const ROLE_COLORS = {
   admin:      '#EF4444',
   auditor:    GOLD,
   contractor: '#2E7D32',
+  representative: '#8B1A1A',
 };
 
 const ROLE_LABELS = {
@@ -123,6 +138,7 @@ const ROLE_LABELS = {
   admin:      'Administrator',
   auditor:    'Auditor / ಲೆಕ್ಕ ಪರಿಶೀಲಕ',
   contractor: 'Contractor / ಗುತ್ತಿಗೆದಾರ',
+  representative: 'MLA / MP · ಜನಪ್ರತಿನಿಧಿ',
 };
 
 export default function Layout() {

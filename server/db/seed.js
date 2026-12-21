@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { getDb } = require('./schema');
 const { writeBlock, ANCHOR_FILE } = require('../services/ledger');
 const { seedV3 } = require('./seedV3');
+const { seedV4 } = require('./seedV4');
 const fs = require('fs');
 
 async function seed() {
@@ -16,7 +17,7 @@ async function seed() {
     // DB already has multiple users — still ensure key demo datasets exist
     console.log('[SEED] DB already seeded — ensuring demo datasets exist');
     await ensureDemoData(db);
-    seedV3(db);
+    seedV3(db); seedV4(db);
     return;
   }
 
@@ -26,7 +27,7 @@ async function seed() {
   if (nonContractor.c > 0) {
     console.log('[SEED] Partial DB detected — ensuring demo datasets exist');
     await ensureDemoData(db);
-    seedV3(db);
+    seedV3(db); seedV4(db);
     return;
   }
 
@@ -34,7 +35,7 @@ async function seed() {
   // A fresh database starts a new ledger, so archive anchors of the previous one
   if (fs.existsSync(ANCHOR_FILE)) fs.renameSync(ANCHOR_FILE, ANCHOR_FILE + '.' + Date.now() + '.bak');
   await fullSeed(db);
-  seedV3(db);
+  seedV3(db); seedV4(db);
 }
 
 // Ensure demo datasets exist even on partially seeded DBs

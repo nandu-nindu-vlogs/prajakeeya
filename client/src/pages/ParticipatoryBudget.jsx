@@ -4,6 +4,8 @@ import { HowToVote, ThumbUpAlt } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { getPbCycles, getPbCycle, proposePb, votePb, advancePb, createPbCycle, getWards } from '../api';
 import { useAuth } from '../context/AuthContext';
+import AreaFilter from '../components/AreaFilter';
+import useArea from '../hooks/useArea';
 import { PageHeader, StatusChip, Msg, inr, errText } from '../components/Ui';
 import { t } from '../i18n';
 
@@ -18,8 +20,10 @@ export default function ParticipatoryBudget() {
   const [wards, setWards] = useState([]);
 
   const open = id => getPbCycle(id).then(r => setCur(r.data));
-  const loadList = () => getPbCycles().then(r => { setCycles(r.data); if (!cur && r.data[0]) open(r.data[0].id); });
-  useEffect(() => { loadList(); getWards().then(r => setWards(r.data)); }, []);
+  const { area, setArea, params } = useArea();
+  const loadList = (reset) => getPbCycles(params).then(r => { setCycles(r.data); if (reset) setCur(null); if ((reset || !cur) && r.data[0]) open(r.data[0].id); });
+  useEffect(() => { getWards().then(r => setWards(r.data)); }, []);
+  useEffect(() => { loadList(true); }, [area]);
 
   const act = async (fn, ok) => {
     try { await fn(); if (ok) setMsg({ type: 'success', text: ok }); open(cur.id); loadList(); }
@@ -31,11 +35,13 @@ export default function ParticipatoryBudget() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1300, mx: 'auto' }}>
       <PageHeader icon={<HowToVote />} title={t("Participatory Budgeting")}
-        subtitle={t("Residents propose and vote on how part of the ward budget is spent. Winning ideas become tracked public projects.")} />
+        subtitle={t("Residents propose and vote on how part of the ward budget is spent. Winning ideas become tracked public projects.")}
+        action={<AreaFilter value={area} onChange={setArea} />} />
       <Msg msg={msg} onClose={() => setMsg(null)} />
       <Grid container spacing={3}>
         <Grid item xs={12} md={3}>
           <Card><List dense>
+            {cycles.length === 0 && <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>{t('Nothing for this constituency yet.')}</Typography>}
             {cycles.map(c => (
               <ListItemButton key={c.id} selected={cur?.id === c.id} onClick={() => open(c.id)}>
                 <ListItemText primary={c.title} secondary={`${t(c.ward)} · ${inr(c.total_amount)}`} />

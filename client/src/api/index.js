@@ -149,20 +149,36 @@ export const getOwnershipFlags = () => api.get('/works/ownership/flags');
 export const openBids = (id) => api.post(`/tenders/${id}/open`);
 
 // ── Transparency ───────────────────────────────────────────────────────────
-export const getWards = () => api.get('/wards');
-export const getSocialAudits = () => api.get('/social-audits');
+export const getWards = (params) => api.get('/wards', { params });
+export const getSocialAudits = (params) => api.get('/social-audits', { params });
 export const getSocialAudit = (id) => api.get(`/social-audits/${id}`);
 export const createSocialAudit = (data) => api.post('/social-audits', data);
 export const respondSocialAudit = (itemId, data) => api.post(`/social-audits/items/${itemId}/respond`, data);
 export const closeSocialAudit = (id) => api.patch(`/social-audits/${id}/close`);
 export const getRedFlags = () => api.get('/red-flags');
-export const getBudgetTracker = () => api.get('/budget-tracker');
-export const getPbCycles = () => api.get('/pb/cycles');
+export const getBudgetTracker = (params) => api.get('/budget-tracker', { params });
+export const getPbCycles = (params) => api.get('/pb/cycles', { params });
 export const getPbCycle = (id) => api.get(`/pb/cycles/${id}`);
 export const createPbCycle = (data) => api.post('/pb/cycles', data);
 export const proposePb = (id, data) => api.post(`/pb/cycles/${id}/proposals`, data);
 export const votePb = (proposalId) => api.post(`/pb/proposals/${proposalId}/vote`);
 export const advancePb = (id) => api.patch(`/pb/cycles/${id}/advance`);
-export const getPromises = () => api.get('/promises');
+export const getPromises = (params) => api.get('/promises', { params });
 export const getLedgerAnchors = () => api.get('/ledger-anchors');
 export const anchorLedger = () => api.post('/ledger-anchors');
+
+// ── MLA / MP constituencies, calendars and calls ─────────────────────────────
+export const updateMe = (data) => api.patch('/auth/me', data);
+export const getConstituencies = () => api.get('/reps/constituencies');
+export const getReps = (params) => api.get('/reps', { params });
+export const getRepCalendar = (id) => api.get(`/reps/${id}/calendar`);
+export const getCallCategories = () => api.get('/reps/categories');
+export const bookRepCall = (id, data) => api.post(`/reps/${id}/calls`, data);
+export const getMyRepCalls = () => api.get('/reps/calls/mine');
+export const cancelRepCall = (id) => api.post(`/reps/calls/${id}/cancel`);
+export const getRepInbox = () => api.get('/reps/calls/inbox');
+export const confirmRepCall = (id, note) => api.post(`/reps/calls/${id}/confirm`, { note });
+export const declineRepCall = (id, reason) => api.post(`/reps/calls/${id}/decline`, { reason });
+export const completeRepCall = (id, outcome) => api.post(`/reps/calls/${id}/complete`, { outcome });
+export const addRepEvent = (id, data) => api.post(`/reps/${id}/events`, data);
+export const deleteRepEvent = (id) => api.delete(`/reps/events/${id}`);

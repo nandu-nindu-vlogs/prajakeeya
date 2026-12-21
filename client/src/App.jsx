@@ -35,6 +35,8 @@ import BudgetTracker from './pages/BudgetTracker';
 import SocialAudit from './pages/SocialAudit';
 import ParticipatoryBudget from './pages/ParticipatoryBudget';
 import Promises from './pages/Promises';
+import Representatives from './pages/Representatives';
+import RepInbox from './pages/RepInbox';
 import OpenData from './pages/OpenData';
 
 function DashboardRoute() {
@@ -43,6 +45,7 @@ function DashboardRoute() {
   if (user.role === 'citizen')    return <CitizenDashboard />;
   if (user.role === 'officer')    return <OfficerDashboard />;
   if (user.role === 'contractor') return <ContractorDashboard />;
+  if (user.role === 'representative') return <RepInbox />;
   return <AdminDashboard />; // admin + auditor
 }
 
@@ -95,6 +98,7 @@ function AppRoutes() {
         <Route path="/contractor"   element={<RequireAuth roles={['contractor']}><ContractorDashboard /></RequireAuth>} />
         <Route path="/accountability" element={<Accountability />} />
         <Route path="/works"        element={<Works />} />
+        <Route path="/rep-calls"    element={<RequireAuth roles={['representative','admin']}><RepInbox /></RequireAuth>} />
       </Route>
 
       {/* Public pages: open to everyone, with or without login */}
@@ -108,6 +112,7 @@ function AppRoutes() {
         <Route path="/social-audit" element={<SocialAudit />} />
         <Route path="/pb"           element={<ParticipatoryBudget />} />
         <Route path="/promises"     element={<Promises />} />
+        <Route path="/representatives" element={<Representatives />} />
         <Route path="/open-data"    element={<OpenData />} />
       </Route>
 

@@ -3,6 +3,8 @@ import { Box, Card, CardContent, Grid, Typography, Button, Chip, TextField, Menu
 import { FactCheck, ThumbUp, ThumbDown } from '@mui/icons-material';
 import { getSocialAudits, getSocialAudit, respondSocialAudit, createSocialAudit, closeSocialAudit, getWards } from '../api';
 import { useAuth } from '../context/AuthContext';
+import AreaFilter from '../components/AreaFilter';
+import useArea from '../hooks/useArea';
 import { PageHeader, StatusChip, Msg, inr, fmtDate, errText } from '../components/Ui';
 import { t } from '../i18n';
 
@@ -16,9 +18,11 @@ export default function SocialAudit() {
   const [wards, setWards] = useState([]);
   const [newWard, setNewWard] = useState('');
 
-  const loadList = () => getSocialAudits().then(r => { setAudits(r.data); if (!cur && r.data[0]) open(r.data[0].id); });
+  const { area, setArea, params } = useArea();
+  const loadList = (reset) => getSocialAudits(params).then(r => { setAudits(r.data); if (reset) setCur(null); if ((reset || !cur) && r.data[0]) open(r.data[0].id); });
   const open = id => getSocialAudit(id).then(r => setCur(r.data));
-  useEffect(() => { loadList(); getWards().then(r => setWards(r.data)); }, []);
+  useEffect(() => { getWards().then(r => setWards(r.data)); }, []);
+  useEffect(() => { loadList(true); }, [area]);
 
   const respond = async (item, verdict) => {
     let comment = '';
@@ -35,11 +39,13 @@ export default function SocialAudit() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1300, mx: 'auto' }}>
       <PageHeader icon={<FactCheck />} title={t("Social Audit")}
-        subtitle={t("Residents check every work, payment and beneficiary listed for their ward, and confirm or dispute each line.")} />
+        subtitle={t("Residents check every work, payment and beneficiary listed for their ward, and confirm or dispute each line.")}
+        action={<AreaFilter value={area} onChange={setArea} />} />
       <Msg msg={msg} onClose={() => setMsg(null)} />
       <Grid container spacing={3}>
         <Grid item xs={12} md={3}>
           <Card><List dense>
+            {audits.length === 0 && <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>{t('Nothing for this constituency yet.')}</Typography>}
             {audits.map(a => (
               <ListItemButton key={a.id} selected={cur?.id === a.id} onClick={() => open(a.id)}>
                 <ListItemText primary={a.title} secondary={`${t(a.ward)} · ${a.confirms} ✓ · ${a.disputes} ✗`} />

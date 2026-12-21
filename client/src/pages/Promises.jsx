@@ -2,16 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { Box, Card, CardContent, Grid, Typography, Chip, LinearProgress, Table, TableBody, TableRow, TableCell, TableHead } from '@mui/material';
 import { RecordVoiceOver } from '@mui/icons-material';
 import { getPromises } from '../api';
+import AreaFilter from '../components/AreaFilter';
+import useArea from '../hooks/useArea';
 import { PageHeader, StatusChip, inr, fmtDate } from '../components/Ui';
 import { t, pick } from '../i18n';
 
 export default function Promises() {
   const [reps, setReps] = useState([]);
-  useEffect(() => { getPromises().then(r => setReps(r.data)); }, []);
+  const { area, setArea, params } = useArea();
+  useEffect(() => { getPromises(params).then(r => setReps(r.data)); }, [area]);
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1300, mx: 'auto' }}>
       <PageHeader icon={<RecordVoiceOver />} title={t("Promise Tracker")}
-        subtitle={t("What elected representatives promised, the real projects linked to each promise, and how their area funds were used.")} />
+        subtitle={t("What elected representatives promised, the real projects linked to each promise, and how their area funds were used.")}
+        action={<AreaFilter value={area} onChange={setArea} />} />
+      {reps.length === 0 && <Typography color="text.secondary">{t('Nothing for this constituency yet.')}</Typography>}
       {reps.map(r => (
         <Card key={r.id} sx={{ mb: 3 }}><CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 2 }}>

@@ -12,6 +12,8 @@ import {
 } from '@mui/icons-material';
 import { getProjects, getProjectStats, getProjectDetail, fileObjection } from '../api';
 import { useAuth } from '../context/AuthContext';
+import AreaFilter from '../components/AreaFilter';
+import useArea from '../hooks/useArea';
 
 import { t, LOCALE } from '../i18n';
 const NAVY = '#141414';
@@ -399,20 +401,21 @@ export default function Projects() {
   const [selected, setSelected] = useState(null);
   const [filterStatus, setFilterStatus] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
+  const { area, setArea, params: areaQuery } = useArea();
 
   useEffect(() => {
     Promise.all([
-      getProjects({ status: filterStatus || undefined, category: filterCategory || undefined }),
+      getProjects({ status: filterStatus || undefined, category: filterCategory || undefined, ...areaQuery }),
       getProjectStats()
     ]).then(([pr, sr]) => {
       // use API projects; if too few, merge demo projects for better preview
       const apiProjects = pr.data || [];
-      const projectsToShow = apiProjects.length >= 5 ? apiProjects : [...apiProjects, ...DEMO_PROJECTS.filter(d => !apiProjects.find(p => p.id === d.id))].slice(0,6);
+      const projectsToShow = (apiProjects.length >= 5 || area !== 'all') ? apiProjects : [...apiProjects, ...DEMO_PROJECTS.filter(d => !apiProjects.find(p => p.id === d.id))].slice(0,6);
       setProjects(projectsToShow);
       setStats(sr.data);
       setLoading(false);
     }).catch(() => setLoading(false));
-  }, [filterStatus, filterCategory]);
+  }, [filterStatus, filterCategory, area]);
 
   const categories = [...new Set(projects.map(p => p.category).filter(Boolean))];
 
@@ -440,6 +443,7 @@ export default function Projects() {
       {/* Filters */}
       <Paper variant="outlined" sx={{ p: 2, mb: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
         <FilterList sx={{ color: '#64748B' }} />
+        <AreaFilter value={area} onChange={setArea} />
         <FormControl size="small" sx={{ minWidth: 140 }}>
           <InputLabel>{t("Status")}</InputLabel>
           <Select value={filterStatus} label={t("Status")} onChange={e => setFilterStatus(e.target.value)}>

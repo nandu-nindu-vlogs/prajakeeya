@@ -18,6 +18,7 @@ const DEMO_ACCOUNTS = [
   { role: 'Admin',      roleKn: 'ನಿರ್ವಾಹಕ',         email: 'admin@prajakeeya.gov',     password: 'admin123',      color: GOLD,      desc: t("Full system access & tenders") },
   { role: 'Auditor',    roleKn: 'ಲೆಕ್ಕ ಪರಿಶೀಲಕ',    email: 'auditor@prajakeeya.gov',   password: 'auditor123',    color: '#A52A2A', desc: t("Analytics, ledger & fraud") },
   { role: 'Contractor', roleKn: 'ಗುತ್ತಿಗೆದಾರ',       email: 'contractor1@gmail.com',    password: 'contractor123', color: '#EF4444', desc: t("Bid on tenders & manage projects") },
+  { role: 'MLA',        roleKn: 'ಶಾಸಕ',            email: 'mla.jayanagar@prajakeeya.gov', password: 'rep123',    color: '#FFD54A', desc: t("Answer citizens' call requests") },
 ];
 
 const inputSx = {
