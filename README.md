@@ -97,3 +97,36 @@ prajakeeya/
 ---
 
 Built for Prajakeeya · ಭ್ರಷ್ಟಾಚಾರ ರಹಿತ ಡಿಜಿಟಲ್ ಆಡಳಿತ
+
+## 🧭 Accountability, responsibility and transparency suite
+
+**Language:** every screen has a ಕನ್ನಡ / English switch (top bar and sign-in page). The choice is saved in the browser.
+
+| Area | What it does | Where |
+|---|---|---|
+| Delay compensation (Sakala) | Late files owe the citizen ₹20/day (cap ₹500) and the same is recorded as a penalty on the officer | `/accountability`, file page |
+| Auto-escalation | Every 15 min, files past their time limit move officer → supervisor → department head | server cron |
+| Reasoned rejection | A rejection must cite a rule from a fixed list | file page |
+| Appeals | A rejected citizen appeals; a different officer decides | file page, `/accountability` |
+| Public scorecard | On-time rate, rejections, appeals lost, ratings, penalties per officer and department | `/scorecard` |
+| Whistleblower channel | Anonymous, encrypted tips; only the auditor can read; every read is logged | `/whistleblower` |
+| Citizen charter | Documents, fee, time limit and responsible officer for each service | `/charter` |
+| Proof of work + milestone payments | Geotagged photo per milestone, officer inspection, payment only after verification | `/works` |
+| Delegation log | Officers hand files to a substitute while on leave | `/accountability` |
+| Contractor rating & blacklist | Score from delays, failed inspections, objections, mismatches; auto-debar below 50 | `/works` |
+| Beneficial ownership | Contractors declare owners; conflicts with officials and shared owners are flagged | `/works` |
+| Sealed bids | Bid amounts are AES-encrypted until the deadline; award only after opening | `/procurement` |
+| Social audit, participatory budgeting, promise tracker, budget map | Public pages for residents | `/social-audit`, `/pb`, `/promises`, `/budget` |
+| Open data | OCDS 1.1 JSON/CSV export, procurement red flags, daily ledger anchors | `/open-data` |
+
+New demo accounts: department heads `head.revenue@prajakeeya.gov` (also `.pwd`, `.health`, `.education`, `.welfare`, `.water`) and `officer4@prajakeeya.gov`, all with password `officer123`.
+
+### Keys and settings
+
+Secrets are kept outside the database. Set them as environment variables, or let the server create them in `server/keys/` (git-ignored) on first start:
+
+- `BID_SEAL_KEY`: encrypts bid amounts until opening
+- `LEDGER_HMAC_KEY`: signs every ledger block, so a database writer cannot rebuild the chain
+- `WHISTLE_KEY`: encrypts whistleblower tips
+- `LEDGER_ANCHOR_WEBHOOK` (optional): where the daily ledger head hash is also posted; it is always appended to `server/anchors/anchors.jsonl`
+- `NOTIFY_WEBHOOK` (optional): SMS/WhatsApp gateway for status notifications

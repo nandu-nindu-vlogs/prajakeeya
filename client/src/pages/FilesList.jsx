@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { getFiles } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 
 const STATUS_COLORS = {
@@ -54,11 +55,11 @@ export default function FilesList() {
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: 'auto' }}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>
-          {user?.role === 'citizen' ? 'My Applications' : 'File Management Queue'}
+          {user?.role === 'citizen' ? t("My Applications") : t("File Management Queue")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          {user?.role === 'citizen' ? 'Track all your applications and their status in real-time'
-            : 'Review, approve, reject, or escalate pending files within SLA'}
+          {user?.role === 'citizen' ? t("Track all your applications and their status in real-time")
+            : t("Review, approve, reject, or escalate pending files within SLA")}
         </Typography>
       </Box>
 
@@ -66,15 +67,15 @@ export default function FilesList() {
       <Card sx={{ mb: 3 }}>
         <CardContent sx={{ p: 2, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
           <TextField
-            placeholder="Search files..." size="small" value={search}
+            placeholder={t("Search files...")} size="small" value={search}
             onChange={e => setSearch(e.target.value)}
             InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
             sx={{ flex: 1, minWidth: 200 }}
           />
           <FormControl size="small" sx={{ minWidth: 160 }}>
-            <InputLabel>Status</InputLabel>
-            <Select value={statusFilter} label="Status" onChange={e => setStatusFilter(e.target.value)}>
-              <MenuItem value="all">All Status</MenuItem>
+            <InputLabel>{t("Status")}</InputLabel>
+            <Select value={statusFilter} label={t("Status")} onChange={e => setStatusFilter(e.target.value)}>
+              <MenuItem value="all">{t("All Status")}</MenuItem>
               {['submitted','under_review','approved','rejected','escalated','closed'].map(s => (
                 <MenuItem key={s} value={s}>{s.replace('_', ' ')}</MenuItem>
               ))}
@@ -83,7 +84,7 @@ export default function FilesList() {
           {user?.role === 'citizen' && (
             <Button variant="contained" onClick={() => navigate('/submit')}
               sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-              + New Application
+             {t("+ New Application")}
             </Button>
           )}
         </CardContent>
@@ -94,7 +95,7 @@ export default function FilesList() {
       ) : filtered.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <FolderOpen sx={{ fontSize: 56, color: '#CBD5E1', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary">No files found</Typography>
+          <Typography variant="h6" color="text.secondary">{t("No files found")}</Typography>
         </Box>
       ) : (
         <Grid container spacing={2.5}>
@@ -114,29 +115,29 @@ export default function FilesList() {
                         sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700, border: `1px solid ${sc.color}33` }} />
                     </Box>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      {f.dept_name || 'Department will be assigned shortly'}
+                      {f.dept_name || t("Department will be assigned shortly")}
                     </Typography>
                     <Stack spacing={1.2} sx={{ mb: 2 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="caption" color="text.secondary">Application progress</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("Application progress")}</Typography>
                         <Typography variant="caption" sx={{ fontWeight: 700, color: sc.color }}>
-                          {f.status === 'approved' ? 'Completed' : f.status === 'rejected' ? 'Needs attention' : 'In progress'}
+                          {f.status === 'approved' ? t("Completed") : f.status === 'rejected' ? t("Needs attention") : t("In progress")}
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="caption" color="text.secondary">Expected timeline</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("Expected timeline")}</Typography>
                         {sla ? (
                           sla.breached ? (
                             <Chip label={`${sla.hours}h elapsed`} size="small" color="error" variant="outlined" />
                           ) : (
                             <Typography variant="caption" sx={{ color: sla.remaining < 12 ? '#D97706' : '#10B981', fontWeight: 600 }}>
-                              {sla.remaining}h left
+                              {sla.remaining}{t("h left")}
                             </Typography>
                           )
-                        ) : <Typography variant="caption" color="text.secondary">Completed</Typography>}
+                        ) : <Typography variant="caption" color="text.secondary">{t("Completed")}</Typography>}
                       </Box>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="caption" color="text.secondary">Priority</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("Priority")}</Typography>
                         <Typography variant="caption" sx={{ color: PRIORITY_COLORS[f.priority], fontWeight: 600, textTransform: 'capitalize' }}>
                           {f.priority}
                         </Typography>
@@ -144,9 +145,9 @@ export default function FilesList() {
                     </Stack>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Typography variant="caption" color="text.secondary">
-                        Filed on {new Date(f.created_at).toLocaleDateString('en-IN')}
+                       {t("Filed on")} {new Date(f.created_at).toLocaleDateString(LOCALE)}
                       </Typography>
-                      <Button size="small" endIcon={<ArrowForward />} sx={{ color: NAVY }}>View</Button>
+                      <Button size="small" endIcon={<ArrowForward />} sx={{ color: NAVY }}>{t("View")}</Button>
                     </Box>
                   </CardContent>
                 </Card>

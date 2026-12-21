@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { t, LOCALE } from '../i18n';
 const ACTION_ICONS = {
   submitted: '📥', reviewed: '🔍', approved: '✅', rejected: '❌',
   escalated: '⚠️', FILE_SUBMIT: '📥', FILE_APPROVE: '✅', FILE_REJECT: '❌',
@@ -12,12 +13,12 @@ const ACTION_ICONS = {
 
 function TimeAgo({ ts }) {
   const d = new Date(ts);
-  return <span title={d.toLocaleString()}>{d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>;
+  return <span title={d.toLocaleString()}>{d.toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })}</span>;
 }
 
 export default function AuditTrail({ actions, compact = false }) {
   if (!actions || actions.length === 0) {
-    return <p className="text-gray-400 text-sm kn">ಯಾವುದೇ ದಾಖಲೆ ಇಲ್ಲ / No records yet</p>;
+    return <p className="text-gray-400 text-sm kn">{t("ಯಾವುದೇ ದಾಖಲೆ ಇಲ್ಲ / No records yet")}</p>;
   }
 
   return (
@@ -37,7 +38,7 @@ export default function AuditTrail({ actions, compact = false }) {
               <span className="font-semibold text-sm uppercase tracking-wide text-gray-700">
                 {label.replace(/_/g, ' ')}
               </span>
-              <span className="text-xs text-gray-400">by {actor}</span>
+              <span className="text-xs text-gray-400">{t("by")} {actor}</span>
               {a.from_status && a.to_status && (
                 <span className="text-xs text-gray-500">
                   {a.from_status} → <strong>{a.to_status}</strong>

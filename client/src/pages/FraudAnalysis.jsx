@@ -8,6 +8,7 @@ import { Warning, Block, Shield, AccountBalance, Person, ReceiptLong, Gavel, Che
 import { getFraudAnalytics, getAnalyticsOverview } from '../api';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 const RED  = '#EF4444';
@@ -55,22 +56,22 @@ export default function FraudAnalysis() {
   return (
     <Box sx={{ p:{ xs:2, md:3 }, maxWidth:1200, mx:'auto' }}>
       <Box sx={{ mb:3 }}>
-        <Typography variant="h5" sx={{ fontWeight:700, color:NAVY }}>Fraud & Anomaly Detection</Typography>
+        <Typography variant="h5" sx={{ fontWeight:700, color:NAVY }}>{t("Fraud & Anomaly Detection")}</Typography>
         <Typography variant="body2" color="text.secondary">
-          ಅಕ್ರಮ ಮತ್ತು ವ್ಯತ್ಯಾಸ ಪರಿಶೋಧನೆ · AI-powered real-time corruption monitoring
+         {t("ಅಕ್ರಮ ಮತ್ತು ವ್ಯತ್ಯಾಸ ಪರಿಶೋಧನೆ · AI-powered real-time corruption monitoring")}
         </Typography>
       </Box>
 
       {/* KPIs */}
       <Grid container spacing={2.5} sx={{ mb:3 }}>
-        <Grid item xs={6} sm={3}><StatCard label="Frauds Blocked"        value={k.duplicatesBlocked}  color={RED}       icon={<Block />}        sublabel="Duplicate Aadhaar" /></Grid>
-        <Grid item xs={6} sm={3}><StatCard label="Invoice Mismatches"    value={mismatches.length}    color="#D97706"   icon={<ReceiptLong />}  sublabel="Payment blocked" /></Grid>
-        <Grid item xs={6} sm={3}><StatCard label="Open Alerts"           value={allAlerts.length}     color={GOLD}      icon={<Warning />}      sublabel="Require action" /></Grid>
-        <Grid item xs={6} sm={3}><StatCard label="Corruption Complaints" value={corruptionCount}      color="#8B5CF6"   icon={<Gavel />}        sublabel="Under investigation" /></Grid>
+        <Grid item xs={6} sm={3}><StatCard label={t("Frauds Blocked")}        value={k.duplicatesBlocked}  color={RED}       icon={<Block />}        sublabel="Duplicate Aadhaar" /></Grid>
+        <Grid item xs={6} sm={3}><StatCard label={t("Invoice Mismatches")}    value={mismatches.length}    color="#D97706"   icon={<ReceiptLong />}  sublabel="Payment blocked" /></Grid>
+        <Grid item xs={6} sm={3}><StatCard label={t("Open Alerts")}           value={allAlerts.length}     color={GOLD}      icon={<Warning />}      sublabel="Require action" /></Grid>
+        <Grid item xs={6} sm={3}><StatCard label={t("Corruption Complaints")} value={corruptionCount}      color="#8B5CF6"   icon={<Gavel />}        sublabel="Under investigation" /></Grid>
       </Grid>
 
       <Alert severity="success" icon={<Shield />} sx={{ mb:3 }}>
-        <strong>System Shield Active:</strong> All transactions protected by 4 layers — Aadhaar deduplication, 3-Way Financial Match, Sealed-bid procurement, and Immutable blockchain ledger.
+        <strong>{t("System Shield Active:")}</strong> {t("All transactions protected by 4 layers — Aadhaar deduplication, 3-Way Financial Match, Sealed-bid procurement, and Immutable blockchain ledger.")}
       </Alert>
 
       <Grid container spacing={3}>
@@ -80,12 +81,12 @@ export default function FraudAnalysis() {
             <CardContent sx={{ p:3 }}>
               <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
                 <Block sx={{ color:RED }} />
-                <Typography variant="h6" sx={{ fontWeight:700 }}>Ghost Beneficiary Blocks</Typography>
+                <Typography variant="h6" sx={{ fontWeight:700 }}>{t("Ghost Beneficiary Blocks")}</Typography>
                 <Chip label={`${duplicates.length} blocked`} size="small"
                   sx={{ bgcolor:alpha(RED,0.1), color:RED, fontWeight:700, ml:'auto' }} />
               </Box>
               {duplicates.length === 0 ? (
-                <Alert severity="success" icon={<CheckCircle />}>No duplicate Aadhaar detected.</Alert>
+                <Alert severity="success" icon={<CheckCircle />}>{t("No duplicate Aadhaar detected.")}</Alert>
               ) : (
                 <TableContainer>
                   <Table size="small">
@@ -102,7 +103,7 @@ export default function FraudAnalysis() {
                           <TableCell><Typography variant="caption" sx={{ fontWeight:600 }}>{d.name}</Typography></TableCell>
                           <TableCell><Typography variant="caption" sx={{ fontFamily:'monospace', color:RED }}>{d.aadhaar_id}</Typography></TableCell>
                           <TableCell><Typography variant="caption">{d.scheme}</Typography></TableCell>
-                          <TableCell><Typography variant="caption" sx={{ fontWeight:700 }}>₹{d.amount?.toLocaleString('en-IN')}</Typography></TableCell>
+                          <TableCell><Typography variant="caption" sx={{ fontWeight:700 }}>₹{d.amount?.toLocaleString(LOCALE)}</Typography></TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -119,32 +120,32 @@ export default function FraudAnalysis() {
             <CardContent sx={{ p:3 }}>
               <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
                 <ReceiptLong sx={{ color:'#D97706' }} />
-                <Typography variant="h6" sx={{ fontWeight:700 }}>3-Way Match Failures</Typography>
-                <Chip label="Payment Blocked" size="small"
+                <Typography variant="h6" sx={{ fontWeight:700 }}>{t("3-Way Match Failures")}</Typography>
+                <Chip label={t("Payment Blocked")} size="small"
                   sx={{ bgcolor:alpha('#D97706',0.1), color:'#D97706', fontWeight:700, ml:'auto' }} />
               </Box>
               {mismatches.length === 0 ? (
-                <Alert severity="success" icon={<CheckCircle />}>All invoices matched successfully.</Alert>
+                <Alert severity="success" icon={<CheckCircle />}>{t("All invoices matched successfully.")}</Alert>
               ) : (
                 <Stack spacing={2}>
                   {mismatches.map(m => (
                     <Paper key={m.id} variant="outlined" sx={{ p:2, borderRadius:2, borderColor:alpha('#D97706',0.3), bgcolor:alpha('#D97706',0.03) }}>
                       <Typography variant="caption" sx={{ fontWeight:700, color:'#D97706', display:'block' }}>
-                        PO #{m.id} — {m.vendor_name}
+                       {t("PO #")}{m.id} — {m.vendor_name}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">{m.dept_name}</Typography>
                       <Grid container spacing={1} sx={{ mt:0.5 }}>
                         <Grid item xs={4}>
-                          <Typography variant="caption" color="text.secondary">PO Amount</Typography>
-                          <Typography variant="body2" sx={{ fontWeight:700 }}>₹{m.po_amount?.toLocaleString('en-IN')}</Typography>
+                          <Typography variant="caption" color="text.secondary">{t("PO Amount")}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight:700 }}>₹{m.po_amount?.toLocaleString(LOCALE)}</Typography>
                         </Grid>
                         <Grid item xs={4}>
-                          <Typography variant="caption" color="text.secondary">Invoice</Typography>
-                          <Typography variant="body2" sx={{ fontWeight:700, color:RED }}>₹{m.invoice_amount?.toLocaleString('en-IN')}</Typography>
+                          <Typography variant="caption" color="text.secondary">{t("Invoice")}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight:700, color:RED }}>₹{m.invoice_amount?.toLocaleString(LOCALE)}</Typography>
                         </Grid>
                         <Grid item xs={4}>
-                          <Typography variant="caption" color="text.secondary">Difference</Typography>
-                          <Typography variant="body2" sx={{ fontWeight:700, color:RED }}>₹{m.difference?.toLocaleString('en-IN')}</Typography>
+                          <Typography variant="caption" color="text.secondary">{t("Difference")}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight:700, color:RED }}>₹{m.difference?.toLocaleString(LOCALE)}</Typography>
                         </Grid>
                       </Grid>
                       {m.mismatch_reason && (
@@ -164,10 +165,10 @@ export default function FraudAnalysis() {
             <CardContent sx={{ p:3 }}>
               <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
                 <AccountBalance sx={{ color:NAVY }} />
-                <Typography variant="h6" sx={{ fontWeight:700 }}>Vendor Concentration Risk</Typography>
+                <Typography variant="h6" sx={{ fontWeight:700 }}>{t("Vendor Concentration Risk")}</Typography>
               </Box>
               {concentration.length === 0 ? (
-                <Alert severity="info">No PO data yet.</Alert>
+                <Alert severity="info">{t("No PO data yet.")}</Alert>
               ) : (
                 <>
                   <ResponsiveContainer width="100%" height={200}>
@@ -178,7 +179,7 @@ export default function FraudAnalysis() {
                         labelLine={false}>
                         {concentration.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                       </Pie>
-                      <Tooltip formatter={(v) => `₹${Number(v)?.toLocaleString('en-IN')}`} />
+                      <Tooltip formatter={(v) => `₹${Number(v)?.toLocaleString(LOCALE)}`} />
                     </PieChart>
                   </ResponsiveContainer>
                   <Stack spacing={1} sx={{ mt:1 }}>
@@ -187,7 +188,7 @@ export default function FraudAnalysis() {
                         <Box sx={{ width:10, height:10, borderRadius:'50%', bgcolor:PIE_COLORS[i % PIE_COLORS.length], flexShrink:0 }} />
                         <Typography variant="caption" sx={{ flex:1 }} noWrap>{v.vendor_name}</Typography>
                         <Typography variant="caption" sx={{ fontWeight:700 }}>
-                          {v.contracts} POs · ₹{((v.total_value||0)/100000).toFixed(1)}L
+                          {v.contracts} {t("POs · ₹")}{((v.total_value||0)/100000).toFixed(1)}L
                         </Typography>
                       </Box>
                     ))}
@@ -204,12 +205,12 @@ export default function FraudAnalysis() {
             <CardContent sx={{ p:3 }}>
               <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
                 <Warning sx={{ color:GOLD }} />
-                <Typography variant="h6" sx={{ fontWeight:700 }}>Active System Alerts</Typography>
+                <Typography variant="h6" sx={{ fontWeight:700 }}>{t("Active System Alerts")}</Typography>
                 <Chip label={`${allAlerts.length} unresolved`} size="small"
                   sx={{ bgcolor:alpha(GOLD,0.1), color:'#92400E', fontWeight:700, ml:'auto' }} />
               </Box>
               {allAlerts.length === 0 ? (
-                <Alert severity="success" icon={<CheckCircle />}>All clear — no active alerts.</Alert>
+                <Alert severity="success" icon={<CheckCircle />}>{t("All clear — no active alerts.")}</Alert>
               ) : (
                 <Stack spacing={1.5} sx={{ maxHeight:300, overflow:'auto', pr:0.5 }}>
                   {allAlerts.map(a => {
@@ -224,7 +225,7 @@ export default function FraudAnalysis() {
                         </Box>
                         <Typography variant="caption">{a.message}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display:'block', mt:0.25 }}>
-                          {new Date(a.created_at).toLocaleDateString('en-IN')}
+                          {new Date(a.created_at).toLocaleDateString(LOCALE)}
                         </Typography>
                       </Paper>
                     );
@@ -242,8 +243,8 @@ export default function FraudAnalysis() {
               <CardContent sx={{ p:3 }}>
                 <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:2 }}>
                   <Person sx={{ color:'#8B5CF6' }} />
-                  <Typography variant="h6" sx={{ fontWeight:700 }}>Rapid Approval Anomalies</Typography>
-                  <Chip label="Under Review" size="small" sx={{ bgcolor:alpha('#8B5CF6',0.1), color:'#8B5CF6', ml:'auto' }} />
+                  <Typography variant="h6" sx={{ fontWeight:700 }}>{t("Rapid Approval Anomalies")}</Typography>
+                  <Chip label={t("Under Review")} size="small" sx={{ bgcolor:alpha('#8B5CF6',0.1), color:'#8B5CF6', ml:'auto' }} />
                 </Box>
                 <TableContainer>
                   <Table size="small">

@@ -12,15 +12,16 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getGrievance, respondGrievance, escalateGrievance } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
 const STATUS_CONFIG = {
-  open: { color: '#0891B2', label: 'Open', bg: '#E0F2FE' },
-  in_progress: { color: '#D97706', label: 'In Progress', bg: '#FEF3C7' },
-  resolved: { color: '#059669', label: 'Resolved', bg: '#D1FAE5' },
-  escalated: { color: '#DC2626', label: 'Escalated', bg: '#FEE2E2' },
-  closed: { color: '#64748B', label: 'Closed', bg: '#F1F5F9' },
+  open: { color: '#0891B2', label: t("Open"), bg: '#E0F2FE' },
+  in_progress: { color: '#D97706', label: t("In Progress"), bg: '#FEF3C7' },
+  resolved: { color: '#059669', label: t("Resolved"), bg: '#D1FAE5' },
+  escalated: { color: '#DC2626', label: t("Escalated"), bg: '#FEE2E2' },
+  closed: { color: '#64748B', label: t("Closed"), bg: '#F1F5F9' },
 };
 
 const ACTION_ICONS = {
@@ -58,7 +59,7 @@ export default function GrievanceDetail() {
     setResponding(true);
     try {
       await respondGrievance(id, replyForm);
-      setMsg({ type: 'success', text: 'Response submitted successfully' });
+      setMsg({ type: 'success', text: t("Response submitted successfully") });
       setShowReply(false);
       setReplyForm({ note: '', action: 'RESPONDED', status: '' });
       load();
@@ -70,7 +71,7 @@ export default function GrievanceDetail() {
   const handleEscalate = async () => {
     try {
       await escalateGrievance(id);
-      setMsg({ type: 'warning', text: 'Grievance escalated to senior officer' });
+      setMsg({ type: 'warning', text: t("Grievance escalated to senior officer") });
       load();
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error || 'Failed to escalate' });
@@ -86,7 +87,7 @@ export default function GrievanceDetail() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 900, mx: 'auto' }}>
       <Button startIcon={<ArrowBack />} onClick={() => navigate('/grievances')} sx={{ mb: 3, color: '#64748B' }}>
-        Back to Grievances
+       {t("Back to Grievances")}
       </Button>
 
       {msg && <Alert severity={msg.type} sx={{ mb: 3 }} onClose={() => setMsg(null)}>{msg.text}</Alert>}
@@ -96,7 +97,7 @@ export default function GrievanceDetail() {
         <CardContent sx={{ p: 3 }}>
           {grievance.sla_breached && (
             <Alert severity="error" icon={<Warning />} sx={{ mb: 2 }}>
-              SLA BREACHED — This grievance has been open for {grievance.hours_elapsed} hours (limit: {grievance.sla_hours}h). Immediate action required.
+             {t("SLA BREACHED — This grievance has been open for")} {grievance.hours_elapsed} {t("hours (limit:")} {grievance.sla_hours}{t("h). Immediate action required.")}
             </Alert>
           )}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 2 }}>
@@ -112,9 +113,9 @@ export default function GrievanceDetail() {
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap">
               {canRespond && <Button variant="contained" size="small" onClick={() => setShowReply(true)}
-                sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>Respond</Button>}
+                sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>{t("Respond")}</Button>}
               {canRespond && grievance.status !== 'escalated' && (
-                <Button size="small" variant="outlined" color="error" onClick={handleEscalate}>Escalate</Button>
+                <Button size="small" variant="outlined" color="error" onClick={handleEscalate}>{t("Escalate")}</Button>
               )}
             </Stack>
           </Box>
@@ -124,17 +125,17 @@ export default function GrievanceDetail() {
           </Typography>
 
           <Stack direction="row" spacing={3} flexWrap="wrap" gap={1}>
-            <Box><Typography variant="caption" color="text.secondary">Filed by</Typography>
+            <Box><Typography variant="caption" color="text.secondary">{t("Filed by")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{grievance.citizen_name}</Typography></Box>
-            {grievance.dept_name && <Box><Typography variant="caption" color="text.secondary">Department</Typography>
+            {grievance.dept_name && <Box><Typography variant="caption" color="text.secondary">{t("Department")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{grievance.dept_name}</Typography></Box>}
-            <Box><Typography variant="caption" color="text.secondary">Filed on</Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>{new Date(grievance.created_at).toLocaleString('en-IN')}</Typography></Box>
-            <Box><Typography variant="caption" color="text.secondary">SLA</Typography>
+            <Box><Typography variant="caption" color="text.secondary">{t("Filed on")}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{new Date(grievance.created_at).toLocaleString(LOCALE)}</Typography></Box>
+            <Box><Typography variant="caption" color="text.secondary">{t("SLA")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600, color: grievance.sla_breached ? '#DC2626' : '#059669' }}>
                 {grievance.sla_breached ? `${grievance.hours_elapsed}h elapsed (BREACHED)` : `${Math.max(0, grievance.sla_hours - grievance.hours_elapsed)}h remaining`}
               </Typography></Box>
-            {grievance.assigned_name && <Box><Typography variant="caption" color="text.secondary">Assigned to</Typography>
+            {grievance.assigned_name && <Box><Typography variant="caption" color="text.secondary">{t("Assigned to")}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{grievance.assigned_name}</Typography></Box>}
           </Stack>
         </CardContent>
@@ -143,7 +144,7 @@ export default function GrievanceDetail() {
       {/* Timeline */}
       <Card>
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Activity Timeline</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>{t("Activity Timeline")}</Typography>
           <Box>
             {grievance.updates?.map((update, i) => {
               const isLast = i === grievance.updates.length - 1;
@@ -164,7 +165,7 @@ export default function GrievanceDetail() {
                         <Chip label={update.action} size="small" sx={{ height: 18, fontSize: 10, bgcolor: alpha(color, 0.1), color, fontWeight: 700 }} />
                       </Box>
                       <Typography variant="caption" color="text.secondary">
-                        {new Date(update.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                        {new Date(update.created_at).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })}
                       </Typography>
                     </Box>
                     {update.note && (
@@ -184,35 +185,35 @@ export default function GrievanceDetail() {
       {showReply && (
         <Card sx={{ mt: 3, border: `1px solid ${alpha(NAVY, 0.2)}` }}>
           <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Add Response</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Add Response")}</Typography>
             <Stack spacing={2}>
               <Stack direction="row" spacing={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Action</InputLabel>
-                  <Select label="Action" value={replyForm.action}
+                  <InputLabel>{t("Action")}</InputLabel>
+                  <Select label={t("Action")} value={replyForm.action}
                     onChange={e => setReplyForm(p => ({ ...p, action: e.target.value }))}>
                     {[['RESPONDED','Response'],['ASSIGNED','Assign to Self'],['RESOLVED','Resolve']].map(([v,l]) =>
                       <MenuItem key={v} value={v}>{l}</MenuItem>)}
                   </Select>
                 </FormControl>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Update Status</InputLabel>
-                  <Select label="Update Status" value={replyForm.status}
+                  <InputLabel>{t("Update Status")}</InputLabel>
+                  <Select label={t("Update Status")} value={replyForm.status}
                     onChange={e => setReplyForm(p => ({ ...p, status: e.target.value }))}>
-                    <MenuItem value="">— No change —</MenuItem>
+                    <MenuItem value="">{t("— No change —")}</MenuItem>
                     {['in_progress','resolved','closed'].map(s => <MenuItem key={s} value={s} sx={{ textTransform: 'capitalize' }}>{s.replace('_',' ')}</MenuItem>)}
                   </Select>
                 </FormControl>
               </Stack>
-              <TextField label="Response Note *" multiline rows={4} value={replyForm.note}
+              <TextField label={t("Response Note *")} multiline rows={4} value={replyForm.note}
                 onChange={e => setReplyForm(p => ({ ...p, note: e.target.value }))}
-                placeholder="Provide a detailed response to the citizen's grievance..." />
+                placeholder={t("Provide a detailed response to the citizen's grievance...")} />
               <Stack direction="row" spacing={1} justifyContent="flex-end">
-                <Button onClick={() => setShowReply(false)}>Cancel</Button>
+                <Button onClick={() => setShowReply(false)}>{t("Cancel")}</Button>
                 <Button variant="contained" onClick={handleRespond} disabled={responding || !replyForm.note}
                   startIcon={responding ? <CircularProgress size={16} /> : <Send />}
                   sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-                  {responding ? 'Submitting...' : 'Submit Response'}
+                  {responding ? t("Submitting...") : t("Submit Response")}
                 </Button>
               </Stack>
             </Stack>

@@ -11,14 +11,15 @@ import { useNavigate } from 'react-router-dom';
 import { getGrievances, createGrievance } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 
 const STATUS_MAP = {
-  open: { color: '#0891B2', bg: '#E0F2FE', label: 'Open' },
-  in_progress: { color: '#D97706', bg: '#FEF3C7', label: 'In Progress' },
-  resolved: { color: '#059669', bg: '#D1FAE5', label: 'Resolved' },
-  escalated: { color: '#DC2626', bg: '#FEE2E2', label: 'Escalated' },
-  closed: { color: '#64748B', bg: '#F1F5F9', label: 'Closed' },
+  open: { color: '#0891B2', bg: '#E0F2FE', label: t("Open") },
+  in_progress: { color: '#D97706', bg: '#FEF3C7', label: t("In Progress") },
+  resolved: { color: '#059669', bg: '#D1FAE5', label: t("Resolved") },
+  escalated: { color: '#DC2626', bg: '#FEE2E2', label: t("Escalated") },
+  closed: { color: '#64748B', bg: '#F1F5F9', label: t("Closed") },
 };
 const PRIORITY_MAP = {
   low: '#94A3B8', medium: '#D97706', high: '#EF4444', critical: '#7C3AED'
@@ -73,18 +74,18 @@ export default function Grievances() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>
-            {user?.role === 'citizen' ? 'My Grievances' : 'Grievance Management'}
+            {user?.role === 'citizen' ? t("My Grievances") : t("Grievance Management")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             {user?.role === 'citizen'
-              ? 'Track your complaints and get resolution updates in real-time'
-              : 'Review and respond to citizen grievances within SLA'}
+              ? t("Track your complaints and get resolution updates in real-time")
+              : t("Review and respond to citizen grievances within SLA")}
           </Typography>
         </Box>
         {user?.role === 'citizen' && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
             sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-            File Grievance
+           {t("File Grievance")}
           </Button>
         )}
       </Box>
@@ -94,10 +95,10 @@ export default function Grievances() {
       {/* Stats bar */}
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
         {[
-          { label: 'Total', value: grievances.length, color: NAVY },
-          { label: 'Open / Pending', value: pending, color: '#0891B2' },
-          { label: 'Resolved', value: resolved, color: '#059669' },
-          { label: 'Escalated', value: grievances.filter(g => g.status === 'escalated').length, color: '#DC2626' },
+          { label: t("Total"), value: grievances.length, color: NAVY },
+          { label: t("Open / Pending"), value: pending, color: '#0891B2' },
+          { label: t("Resolved"), value: resolved, color: '#059669' },
+          { label: t("Escalated"), value: grievances.filter(g => g.status === 'escalated').length, color: '#DC2626' },
         ].map(s => (
           <Card key={s.label} sx={{ flex: 1, minWidth: 120 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
@@ -113,9 +114,9 @@ export default function Grievances() {
       ) : displayedGrievances.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <Campaign sx={{ fontSize: 56, color: '#CBD5E1', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary">No grievances found</Typography>
+          <Typography variant="h6" color="text.secondary">{t("No grievances found")}</Typography>
           {user?.role === 'citizen' && (
-            <Button variant="contained" sx={{ mt: 2 }} onClick={() => setOpen(true)}>File Your First Grievance</Button>
+            <Button variant="contained" sx={{ mt: 2 }} onClick={() => setOpen(true)}>{t("File Your First Grievance")}</Button>
           )}
         </Box>
       ) : (
@@ -124,14 +125,14 @@ export default function Grievances() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Ticket ID</TableCell>
-                  <TableCell>Subject</TableCell>
-                  {user?.role !== 'citizen' && <TableCell>Citizen</TableCell>}
-                  <TableCell>Category</TableCell>
-                  <TableCell>Priority</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>SLA</TableCell>
-                  <TableCell>Filed</TableCell>
+                  <TableCell>{t("Ticket ID")}</TableCell>
+                  <TableCell>{t("Subject")}</TableCell>
+                  {user?.role !== 'citizen' && <TableCell>{t("Citizen")}</TableCell>}
+                  <TableCell>{t("Category")}</TableCell>
+                  <TableCell>{t("Priority")}</TableCell>
+                  <TableCell>{t("Status")}</TableCell>
+                  <TableCell>{t("SLA")}</TableCell>
+                  <TableCell>{t("Filed")}</TableCell>
                   <TableCell></TableCell>
                 </TableRow>
               </TableHead>
@@ -166,21 +167,21 @@ export default function Grievances() {
                       </TableCell>
                       <TableCell>
                         {slaBreached ? (
-                          <Chip label="SLA BREACHED" size="small" color="error" icon={<Warning sx={{ fontSize: 12 }} />} />
+                          <Chip label={t("SLA BREACHED")} size="small" color="error" icon={<Warning sx={{ fontSize: 12 }} />} />
                         ) : (
                           <Box>
                             <Typography variant="caption" color="text.secondary">
-                              {Math.round(Math.max(0, g.sla_hours - hoursElapsed))}h left
+                              {Math.round(Math.max(0, g.sla_hours - hoursElapsed))}{t("h left")}
                             </Typography>
                             <Typography variant="caption" sx={{ color: '#0891B2', display: 'block' }}>
-                              Expected resolution window
+                             {t("Expected resolution window")}
                             </Typography>
                           </Box>
                         )}
                       </TableCell>
                       <TableCell>
                         <Typography variant="caption" color="text.secondary">
-                          {new Date(g.created_at).toLocaleDateString('en-IN')}
+                          {new Date(g.created_at).toLocaleDateString(LOCALE)}
                         </Typography>
                       </TableCell>
                       <TableCell><ArrowForward fontSize="small" sx={{ color: '#94A3B8' }} /></TableCell>
@@ -198,32 +199,32 @@ export default function Grievances() {
         <DialogTitle sx={{ pb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Campaign sx={{ color: '#0891B2' }} />
-            File a Grievance · ದೂರು ದಾಖಲಿಸಿ
+           {t("File a Grievance · ದೂರು ದಾಖಲಿಸಿ")}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Alert severity="info" sx={{ mb: 2 }}>
-            Your grievance will be assigned a unique ticket ID and must be resolved within 72 hours. SLA breach auto-escalates to senior officer.
+           {t("Your grievance will be assigned a unique ticket ID and must be resolved within 72 hours. SLA breach auto-escalates to senior officer.")}
           </Alert>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField label="Subject *" value={form.subject}
+            <TextField label={t("Subject *")} value={form.subject}
               onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
-              placeholder="Brief description of your complaint" />
-            <TextField label="Detailed Description *" multiline rows={4} value={form.description}
+              placeholder={t("Brief description of your complaint")} />
+            <TextField label={t("Detailed Description *")} multiline rows={4} value={form.description}
               onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-              placeholder="Provide complete details — include dates, officers involved, reference numbers..." />
+              placeholder={t("Provide complete details — include dates, officers involved, reference numbers...")} />
             <Stack direction="row" spacing={2}>
               <FormControl fullWidth>
-                <InputLabel>Category</InputLabel>
-                <Select label="Category" value={form.category}
+                <InputLabel>{t("Category")}</InputLabel>
+                <Select label={t("Category")} value={form.category}
                   onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
                   {[['delay','Delay in Service'],['corruption','Corruption/Bribery'],['service','Poor Service'],['other','Other']].map(([v,l]) =>
                     <MenuItem key={v} value={v}>{l}</MenuItem>)}
                 </Select>
               </FormControl>
               <FormControl fullWidth>
-                <InputLabel>Priority</InputLabel>
-                <Select label="Priority" value={form.priority}
+                <InputLabel>{t("Priority")}</InputLabel>
+                <Select label={t("Priority")} value={form.priority}
                   onChange={e => setForm(p => ({ ...p, priority: e.target.value }))}>
                   {['low','medium','high','critical'].map(p => <MenuItem key={p} value={p} sx={{ textTransform: 'capitalize' }}>{p}</MenuItem>)}
                 </Select>
@@ -232,11 +233,11 @@ export default function Grievances() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => setOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleSubmit} disabled={submitting || !form.subject || !form.description}
             startIcon={submitting ? <CircularProgress size={16} /> : <Campaign />}
             sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-            {submitting ? 'Filing...' : 'Submit Grievance'}
+            {submitting ? t("Filing...") : t("Submit Grievance")}
           </Button>
         </DialogActions>
       </Dialog>

@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { getOfficerDashboard, getFiles, actionFile } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
@@ -59,9 +60,9 @@ export default function OfficerDashboard() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: 'auto' }}>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Officer Workstation</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Officer Workstation")}</Typography>
         <Typography variant="body2" color="text.secondary">
-          {user?.name} · {user?.dept_name || 'All Departments'} · {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          {user?.name} · {user?.dept_name || t("All Departments")} · {new Date().toLocaleDateString(LOCALE, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </Typography>
       </Box>
 
@@ -69,17 +70,17 @@ export default function OfficerDashboard() {
 
       {slaBreached.length > 0 && (
         <Alert severity="error" icon={<Warning />} sx={{ mb: 3 }}>
-          <strong>{slaBreached.length} file(s) have breached SLA</strong> — Immediate action required to avoid auto-escalation.
+          <strong>{slaBreached.length} {t("file(s) have breached SLA")}</strong> {t("— Immediate action required to avoid auto-escalation.")}
         </Alert>
       )}
 
       {/* KPIs */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         {[
-          { label: 'Pending Action', labelKn: 'ಬಾಕಿ', value: pending.length, color: '#D97706', icon: <FolderOpen /> },
-          { label: 'SLA Breaches', labelKn: 'SLA ಉಲ್ಲಂಘನೆ', value: slaBreached.length, color: '#DC2626', icon: <Warning /> },
-          { label: 'Approved Today', labelKn: 'ಇಂದು ಅನುಮೋದಿಸಿದ', value: dashboard?.today_approved || 0, color: '#10B981', icon: <CheckCircle /> },
-          { label: 'Total Processed', labelKn: 'ಒಟ್ಟು ಸಂಸ್ಕರಿಸಿದ', value: files.filter(f => ['approved','rejected'].includes(f.status)).length, color: NAVY, icon: <TrendingUp /> },
+          { label: t("Pending Action"), labelKn: 'ಬಾಕಿ', value: pending.length, color: '#D97706', icon: <FolderOpen /> },
+          { label: t("SLA Breaches"), labelKn: 'SLA ಉಲ್ಲಂಘನೆ', value: slaBreached.length, color: '#DC2626', icon: <Warning /> },
+          { label: t("Approved Today"), labelKn: 'ಇಂದು ಅನುಮೋದಿಸಿದ', value: dashboard?.today_approved || 0, color: '#10B981', icon: <CheckCircle /> },
+          { label: t("Total Processed"), labelKn: 'ಒಟ್ಟು ಸಂಸ್ಕರಿಸಿದ', value: files.filter(f => ['approved','rejected'].includes(f.status)).length, color: NAVY, icon: <TrendingUp /> },
         ].map(k => (
           <Grid item xs={6} sm={3} key={k.label}>
             <Card>
@@ -100,26 +101,26 @@ export default function OfficerDashboard() {
       <Card>
         <CardContent sx={{ p: 3 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            Pending File Queue ({pending.length})
-            <Typography component="span" variant="caption" sx={{ color: '#64748B', ml: 1 }}>Click file to view details · Act directly from here</Typography>
+           {t("Pending File Queue (")}{pending.length})
+            <Typography component="span" variant="caption" sx={{ color: '#64748B', ml: 1 }}>{t("Click file to view details · Act directly from here")}</Typography>
           </Typography>
           {pending.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 4 }}>
               <CheckCircle sx={{ fontSize: 48, color: '#10B981', mb: 1 }} />
-              <Typography variant="h6" sx={{ color: '#10B981' }}>Queue Clear!</Typography>
-              <Typography variant="body2" color="text.secondary">All files have been actioned</Typography>
+              <Typography variant="h6" sx={{ color: '#10B981' }}>{t("Queue Clear!")}</Typography>
+              <Typography variant="body2" color="text.secondary">{t("All files have been actioned")}</Typography>
             </Box>
           ) : (
             <TableContainer>
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableCell>File</TableCell>
-                    <TableCell>Citizen</TableCell>
-                    <TableCell>Category</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>SLA</TableCell>
-                    <TableCell>Actions</TableCell>
+                    <TableCell>{t("File")}</TableCell>
+                    <TableCell>{t("Citizen")}</TableCell>
+                    <TableCell>{t("Category")}</TableCell>
+                    <TableCell>{t("Status")}</TableCell>
+                    <TableCell>{t("SLA")}</TableCell>
+                    <TableCell>{t("Actions")}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -145,10 +146,10 @@ export default function OfficerDashboard() {
                         <TableCell>
                           {slaOk ? (
                             <Typography variant="caption" sx={{ color: hoursLeft < 12 ? '#D97706' : '#10B981', fontWeight: 600 }}>
-                              {Math.round(hoursLeft)}h left
+                              {Math.round(hoursLeft)}{t("h left")}
                             </Typography>
                           ) : (
-                            <Chip label="BREACHED" size="small" color="error" />
+                            <Chip label={t("BREACHED")} size="small" color="error" />
                           )}
                         </TableCell>
                         <TableCell>
@@ -157,18 +158,18 @@ export default function OfficerDashboard() {
                               onClick={() => handleAction(f.id, 'approve', 'Approved after review')}
                               disabled={actioning === f.id}
                               sx={{ fontSize: 11, py: 0.5, minWidth: 'auto', px: 1.5 }}>
-                              {actioning === f.id ? <CircularProgress size={14} /> : '✓ Approve'}
+                              {actioning === f.id ? <CircularProgress size={14} /> : t("✓ Approve")}
                             </Button>
                             <Button size="small" variant="outlined" color="error"
                               onClick={() => handleAction(f.id, 'reject', 'Rejected — incomplete documents')}
                               disabled={actioning === f.id}
                               sx={{ fontSize: 11, py: 0.5, minWidth: 'auto', px: 1.5 }}>
-                              ✗ Reject
+                             {t("✗ Reject")}
                             </Button>
                             <Button size="small" variant="outlined"
                               onClick={() => navigate(`/files/${f.id}`)}
                               sx={{ fontSize: 11, py: 0.5, minWidth: 'auto', px: 1.5 }}>
-                              View
+                             {t("View")}
                             </Button>
                           </Stack>
                         </TableCell>

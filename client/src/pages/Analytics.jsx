@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { getAnalyticsOverview, getSlaAnalytics, getOfficerAnalytics, getFraudAnalytics } from '../api';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 const COLORS = ['#0891B2', '#10B981', GOLD, '#8B5CF6', '#EF4444', '#F59E0B'];
@@ -54,25 +55,25 @@ export default function Analytics() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Analytics & Insights</Typography>
-        <Typography variant="body2" color="text.secondary">Real-time governance performance dashboard · ಆಡಳಿತ ಕಾರ್ಯಕ್ಷಮತೆ</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Analytics & Insights")}</Typography>
+        <Typography variant="body2" color="text.secondary">{t("Real-time governance performance dashboard · ಆಡಳಿತ ಕಾರ್ಯಕ್ಷಮತೆ")}</Typography>
       </Box>
 
       {/* KPI row */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="Total Files" value={k.totalFiles} color="#0891B2" icon={<BarChart />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="Approval Rate" value={`${k.approvalRate}%`} color="#10B981" icon={<CheckCircle />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="SLA Compliance" value={`${sla?.complianceRate ?? '—'}%`} color={sla?.complianceRate >= 80 ? '#10B981' : '#EF4444'} icon={<Speed />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="Frauds Blocked" value={k.duplicatesBlocked} color="#EF4444" icon={<Warning />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="Open Alerts" value={k.openAlerts} color={k.openAlerts > 0 ? '#D97706' : '#10B981'} icon={<TrendingUp />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><KPICard label="Docs Issued" value={k.docsIssued} color="#8B5CF6" icon={<ShowChart />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Total Files")} value={k.totalFiles} color="#0891B2" icon={<BarChart />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Approval Rate")} value={`${k.approvalRate}%`} color="#10B981" icon={<CheckCircle />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("SLA Compliance")} value={`${sla?.complianceRate ?? '—'}%`} color={sla?.complianceRate >= 80 ? '#10B981' : '#EF4444'} icon={<Speed />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Frauds Blocked")} value={k.duplicatesBlocked} color="#EF4444" icon={<Warning />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Open Alerts")} value={k.openAlerts} color={k.openAlerts > 0 ? '#D97706' : '#10B981'} icon={<TrendingUp />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><KPICard label={t("Docs Issued")} value={k.docsIssued} color="#8B5CF6" icon={<ShowChart />} /></Grid>
       </Grid>
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E2E8F0' }}>
-        <Tab label="Overview" />
-        <Tab label="SLA Performance" />
-        <Tab label="Officer Scorecards" />
-        <Tab label="Fraud Analysis" />
+        <Tab label={t("Overview")} />
+        <Tab label={t("SLA Performance")} />
+        <Tab label={t("Officer Scorecards")} />
+        <Tab label={t("Fraud Analysis")} />
       </Tabs>
 
       {/* Tab 0: Overview */}
@@ -81,7 +82,7 @@ export default function Analytics() {
           <Grid item xs={12} md={8}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Files by Department</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Files by Department")}</Typography>
                 <ResponsiveContainer width="100%" height={260}>
                   <ReBarChart data={overview?.byDept}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
@@ -100,7 +101,7 @@ export default function Analytics() {
           <Grid item xs={12} md={4}>
             <Card sx={{ height: '100%' }}>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Status Distribution</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Status Distribution")}</Typography>
                 <ResponsiveContainer width="100%" height={200}>
                   <RePieChart>
                     <Pie data={overview?.byStatus} dataKey="count" nameKey="status" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent*100).toFixed(0)}%`} labelLine={false}>
@@ -126,7 +127,7 @@ export default function Analytics() {
           <Grid item xs={12}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Application Trend (Last 14 Days)</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Application Trend (Last 14 Days)")}</Typography>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={overview?.trend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
@@ -151,8 +152,8 @@ export default function Analytics() {
                 <Typography variant="h2" sx={{ fontWeight: 800, color: sla?.complianceRate >= 80 ? '#10B981' : '#EF4444' }}>
                   {sla?.complianceRate}%
                 </Typography>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>SLA Compliance Rate</Typography>
-                <Typography variant="body2" color="text.secondary">{sla?.total_breaches} active SLA breaches</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 600 }}>{t("SLA Compliance Rate")}</Typography>
+                <Typography variant="body2" color="text.secondary">{sla?.total_breaches} {t("active SLA breaches")}</Typography>
                 <LinearProgress
                   variant="determinate" value={sla?.complianceRate || 0}
                   color={sla?.complianceRate >= 80 ? 'success' : 'error'}
@@ -164,7 +165,7 @@ export default function Analytics() {
           <Grid item xs={12} md={8}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Avg Resolution Time by Department</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Avg Resolution Time by Department")}</Typography>
                 <ResponsiveContainer width="100%" height={200}>
                   <ReBarChart data={sla?.avgByDept} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
@@ -181,16 +182,16 @@ export default function Analytics() {
             <Card>
               <CardContent sx={{ p: 3 }}>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-                  SLA Breach Cases ({sla?.slaBreaches?.length})
+                 {t("SLA Breach Cases (")}{sla?.slaBreaches?.length})
                 </Typography>
                 {sla?.slaBreaches?.length === 0 ? (
-                  <Alert severity="success">No SLA breaches — all active files within time limits!</Alert>
+                  <Alert severity="success">{t("No SLA breaches — all active files within time limits!")}</Alert>
                 ) : (
                   <TableContainer>
                     <Table size="small">
                       <TableHead><TableRow>
-                        <TableCell>File</TableCell><TableCell>Department</TableCell>
-                        <TableCell>Status</TableCell><TableCell>Hours Elapsed</TableCell><TableCell>SLA Limit</TableCell>
+                        <TableCell>{t("File")}</TableCell><TableCell>{t("Department")}</TableCell>
+                        <TableCell>{t("Status")}</TableCell><TableCell>{t("Hours Elapsed")}</TableCell><TableCell>{t("SLA Limit")}</TableCell>
                       </TableRow></TableHead>
                       <TableBody>
                         {sla?.slaBreaches?.map(b => (
@@ -216,20 +217,20 @@ export default function Analytics() {
       {tab === 2 && (
         <Card>
           <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Officer Performance Scorecards</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Officer Performance Scorecards")}</Typography>
             {officers?.rapidApprovals?.length > 0 && (
               <Alert severity="warning" sx={{ mb: 2 }}>
-                <strong>Anomaly Detected:</strong> {officers.rapidApprovals.length} officer(s) made rapid approvals in the last hour — potential integrity risk.
+                <strong>{t("Anomaly Detected:")}</strong> {officers.rapidApprovals.length} {t("officer(s) made rapid approvals in the last hour — potential integrity risk.")}
               </Alert>
             )}
             <TableContainer>
               <Table>
                 <TableHead><TableRow>
-                  <TableCell>Officer</TableCell><TableCell>Department</TableCell>
-                  <TableCell align="center">Files Actioned</TableCell>
-                  <TableCell align="center">Approved</TableCell><TableCell align="center">Rejected</TableCell>
-                  <TableCell align="center">Escalated</TableCell><TableCell>Avg Response</TableCell>
-                  <TableCell>Score</TableCell>
+                  <TableCell>{t("Officer")}</TableCell><TableCell>{t("Department")}</TableCell>
+                  <TableCell align="center">{t("Files Actioned")}</TableCell>
+                  <TableCell align="center">{t("Approved")}</TableCell><TableCell align="center">{t("Rejected")}</TableCell>
+                  <TableCell align="center">{t("Escalated")}</TableCell><TableCell>{t("Avg Response")}</TableCell>
+                  <TableCell>{t("Score")}</TableCell>
                 </TableRow></TableHead>
                 <TableBody>
                   {officers?.officers?.map(o => {
@@ -288,14 +289,14 @@ export default function Analytics() {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                     <Warning sx={{ color: '#DC2626' }} />
                     <Typography variant="h6" sx={{ fontWeight: 700, color: '#DC2626' }}>
-                      Ghost Beneficiary Attempts Blocked ({fraud.duplicateBeneficiaries.length})
+                     {t("Ghost Beneficiary Attempts Blocked (")}{fraud.duplicateBeneficiaries.length})
                     </Typography>
                   </Box>
                   <TableContainer>
                     <Table size="small">
                       <TableHead><TableRow>
-                        <TableCell>Name</TableCell><TableCell>Aadhaar</TableCell>
-                        <TableCell>Scheme</TableCell><TableCell>Attempts</TableCell><TableCell>Date</TableCell>
+                        <TableCell>{t("Name")}</TableCell><TableCell>{t("Aadhaar")}</TableCell>
+                        <TableCell>{t("Scheme")}</TableCell><TableCell>{t("Attempts")}</TableCell><TableCell>{t("Date")}</TableCell>
                       </TableRow></TableHead>
                       <TableBody>
                         {fraud.duplicateBeneficiaries.map((d, i) => (
@@ -304,7 +305,7 @@ export default function Analytics() {
                             <TableCell sx={{ fontFamily: 'monospace' }}>{d.aadhaar_id}</TableCell>
                             <TableCell>{d.scheme}</TableCell>
                             <TableCell><Chip label={d.attempts} size="small" color="error" /></TableCell>
-                            <TableCell>{new Date(d.created_at).toLocaleDateString('en-IN')}</TableCell>
+                            <TableCell>{new Date(d.created_at).toLocaleDateString(LOCALE)}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -317,7 +318,7 @@ export default function Analytics() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Alert Activity (30 days)</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Alert Activity (30 days)")}</Typography>
                 <ResponsiveContainer width="100%" height={220}>
                   <ReBarChart data={fraud?.alerts}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
@@ -333,16 +334,16 @@ export default function Analytics() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Invoice Mismatches / 3-Way Fails</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>{t("Invoice Mismatches / 3-Way Fails")}</Typography>
                 {fraud?.invoiceMismatches?.length === 0 ? (
-                  <Alert severity="success">No invoice mismatches detected.</Alert>
+                  <Alert severity="success">{t("No invoice mismatches detected.")}</Alert>
                 ) : (
                   <Stack spacing={1.5}>
                     {fraud?.invoiceMismatches?.map((m, i) => (
                       <Box key={i} sx={{ p: 1.5, bgcolor: '#FFF7ED', borderRadius: 2, border: '1px solid #FDBA74' }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>{m.vendor_name}</Typography>
                         <Typography variant="caption" sx={{ color: '#92400E' }}>
-                          PO: ₹{m.po_amount?.toLocaleString('en-IN')} vs Invoice: ₹{m.invoice_amount?.toLocaleString('en-IN')} — Diff: ₹{m.difference?.toLocaleString('en-IN')}
+                         {t("PO: ₹")}{m.po_amount?.toLocaleString(LOCALE)} {t("vs Invoice: ₹")}{m.invoice_amount?.toLocaleString(LOCALE)} {t("— Diff: ₹")}{m.difference?.toLocaleString(LOCALE)}
                         </Typography>
                       </Box>
                     ))}

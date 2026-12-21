@@ -7,6 +7,7 @@ import {
 import { Security, Verified, Warning } from '@mui/icons-material';
 import { getLedger, verifyChain } from '../api';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const ACTION_COLORS = {
   FILE_SUBMIT: '#0891B2', FILE_APPROVE: '#10B981', FILE_REJECT: '#EF4444',
@@ -43,16 +44,16 @@ export default function LedgerPage() {
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
             <Security sx={{ color: NAVY, fontSize: 24 }} />
-            <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Immutable Audit Ledger</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Immutable Audit Ledger")}</Typography>
           </Box>
           <Typography variant="body2" color="text.secondary">
-            ಅಚಲ ಲೆಜರ್ · SHA-256 Hash Chain · {ledger.total} blocks total · Every record tamper-proof
+           {t("ಅಚಲ ಲೆಜರ್ · SHA-256 Hash Chain ·")} {ledger.total} {t("blocks total · Every record tamper-proof")}
           </Typography>
         </Box>
         <Button variant="contained" onClick={handleVerify} disabled={verifying}
           startIcon={verifying ? <CircularProgress size={16} color="inherit" /> : <Verified />}
           sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-          {verifying ? 'Verifying...' : 'Verify Chain Integrity'}
+          {verifying ? t("Verifying...") : t("Verify Chain Integrity")}
         </Button>
       </Box>
 
@@ -68,16 +69,16 @@ export default function LedgerPage() {
       <Card sx={{ mb: 3, bgcolor: '#0D1B2A', color: 'white' }}>
         <CardContent sx={{ p: 2 }}>
           <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#94A3B8', display: 'block', mb: 0.5 }}>
-            HASH FORMULA
+           {t("HASH FORMULA")}
           </Typography>
           <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#E2E8F0' }}>
-            block_hash = SHA256(
-            <span style={{ color: '#F59E0B' }}>prev_hash</span> +
-            <span style={{ color: '#60A5FA' }}> timestamp</span> +
-            <span style={{ color: '#A78BFA' }}> actor_id</span> +
-            <span style={{ color: '#F87171' }}> action</span> +
-            <span style={{ color: '#34D399' }}> entity</span> +
-            <span style={{ color: '#FB923C' }}> payload</span>) — Any alteration permanently breaks the chain
+           {t("block_hash = SHA256(")}
+            <span style={{ color: '#F59E0B' }}>{t("prev_hash")}</span> +
+            <span style={{ color: '#60A5FA' }}> {t("timestamp")}</span> +
+            <span style={{ color: '#A78BFA' }}> {t("actor_id")}</span> +
+            <span style={{ color: '#F87171' }}> {t("action")}</span> +
+            <span style={{ color: '#34D399' }}> {t("entity")}</span> +
+            <span style={{ color: '#FB923C' }}> {t("payload")}</span>{t(") — Any alteration permanently breaks the chain")}
           </Typography>
         </CardContent>
       </Card>
@@ -92,12 +93,12 @@ export default function LedgerPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>#</TableCell>
-                    <TableCell>Action</TableCell>
-                    <TableCell>Actor</TableCell>
-                    <TableCell>Entity</TableCell>
-                    <TableCell>Timestamp</TableCell>
-                    <TableCell>Block Hash</TableCell>
-                    <TableCell>Prev Hash</TableCell>
+                    <TableCell>{t("Action")}</TableCell>
+                    <TableCell>{t("Actor")}</TableCell>
+                    <TableCell>{t("Entity")}</TableCell>
+                    <TableCell>{t("Timestamp")}</TableCell>
+                    <TableCell>{t("Block Hash")}</TableCell>
+                    <TableCell>{t("Prev Hash")}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -111,7 +112,7 @@ export default function LedgerPage() {
                             sx={{ bgcolor: alpha(color, 0.1), color, fontWeight: 700, fontSize: 10 }} />
                         </TableCell>
                         <TableCell>
-                          <Typography variant="caption" sx={{ fontWeight: 600 }}>{block.actor_name || block.actor_email || 'System'}</Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600 }}>{block.actor_name || block.actor_email || t("System")}</Typography>
                         </TableCell>
                         <TableCell>
                           <Typography variant="caption" color="text.secondary">
@@ -120,7 +121,7 @@ export default function LedgerPage() {
                         </TableCell>
                         <TableCell>
                           <Typography variant="caption" color="text.secondary">
-                            {new Date(block.timestamp).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                            {new Date(block.timestamp).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}
                           </Typography>
                         </TableCell>
                         <TableCell>
@@ -143,11 +144,11 @@ export default function LedgerPage() {
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
             <Typography variant="caption" color="text.secondary">
-              Page {ledger.page} of {ledger.pages} · {ledger.total} blocks
+             {t("Page")} {ledger.page} {t("of")} {ledger.pages} · {ledger.total} {t("blocks")}
             </Typography>
             <Stack direction="row" spacing={1}>
-              <Button size="small" variant="outlined" onClick={() => setPage(p => Math.max(1, p-1))} disabled={page === 1}>← Prev</Button>
-              <Button size="small" variant="outlined" onClick={() => setPage(p => Math.min(ledger.pages, p+1))} disabled={page === ledger.pages}>Next →</Button>
+              <Button size="small" variant="outlined" onClick={() => setPage(p => Math.max(1, p-1))} disabled={page === 1}>{t("← Prev")}</Button>
+              <Button size="small" variant="outlined" onClick={() => setPage(p => Math.min(ledger.pages, p+1))} disabled={page === ledger.pages}>{t("Next →")}</Button>
             </Stack>
           </Box>
         </>

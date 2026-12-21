@@ -13,16 +13,17 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getFiles, getMyDocuments, getGrievances } from '../api';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
 const STATUS_CONFIG = {
-  submitted: { label: 'Submitted', color: '#0891B2', bg: '#E0F2FE', icon: <HourglassEmpty fontSize="small" /> },
-  under_review: { label: 'Under Review', color: '#D97706', bg: '#FEF3C7', icon: <Schedule fontSize="small" /> },
-  approved: { label: 'Approved', color: '#059669', bg: '#D1FAE5', icon: <CheckCircle fontSize="small" /> },
-  rejected: { label: 'Rejected', color: '#DC2626', bg: '#FEE2E2', icon: <Error fontSize="small" /> },
-  escalated: { label: 'Escalated', color: '#7C3AED', bg: '#EDE9FE', icon: <TrendingUp fontSize="small" /> },
-  closed: { label: 'Closed', color: '#64748B', bg: '#F1F5F9', icon: <CheckCircle fontSize="small" /> },
+  submitted: { label: t("Submitted"), color: '#0891B2', bg: '#E0F2FE', icon: <HourglassEmpty fontSize="small" /> },
+  under_review: { label: t("Under Review"), color: '#D97706', bg: '#FEF3C7', icon: <Schedule fontSize="small" /> },
+  approved: { label: t("Approved"), color: '#059669', bg: '#D1FAE5', icon: <CheckCircle fontSize="small" /> },
+  rejected: { label: t("Rejected"), color: '#DC2626', bg: '#FEE2E2', icon: <Error fontSize="small" /> },
+  escalated: { label: t("Escalated"), color: '#7C3AED', bg: '#EDE9FE', icon: <TrendingUp fontSize="small" /> },
+  closed: { label: t("Closed"), color: '#64748B', bg: '#F1F5F9', icon: <CheckCircle fontSize="small" /> },
 };
 
 function KPICard({ label, labelKn, value, icon, color, sublabel }) {
@@ -71,7 +72,7 @@ export default function CitizenDashboard() {
           ...f.data.slice(0, 4).map(item => ({
             kind: 'application',
             title: item.title,
-            subtitle: `${item.category} • ${new Date(item.created_at).toLocaleDateString('en-IN')}`,
+            subtitle: `${item.category} • ${new Date(item.created_at).toLocaleDateString(LOCALE)}`,
             status: item.status,
             date: item.created_at,
             icon: <FolderOpen fontSize="small" />,
@@ -112,7 +113,7 @@ export default function CitizenDashboard() {
           ನಮಸ್ಕಾರ, {user?.name?.split(' ')[0]}!
         </Typography>
         <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5 }}>
-          Welcome to your Prajakeeya citizen portal · {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+         {t("Welcome to your Prajakeeya citizen portal ·")} {new Date().toLocaleDateString(LOCALE, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </Typography>
       </Box>
 
@@ -120,15 +121,15 @@ export default function CitizenDashboard() {
       <Box sx={{ display: 'flex', gap: 2, mb: 4, flexWrap: 'wrap' }}>
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/submit')}
           sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)`, py: 1.2, px: 3 }}>
-          New Application
+         {t("New Application")}
         </Button>
         <Button variant="contained" startIcon={<Bolt sx={{ color: '#10B981' }} />} onClick={() => navigate('/documents')}
           sx={{ background: `linear-gradient(135deg, #10B981, #059669)`, py: 1.2, px: 3 }}>
-          Get Instant Document
+         {t("Get Instant Document")}
         </Button>
         <Button variant="outlined" startIcon={<Campaign />} onClick={() => navigate('/grievances')}
           sx={{ borderColor: '#E2E8F0', color: NAVY, py: 1.2, px: 3 }}>
-          File Grievance
+         {t("File Grievance")}
         </Button>
       </Box>
 
@@ -136,13 +137,13 @@ export default function CitizenDashboard() {
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>Activity timeline</Typography>
-              <Typography variant="caption" sx={{ color: '#64748B' }}>Recent activity across applications, documents, and grievances</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>{t("Activity timeline")}</Typography>
+              <Typography variant="caption" sx={{ color: '#64748B' }}>{t("Recent activity across applications, documents, and grievances")}</Typography>
             </Box>
-            <Chip label="Live updates" size="small" sx={{ bgcolor: alpha('#0D1B2A', 0.06), color: NAVY, fontWeight: 700 }} />
+            <Chip label={t("Live updates")} size="small" sx={{ bgcolor: alpha('#0D1B2A', 0.06), color: NAVY, fontWeight: 700 }} />
           </Box>
           {timelineItems.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">No recent activity yet — start with a new application.</Typography>
+            <Typography variant="body2" color="text.secondary">{t("No recent activity yet — start with a new application.")}</Typography>
           ) : (
             <Stack spacing={1.5}>
               {timelineItems.map((item, idx) => (
@@ -154,7 +155,7 @@ export default function CitizenDashboard() {
                       <StatusChip status={item.status} />
                     </Box>
                     <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.25 }}>{item.subtitle}</Typography>
-                    <Typography variant="caption" sx={{ color: '#94A3B8' }}>{new Date(item.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Typography>
+                    <Typography variant="caption" sx={{ color: '#94A3B8' }}>{new Date(item.date).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}</Typography>
                   </Box>
                 </Box>
               ))}
@@ -166,19 +167,19 @@ export default function CitizenDashboard() {
       {/* KPIs */}
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
         <Grid item xs={6} sm={3}>
-          <KPICard label="Pending" labelKn="ಬಾಕಿ ಇರುವ" value={pending} icon={<HourglassEmpty />} color="#D97706"
+          <KPICard label={t("Pending")} labelKn="ಬಾಕಿ ಇರುವ" value={pending} icon={<HourglassEmpty />} color="#D97706"
             sublabel={pending > 0 ? 'Awaiting review' : 'All clear'} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label="Approved" labelKn="ಅನುಮೋದಿಸಲಾಗಿದೆ" value={approved} icon={<CheckCircle />} color="#059669"
+          <KPICard label={t("Approved")} labelKn="ಅನುಮೋದಿಸಲಾಗಿದೆ" value={approved} icon={<CheckCircle />} color="#059669"
             sublabel={approved > 0 ? `${Math.round(approved / Math.max(files.length, 1) * 100)}% success rate` : ''} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label="My Documents" labelKn="ನನ್ನ ದಾಖಲೆಗಳು" value={activeDocs} icon={<ArticleOutlined />} color="#0891B2"
+          <KPICard label={t("My Documents")} labelKn="ನನ್ನ ದಾಖಲೆಗಳು" value={activeDocs} icon={<ArticleOutlined />} color="#0891B2"
             sublabel="Active certificates" />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <KPICard label="Grievances" labelKn="ದೂರುಗಳು" value={openGrievances} icon={<Campaign />} color="#8B5CF6"
+          <KPICard label={t("Grievances")} labelKn="ದೂರುಗಳು" value={openGrievances} icon={<Campaign />} color="#8B5CF6"
             sublabel={openGrievances > 0 ? 'Open tickets' : 'All resolved'} />
         </Grid>
       </Grid>
@@ -189,14 +190,14 @@ export default function CitizenDashboard() {
           <Card>
             <CardContent sx={{ p: 2.5 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>My Applications</Typography>
-                <Button size="small" endIcon={<ArrowForward />} onClick={() => navigate('/files')}>View all</Button>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>{t("My Applications")}</Typography>
+                <Button size="small" endIcon={<ArrowForward />} onClick={() => navigate('/files')}>{t("View all")}</Button>
               </Box>
               {loading ? <CircularProgress size={24} /> : files.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <FolderOpen sx={{ fontSize: 48, color: '#CBD5E1', mb: 1 }} />
-                  <Typography variant="body2" color="text.secondary">No applications yet</Typography>
-                  <Button size="small" sx={{ mt: 1 }} onClick={() => navigate('/submit')}>Submit your first application</Button>
+                  <Typography variant="body2" color="text.secondary">{t("No applications yet")}</Typography>
+                  <Button size="small" sx={{ mt: 1 }} onClick={() => navigate('/submit')}>{t("Submit your first application")}</Button>
                 </Box>
               ) : (
                 <Stack spacing={1.5}>
@@ -207,7 +208,7 @@ export default function CitizenDashboard() {
                         <Box sx={{ flex: 1, minWidth: 0, mr: 1 }}>
                           <Typography variant="body2" sx={{ fontWeight: 600, color: NAVY }}>{f.title}</Typography>
                           <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                            {f.category} · {new Date(f.created_at).toLocaleDateString('en-IN')}
+                            {f.category} · {new Date(f.created_at).toLocaleDateString(LOCALE)}
                           </Typography>
                         </Box>
                         <StatusChip status={f.status} />
@@ -217,12 +218,12 @@ export default function CitizenDashboard() {
                       )}
                       {f.status === 'approved' && (
                         <Alert severity="success" sx={{ py: 0, fontSize: 11, borderRadius: 1.5 }}>
-                          Approved — {f.officer_note || 'Application approved successfully.'}
+                         {t("Approved —")} {f.officer_note || t("Application approved successfully.")}
                         </Alert>
                       )}
                       {f.status === 'rejected' && (
                         <Alert severity="error" sx={{ py: 0, fontSize: 11, borderRadius: 1.5 }}>
-                          {f.officer_note || 'Application rejected. Please contact the department.'}
+                          {f.officer_note || t("Application rejected. Please contact the department.")}
                         </Alert>
                       )}
                     </Box>
@@ -240,11 +241,11 @@ export default function CitizenDashboard() {
             <CardContent sx={{ p: 2.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                 <Bolt sx={{ color: '#10B981', fontSize: 20 }} />
-                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>Instant Document Delivery</Typography>
-                <Chip label="NEW" size="small" sx={{ bgcolor: '#10B981', color: 'white', fontSize: 9, height: 18, fontWeight: 800 }} />
+                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>{t("Instant Document Delivery")}</Typography>
+                <Chip label={t("NEW")} size="small" sx={{ bgcolor: '#10B981', color: 'white', fontSize: 9, height: 18, fontWeight: 800 }} />
               </Box>
               <Typography variant="body2" sx={{ color: '#64748B', mb: 2, lineHeight: 1.6 }}>
-                Get government certificates in seconds — no officer approval needed, no queues.
+               {t("Get government certificates in seconds — no officer approval needed, no queues.")}
               </Typography>
               {['Income Certificate', 'Caste Certificate', 'Domicile Certificate', 'Scheme Eligibility'].map(doc => (
                 <Box key={doc} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
@@ -253,7 +254,7 @@ export default function CitizenDashboard() {
                 </Box>
               ))}
               <Button variant="contained" fullWidth size="small" onClick={() => navigate('/documents')} sx={{ mt: 2, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
-                Get Documents Instantly
+               {t("Get Documents Instantly")}
               </Button>
             </CardContent>
           </Card>
@@ -262,11 +263,11 @@ export default function CitizenDashboard() {
           <Card>
             <CardContent sx={{ p: 2.5 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>My Grievances</Typography>
-                <Button size="small" onClick={() => navigate('/grievances')}>View all</Button>
+                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>{t("My Grievances")}</Typography>
+                <Button size="small" onClick={() => navigate('/grievances')}>{t("View all")}</Button>
               </Box>
               {grievances.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>No grievances filed</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>{t("No grievances filed")}</Typography>
               ) : (
                 <Stack spacing={1}>
                   {grievances.slice(0, 3).map(g => (
@@ -282,7 +283,7 @@ export default function CitizenDashboard() {
                 </Stack>
               )}
               <Button variant="outlined" fullWidth size="small" onClick={() => navigate('/grievances')} sx={{ mt: 1.5, borderColor: '#E2E8F0' }}>
-                + File New Grievance
+               {t("+ File New Grievance")}
               </Button>
             </CardContent>
           </Card>

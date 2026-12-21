@@ -10,14 +10,15 @@ import { Gavel, Add, Lock, LockOpen, EmojiEvents, Visibility, Business, Shield }
 import { getTenders, getTenderDetail, createTender, submitBid, awardTender } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
 const STATUS_CFG = {
-  open:      { label:'Open for Bids',  color:'#059669', bg:'#D1FAE5', icon:<LockOpen sx={{ fontSize:14 }} /> },
-  closed:    { label:'Closed',         color:'#DC2626', bg:'#FEE2E2', icon:<Lock sx={{ fontSize:14 }} />     },
-  awarded:   { label:'Awarded',        color:'#7C3AED', bg:'#EDE9FE', icon:<EmojiEvents sx={{ fontSize:14 }} /> },
-  cancelled: { label:'Cancelled',      color:'#94A3B8', bg:'#F1F5F9', icon:null },
+  open:      { label:t("Open for Bids"),  color:'#059669', bg:'#D1FAE5', icon:<LockOpen sx={{ fontSize:14 }} /> },
+  closed:    { label:t("Closed"),         color:'#DC2626', bg:'#FEE2E2', icon:<Lock sx={{ fontSize:14 }} />     },
+  awarded:   { label:t("Awarded"),        color:'#7C3AED', bg:'#EDE9FE', icon:<EmojiEvents sx={{ fontSize:14 }} /> },
+  cancelled: { label:t("Cancelled"),      color:'#94A3B8', bg:'#F1F5F9', icon:null },
 };
 
 function TenderCard({ tender, onBid, onAward, userRole }) {
@@ -47,25 +48,25 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
           <Box sx={{ flex:1 }}>
             <Box sx={{ display:'flex', alignItems:'center', gap:1, mb:0.5, flexWrap:'wrap' }}>
               <Chip label={sc.label} size="small" icon={sc.icon} sx={{ bgcolor:sc.bg, color:sc.color, fontWeight:700 }} />
-              <Chip label={tender.category || 'General'} size="small" variant="outlined" sx={{ color:'#64748B' }} />
+              <Chip label={tender.category || t("General")} size="small" variant="outlined" sx={{ color:'#64748B' }} />
               <Chip label={tender.dept_name} size="small" sx={{ bgcolor:alpha(NAVY,0.05), color:NAVY, fontSize:10 }} />
             </Box>
             <Typography variant="subtitle1" sx={{ fontWeight:700, mt:0.5 }}>{tender.title}</Typography>
             <Grid container spacing={2} sx={{ mt:0.5 }}>
               <Grid item xs="auto">
-                <Typography variant="caption" color="text.secondary">Budget</Typography>
-                <Typography variant="body2" sx={{ fontWeight:700 }}>₹{tender.budget?.toLocaleString('en-IN')}</Typography>
+                <Typography variant="caption" color="text.secondary">{t("Budget")}</Typography>
+                <Typography variant="body2" sx={{ fontWeight:700 }}>₹{tender.budget?.toLocaleString(LOCALE)}</Typography>
               </Grid>
               <Grid item xs="auto">
-                <Typography variant="caption" color="text.secondary">Sealed Bids</Typography>
+                <Typography variant="caption" color="text.secondary">{t("Sealed Bids")}</Typography>
                 <Typography variant="body2" sx={{ fontWeight:700 }}>
                   <Lock sx={{ fontSize:11, mr:0.3 }} />{tender.bid_count || 0}
                 </Typography>
               </Grid>
               <Grid item xs="auto">
-                <Typography variant="caption" color="text.secondary">Deadline</Typography>
+                <Typography variant="caption" color="text.secondary">{t("Deadline")}</Typography>
                 <Typography variant="body2" sx={{ fontWeight:700, color: expired ? '#DC2626' : daysLeft<=3 ? '#D97706' : '#374151' }}>
-                  {deadline.toLocaleDateString('en-IN')} {!expired && `(${daysLeft}d)`}
+                  {deadline.toLocaleDateString(LOCALE)} {!expired && `(${daysLeft}d)`}
                 </Typography>
               </Grid>
             </Grid>
@@ -74,18 +75,18 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
           <Stack direction="row" spacing={1} alignItems="flex-start" flexShrink={0}>
             <Button size="small" variant="outlined" startIcon={<Visibility />} onClick={loadDetail}
               sx={{ borderColor:'#E2E8F0' }}>
-              {expanded ? 'Collapse' : 'View Details'}
+              {expanded ? t("Collapse") : t("View Details")}
             </Button>
             {canBid && (
               <Button size="small" variant="contained" startIcon={<Gavel />}
                 onClick={() => onBid(tender)} sx={{ bgcolor:NAVY }}>
-                Submit Bid
+               {t("Submit Bid")}
               </Button>
             )}
             {canAward && (
               <Button size="small" variant="contained" startIcon={<EmojiEvents />}
                 onClick={() => onAward(tender.id)} sx={{ bgcolor:'#7C3AED' }}>
-                Auto-Award
+               {t("Auto-Award")}
               </Button>
             )}
           </Stack>
@@ -94,7 +95,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
         {/* Contractor CTA when not logged in as contractor */}
         {tender.status === 'open' && !expired && userRole !== 'contractor' && userRole !== 'admin' && (
           <Alert severity="info" icon={<Lock fontSize="small" />} sx={{ mt:2, py:0.5, fontSize:12 }}>
-            Only registered contractors can submit bids. Log in as a contractor to participate.
+           {t("Only registered contractors can submit bids. Log in as a contractor to participate.")}
           </Alert>
         )}
 
@@ -105,7 +106,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
               <Typography variant="body2" color="text.secondary" sx={{ mb:2 }}>{detail.description}</Typography>
               {detail.criteria?.length > 0 && (
                 <Box sx={{ mb:2 }}>
-                  <Typography variant="caption" sx={{ fontWeight:700, color:NAVY }}>Scoring Criteria:</Typography>
+                  <Typography variant="caption" sx={{ fontWeight:700, color:NAVY }}>{t("Scoring Criteria:")}</Typography>
                   <Stack direction="row" spacing={1} sx={{ mt:0.5 }} flexWrap="wrap">
                     {detail.criteria.map(c => (
                       <Chip key={c.name} label={`${c.name}: ${c.weight}%`} size="small"
@@ -117,9 +118,9 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
               {detail.bids?.length > 0 ? (
                 <>
                   <Typography variant="subtitle2" sx={{ mb:1, fontWeight:700, display:'flex', alignItems:'center', gap:1 }}>
-                    {detail.bids.length} Bid{detail.bids.length !== 1 ? 's' : ''} Submitted
+                    {detail.bids.length} {t("Bid")}{detail.bids.length !== 1 ? 's' : ''} {t("Submitted")}
                     {tender.status === 'open' && (
-                      <Chip label="Sealed until deadline" size="small"
+                      <Chip label={t("Sealed until deadline")} size="small"
                         sx={{ bgcolor:'#FEF3C7', color:'#92400E', fontSize:10 }} />
                     )}
                   </Typography>
@@ -127,12 +128,12 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                     <Table size="small">
                       <TableHead sx={{ bgcolor:'#F8FAFC' }}>
                         <TableRow>
-                          <TableCell sx={{ fontWeight:700 }}>Company</TableCell>
-                          <TableCell sx={{ fontWeight:700 }}>Bid Amount</TableCell>
-                          <TableCell sx={{ fontWeight:700 }}>Tech Score</TableCell>
-                          <TableCell sx={{ fontWeight:700 }}>Composite</TableCell>
-                          <TableCell sx={{ fontWeight:700 }}>Submitted</TableCell>
-                          {tender.status === 'awarded' && <TableCell sx={{ fontWeight:700 }}>Result</TableCell>}
+                          <TableCell sx={{ fontWeight:700 }}>{t("Company")}</TableCell>
+                          <TableCell sx={{ fontWeight:700 }}>{t("Bid Amount")}</TableCell>
+                          <TableCell sx={{ fontWeight:700 }}>{t("Tech Score")}</TableCell>
+                          <TableCell sx={{ fontWeight:700 }}>{t("Composite")}</TableCell>
+                          <TableCell sx={{ fontWeight:700 }}>{t("Submitted")}</TableCell>
+                          {tender.status === 'awarded' && <TableCell sx={{ fontWeight:700 }}>{t("Result")}</TableCell>}
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -146,7 +147,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                             </TableCell>
                             <TableCell>
                               <Typography variant="body2" sx={{ fontWeight:700 }}>
-                                {bid.amount != null ? `₹${bid.amount.toLocaleString('en-IN')}` : <Chip label="🔒 Sealed" size="small" sx={{ fontSize:10 }} />}
+                                {bid.amount != null ? `₹${bid.amount.toLocaleString(LOCALE)}` : <Chip label={t("🔒 Sealed")} size="small" sx={{ fontSize:10 }} />}
                               </Typography>
                             </TableCell>
                             <TableCell>
@@ -156,7 +157,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                                     sx={{ flex:1, '& .MuiLinearProgress-bar':{ bgcolor:'#0891B2' } }} />
                                   <Typography variant="caption">{bid.technical_score}</Typography>
                                 </Box>
-                              ) : <Typography variant="caption" color="text.secondary">Sealed</Typography>}
+                              ) : <Typography variant="caption" color="text.secondary">{t("Sealed")}</Typography>}
                             </TableCell>
                             <TableCell>
                               {bid.score != null
@@ -165,14 +166,14 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                             </TableCell>
                             <TableCell>
                               <Typography variant="caption" color="text.secondary">
-                                {new Date(bid.submitted_at).toLocaleDateString('en-IN')}
+                                {new Date(bid.submitted_at).toLocaleDateString(LOCALE)}
                               </Typography>
                             </TableCell>
                             {tender.status === 'awarded' && (
                               <TableCell>
                                 {bid.is_winner
-                                  ? <Chip label="🏆 Winner" size="small" sx={{ bgcolor:'#EDE9FE', color:'#7C3AED', fontWeight:700 }} />
-                                  : <Chip label="Not Selected" size="small" variant="outlined" sx={{ color:'#94A3B8' }} />}
+                                  ? <Chip label={t("🏆 Winner")} size="small" sx={{ bgcolor:'#EDE9FE', color:'#7C3AED', fontWeight:700 }} />
+                                  : <Chip label={t("Not Selected")} size="small" variant="outlined" sx={{ color:'#94A3B8' }} />}
                               </TableCell>
                             )}
                           </TableRow>
@@ -183,7 +184,7 @@ function TenderCard({ tender, onBid, onAward, userRole }) {
                 </>
               ) : (
                 <Typography variant="body2" color="text.secondary" sx={{ py:2, textAlign:'center' }}>
-                  No bids submitted yet
+                 {t("No bids submitted yet")}
                 </Typography>
               )}
             </Box>
@@ -215,7 +216,7 @@ export default function Procurement() {
     setSubmitting(true);
     try {
       await createTender({ ...form, budget: parseFloat(form.budget) });
-      setMsg({ type:'success', text:'Tender published. Contractor bids are sealed until deadline.' });
+      setMsg({ type:'success', text:t("Tender published. Contractor bids are sealed until deadline.") });
       setCreateOpen(false);
       setForm({ title:'', description:'', budget:'', dept_id:'1', category:'', deadline:'' });
       load();
@@ -229,7 +230,7 @@ export default function Procurement() {
     setSubmitting(true);
     try {
       await submitBid(bidDialog.id, { ...bid, amount:parseFloat(bid.amount), technical_score:parseFloat(bid.technical_score||0) });
-      setMsg({ type:'success', text:'Bid sealed! It is encrypted and will only be revealed after the deadline.' });
+      setMsg({ type:'success', text:t("Bid sealed! It is encrypted and will only be revealed after the deadline.") });
       setBidDialog(null);
       setBid({ amount:'', technical_score:'', proposal:'' });
       load();
@@ -252,14 +253,14 @@ export default function Procurement() {
     <Box sx={{ p:{ xs:2, md:3 }, maxWidth:1100, mx:'auto' }}>
       <Box sx={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', mb:3, flexWrap:'wrap', gap:2 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight:700, color:NAVY }}>Government Tenders</Typography>
+          <Typography variant="h5" sx={{ fontWeight:700, color:NAVY }}>{t("Government Tenders")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            ಸಾರ್ವಜನಿಕ ಟೆಂಡರ್ · Sealed-bid · Auto-scored · Publicly transparent
+           {t("ಸಾರ್ವಜನಿಕ ಟೆಂಡರ್ · Sealed-bid · Auto-scored · Publicly transparent")}
           </Typography>
         </Box>
         {user?.role === 'admin' && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setCreateOpen(true)} sx={{ bgcolor:NAVY }}>
-            Publish Tender
+           {t("Publish Tender")}
           </Button>
         )}
       </Box>
@@ -269,10 +270,10 @@ export default function Procurement() {
       {/* Stats row */}
       <Grid container spacing={2} sx={{ mb:3 }}>
         {[
-          { label:'Total Tenders', value:tenders.length,                                   color:NAVY      },
-          { label:'Open for Bids', value:tenders.filter(t=>t.status==='open').length,     color:'#059669' },
-          { label:'Awarded',       value:tenders.filter(t=>t.status==='awarded').length,  color:'#7C3AED' },
-          { label:'Total Bids',    value:tenders.reduce((s,t)=>s+(t.bid_count||0),0),     color:'#0891B2' },
+          { label:t("Total Tenders"), value:tenders.length,                                   color:NAVY      },
+          { label:t("Open for Bids"), value:tenders.filter(t=>t.status==='open').length,     color:'#059669' },
+          { label:t("Awarded"),       value:tenders.filter(t=>t.status==='awarded').length,  color:'#7C3AED' },
+          { label:t("Total Bids"),    value:tenders.reduce((s,t)=>s+(t.bid_count||0),0),     color:'#0891B2' },
         ].map(s => (
           <Grid item xs={6} sm={3} key={s.label}>
             <Card>
@@ -286,10 +287,9 @@ export default function Procurement() {
       </Grid>
 
       <Alert severity="info" icon={<Shield />} sx={{ mb:3 }}>
-        <strong>Anti-Corruption Guarantee:</strong> Bids are cryptographically sealed until the deadline.
-        Winner is auto-selected by composite score (Price 40% + Technical 60%). No manual override allowed.
-        {user?.role === 'contractor' && <> <strong>You are logged in as a contractor — you can submit bids!</strong></>}
-        {!user?.role && <> Register as a contractor to participate in bidding.</>}
+        <strong>{t("Anti-Corruption Guarantee:")}</strong> {t("Bids are cryptographically sealed until the deadline. Winner is auto-selected by composite score (Price 40% + Technical 60%). No manual override allowed.")}
+        {user?.role === 'contractor' && <> <strong>{t("You are logged in as a contractor — you can submit bids!")}</strong></>}
+        {!user?.role && <> {t("Register as a contractor to participate in bidding.")}</>}
       </Alert>
 
       {loading ? (
@@ -298,7 +298,7 @@ export default function Procurement() {
         <Stack spacing={2}>
           {tenders.length === 0 && (
             <Card><CardContent sx={{ textAlign:'center', py:4 }}>
-              <Typography color="text.secondary">No tenders published yet.</Typography>
+              <Typography color="text.secondary">{t("No tenders published yet.")}</Typography>
             </CardContent></Card>
           )}
           {tenders.map(t => (
@@ -309,21 +309,21 @@ export default function Procurement() {
 
       {/* Create Tender Dialog — admin only */}
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ bgcolor:NAVY, color:'#fff' }}>Publish New Tender</DialogTitle>
+        <DialogTitle sx={{ bgcolor:NAVY, color:'#fff' }}>{t("Publish New Tender")}</DialogTitle>
         <DialogContent sx={{ pt:3 }}>
           <Stack spacing={2}>
-            <TextField label="Tender Title *" fullWidth value={form.title} onChange={e=>setForm(p=>({...p,title:e.target.value}))} />
-            <TextField label="Description *" multiline rows={3} fullWidth value={form.description} onChange={e=>setForm(p=>({...p,description:e.target.value}))} />
-            <TextField label="Budget (₹) *" type="number" fullWidth value={form.budget} onChange={e=>setForm(p=>({...p,budget:e.target.value}))} />
-            <TextField label="Category" fullWidth value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))} placeholder="Road Works, Building, IT, Water Works…" />
-            <TextField label="Bid Deadline *" type="date" fullWidth InputLabelProps={{ shrink:true }} value={form.deadline} onChange={e=>setForm(p=>({...p,deadline:e.target.value}))} />
+            <TextField label={t("Tender Title *")} fullWidth value={form.title} onChange={e=>setForm(p=>({...p,title:e.target.value}))} />
+            <TextField label={t("Description *")} multiline rows={3} fullWidth value={form.description} onChange={e=>setForm(p=>({...p,description:e.target.value}))} />
+            <TextField label={t("Budget (₹) *")} type="number" fullWidth value={form.budget} onChange={e=>setForm(p=>({...p,budget:e.target.value}))} />
+            <TextField label={t("Category")} fullWidth value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))} placeholder={t("Road Works, Building, IT, Water Works…")} />
+            <TextField label={t("Bid Deadline *")} type="date" fullWidth InputLabelProps={{ shrink:true }} value={form.deadline} onChange={e=>setForm(p=>({...p,deadline:e.target.value}))} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p:2 }}>
-          <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+          <Button onClick={() => setCreateOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleCreate} disabled={submitting || !form.title || !form.budget || !form.deadline}
             startIcon={submitting ? <CircularProgress size={16}/> : <Gavel />} sx={{ bgcolor:NAVY }}>
-            {submitting ? 'Publishing...' : 'Publish Tender'}
+            {submitting ? t("Publishing...") : t("Publish Tender")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -331,34 +331,33 @@ export default function Procurement() {
       {/* Contractor Bid Dialog */}
       <Dialog open={!!bidDialog} onClose={() => setBidDialog(null)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ bgcolor:NAVY, color:'#fff' }}>
-          <Box sx={{ display:'flex', alignItems:'center', gap:1 }}><Lock /> Submit Sealed Bid</Box>
+          <Box sx={{ display:'flex', alignItems:'center', gap:1 }}><Lock /> {t("Submit Sealed Bid")}</Box>
         </DialogTitle>
         <DialogContent sx={{ pt:3 }}>
           <Alert severity="warning" icon={<Lock />} sx={{ mb:2 }}>
-            Your bid is <strong>sealed until {bidDialog && new Date(bidDialog.deadline).toLocaleDateString('en-IN')}</strong>.
-            No one can see your amount until the deadline — not even administrators.
+           {t("Your bid is")} <strong>{t("sealed until")} {bidDialog && new Date(bidDialog.deadline).toLocaleDateString(LOCALE)}</strong>{t(". No one can see your amount until the deadline — not even administrators.")}
           </Alert>
           <Typography variant="body2" sx={{ fontWeight:600, mb:2 }}>
-            {bidDialog?.title} · Budget: ₹{bidDialog?.budget?.toLocaleString('en-IN')}
+            {bidDialog?.title} {t("· Budget: ₹")}{bidDialog?.budget?.toLocaleString(LOCALE)}
           </Typography>
           <Stack spacing={2.5}>
-            <TextField label="Bid Amount (₹) *" type="number" fullWidth value={bid.amount}
+            <TextField label={t("Bid Amount (₹) *")} type="number" fullWidth value={bid.amount}
               onChange={e=>setBid(p=>({...p,amount:e.target.value}))}
-              helperText="Your total bid amount in rupees" />
-            <TextField label="Technical Score (0–100)" type="number" fullWidth value={bid.technical_score}
+              helperText={t("Your total bid amount in rupees")} />
+            <TextField label={t("Technical Score (0–100)")} type="number" fullWidth value={bid.technical_score}
               onChange={e=>setBid(p=>({...p,technical_score:e.target.value}))}
               inputProps={{ min:0, max:100 }}
-              helperText="Self-assessed technical capability score (will be verified)" />
-            <TextField label="Technical Proposal" multiline rows={4} fullWidth value={bid.proposal}
+              helperText={t("Self-assessed technical capability score (will be verified)")} />
+            <TextField label={t("Technical Proposal")} multiline rows={4} fullWidth value={bid.proposal}
               onChange={e=>setBid(p=>({...p,proposal:e.target.value}))}
-              placeholder="Describe your approach, methodology, team, and timeline…" />
+              placeholder={t("Describe your approach, methodology, team, and timeline…")} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p:2 }}>
-          <Button onClick={() => setBidDialog(null)}>Cancel</Button>
+          <Button onClick={() => setBidDialog(null)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleBid} disabled={submitting || !bid.amount}
             startIcon={submitting ? <CircularProgress size={16}/> : <Lock />} sx={{ bgcolor:NAVY }}>
-            {submitting ? 'Sealing Bid…' : 'Submit Sealed Bid'}
+            {submitting ? t("Sealing Bid…") : t("Submit Sealed Bid")}
           </Button>
         </DialogActions>
       </Dialog>

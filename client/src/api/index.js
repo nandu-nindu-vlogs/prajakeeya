@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { t } from '../i18n';
 
 const api = axios.create({ baseURL: '/api' });
 
@@ -11,11 +12,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (r) => r,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && localStorage.getItem('token')) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
     }
+    // Show server error messages in the chosen language when a translation exists
+    if (err.response?.data?.error) err.response.data.error = t(err.response.data.error);
     return Promise.reject(err);
   }
 );
@@ -97,3 +100,69 @@ export const fileObjection = (id, data) => api.post(`/projects/${id}/objections`
 export const respondToObjection = (id, objId, data) => api.post(`/projects/${id}/respond/${objId}`, data);
 export const postProjectUpdate = (id, data) => api.post(`/projects/${id}/updates`, data);
 export const getMyContractorProjects = () => api.get('/projects/contractor/my');
+
+// ── Accountability ──────────────────────────────────────────────────────────
+export const getRejectionReasons = () => api.get('/files/rejection-reasons');
+export const fileAppeal = (id, data) => api.post(`/files/${id}/appeal`, data);
+export const rateFile = (id, data) => api.post(`/files/${id}/rate`, data);
+export const getAppeals = () => api.get('/files/appeals/list');
+export const decideAppeal = (id, data) => api.patch(`/files/appeals/${id}/decide`, data);
+export const getCompensation = () => api.get('/files/compensation/list');
+export const payCompensation = (id) => api.patch(`/files/compensation/${id}/pay`);
+export const getServices = () => api.get('/accountability/services');
+export const getOfficerScorecards = () => api.get('/accountability/scorecard/officers');
+export const getDeptScorecards = () => api.get('/accountability/scorecard/departments');
+export const getDelegations = () => api.get('/accountability/delegations');
+export const getOfficers = () => api.get('/accountability/officers');
+export const createDelegation = (data) => api.post('/accountability/delegations', data);
+export const revokeDelegation = (id) => api.patch(`/accountability/delegations/${id}/revoke`);
+export const submitTip = (data) => api.post('/accountability/whistleblower', data);
+export const getTipStatus = (code) => api.get(`/accountability/whistleblower/status/${encodeURIComponent(code)}`);
+export const getTips = () => api.get('/accountability/whistleblower');
+export const updateTip = (id, data) => api.patch(`/accountability/whistleblower/${id}`, data);
+export const getNotifications = () => api.get('/accountability/notifications');
+export const runSla = () => api.post('/accountability/sla/run');
+
+// ── Works: milestones, contractors, ownership ──────────────────────────────
+export const uploadEvidence = (file, fields = {}) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  Object.entries(fields).forEach(([k, v]) => v != null && fd.append(k, v));
+  return api.post('/uploads', fd);
+};
+export const getMilestones = (projectId) => api.get(`/works/projects/${projectId}/milestones`);
+export const createMilestone = (projectId, data) => api.post(`/works/projects/${projectId}/milestones`, data);
+export const submitMilestoneProof = (id, file, fields = {}) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  Object.entries(fields).forEach(([k, v]) => v != null && fd.append(k, v));
+  return api.post(`/works/milestones/${id}/proof`, fd);
+};
+export const inspectMilestone = (id, data) => api.patch(`/works/milestones/${id}/inspect`, data);
+export const getContractorScores = () => api.get('/works/contractors');
+export const debarContractor = (id, data) => api.post(`/works/contractors/${id}/debar`, data);
+export const liftDebarment = (id, data) => api.patch(`/works/debarments/${id}/lift`, data);
+export const getMyOwnership = () => api.get('/works/ownership/me');
+export const saveMyOwnership = (owners) => api.put('/works/ownership/me', { owners });
+export const getOwnershipRegister = () => api.get('/works/ownership');
+export const getOwnershipFlags = () => api.get('/works/ownership/flags');
+export const openBids = (id) => api.post(`/tenders/${id}/open`);
+
+// ── Transparency ───────────────────────────────────────────────────────────
+export const getWards = () => api.get('/wards');
+export const getSocialAudits = () => api.get('/social-audits');
+export const getSocialAudit = (id) => api.get(`/social-audits/${id}`);
+export const createSocialAudit = (data) => api.post('/social-audits', data);
+export const respondSocialAudit = (itemId, data) => api.post(`/social-audits/items/${itemId}/respond`, data);
+export const closeSocialAudit = (id) => api.patch(`/social-audits/${id}/close`);
+export const getRedFlags = () => api.get('/red-flags');
+export const getBudgetTracker = () => api.get('/budget-tracker');
+export const getPbCycles = () => api.get('/pb/cycles');
+export const getPbCycle = (id) => api.get(`/pb/cycles/${id}`);
+export const createPbCycle = (data) => api.post('/pb/cycles', data);
+export const proposePb = (id, data) => api.post(`/pb/cycles/${id}/proposals`, data);
+export const votePb = (proposalId) => api.post(`/pb/proposals/${proposalId}/vote`);
+export const advancePb = (id) => api.patch(`/pb/cycles/${id}/advance`);
+export const getPromises = () => api.get('/promises');
+export const getLedgerAnchors = () => api.get('/ledger-anchors');
+export const anchorLedger = () => api.post('/ledger-anchors');

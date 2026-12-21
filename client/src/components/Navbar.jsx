@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+import { t } from '../i18n';
 const ROLE_LABELS = {
   citizen: { en: 'Citizen', kn: 'ನಾಗರಿಕ', color: 'bg-teal-600' },
   officer: { en: 'Officer', kn: 'ಅಧಿಕಾರಿ', color: 'bg-blue-600' },
@@ -19,33 +20,33 @@ export default function Navbar() {
 
   const navLinks = () => {
     if (!user) return [
-      { to: '/', label: 'ಮನೆ / Home' },
-      { to: '/public', label: 'ಪಾರದರ್ಶಕತೆ / Transparency' },
-      { to: '/tenders', label: 'ಟೆಂಡರ್ / Tenders' },
+      { to: '/', label: t("ಮನೆ / Home") },
+      { to: '/public', label: t("ಪಾರದರ್ಶಕತೆ / Transparency") },
+      { to: '/tenders', label: t("ಟೆಂಡರ್ / Tenders") },
     ];
     if (user.role === 'citizen') return [
-      { to: '/dashboard', label: 'ನನ್ನ ಅರ್ಜಿಗಳು / My Files' },
-      { to: '/submit', label: '+ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ / Submit' },
-      { to: '/public', label: 'ಪಾರದರ್ಶಕತೆ / Transparency' },
-      { to: '/tenders', label: 'ಟೆಂಡರ್ / Tenders' },
+      { to: '/dashboard', label: t("ನನ್ನ ಅರ್ಜಿಗಳು / My Files") },
+      { to: '/submit', label: t("+ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ / Submit") },
+      { to: '/public', label: t("ಪಾರದರ್ಶಕತೆ / Transparency") },
+      { to: '/tenders', label: t("ಟೆಂಡರ್ / Tenders") },
     ];
     if (user.role === 'officer') return [
-      { to: '/dashboard', label: 'ಕಾರ್ಯಕ್ಕಾಗಿ / Pending' },
-      { to: '/beneficiaries', label: 'ಫಲಾನುಭವಿ / Beneficiaries' },
-      { to: '/finance', label: 'ಹಣಕಾಸು / Finance' },
-      { to: '/ledger', label: 'ಲೆಜರ್ / Ledger' },
+      { to: '/dashboard', label: t("ಕಾರ್ಯಕ್ಕಾಗಿ / Pending") },
+      { to: '/beneficiaries', label: t("ಫಲಾನುಭವಿ / Beneficiaries") },
+      { to: '/finance', label: t("ಹಣಕಾಸು / Finance") },
+      { to: '/ledger', label: t("ಲೆಜರ್ / Ledger") },
     ];
     if (user.role === 'admin') return [
-      { to: '/dashboard', label: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard' },
-      { to: '/beneficiaries', label: 'ಫಲಾನುಭವಿ / Beneficiaries' },
-      { to: '/tenders', label: 'ಟೆಂಡರ್ / Tenders' },
-      { to: '/finance', label: 'ಹಣಕಾಸು / Finance' },
-      { to: '/ledger', label: 'ಲೆಜರ್ / Ledger' },
+      { to: '/dashboard', label: t("ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard") },
+      { to: '/beneficiaries', label: t("ಫಲಾನುಭವಿ / Beneficiaries") },
+      { to: '/tenders', label: t("ಟೆಂಡರ್ / Tenders") },
+      { to: '/finance', label: t("ಹಣಕಾಸು / Finance") },
+      { to: '/ledger', label: t("ಲೆಜರ್ / Ledger") },
     ];
     if (user.role === 'auditor') return [
-      { to: '/dashboard', label: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard' },
-      { to: '/ledger', label: 'ಲೆಜರ್ / Ledger' },
-      { to: '/public', label: 'ಪಾರದರ್ಶಕತೆ / Transparency' },
+      { to: '/dashboard', label: t("ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard") },
+      { to: '/ledger', label: t("ಲೆಜರ್ / Ledger") },
+      { to: '/public', label: t("ಪಾರದರ್ಶಕತೆ / Transparency") },
     ];
     return [];
   };
@@ -59,7 +60,7 @@ export default function Navbar() {
           <span className="text-2xl">🏛</span>
           <div>
             <div className="text-sm font-bold text-teal-400 leading-tight kn">ಪ್ರಜಾಕೀಯ</div>
-            <div className="text-xs text-gray-400 leading-tight">Prajakeeya</div>
+            <div className="text-xs text-gray-400 leading-tight">{t("Prajakeeya")}</div>
           </div>
         </Link>
 
@@ -90,16 +91,16 @@ export default function Navbar() {
                 onClick={handleLogout}
                 className="text-xs bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded font-medium"
               >
-                ಹೊರಗೆ / Logout
+               {t("ಹೊರಗೆ / Logout")}
               </button>
             </>
           ) : (
             <div className="flex gap-2">
               <Link to="/login" className="text-xs bg-teal-600 hover:bg-teal-500 px-3 py-1.5 rounded font-medium">
-                ಲಾಗಿನ್ / Login
+               {t("ಲಾಗಿನ್ / Login")}
               </Link>
               <Link to="/register" className="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded font-medium">
-                ನೋಂದಣಿ / Register
+               {t("ನೋಂದಣಿ / Register")}
               </Link>
             </div>
           )}

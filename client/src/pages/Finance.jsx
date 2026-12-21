@@ -12,16 +12,17 @@ import {
 import { getPOs, createPO, submitGR, submitInvoice, getBudget } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
 const PO_STEP_COLORS = {
-  created: { label: 'PO Created', color: '#0891B2', bg: '#E0F2FE' },
-  gr_submitted: { label: 'GR Received', color: '#D97706', bg: '#FEF3C7' },
-  invoice_submitted: { label: 'Invoice Submitted', color: '#7C3AED', bg: '#EDE9FE' },
-  matched: { label: '3-Way Matched ✓', color: '#059669', bg: '#D1FAE5' },
-  paid: { label: 'Payment Released', color: '#10B981', bg: '#ECFDF5' },
-  mismatch: { label: '⚠ Mismatch', color: '#DC2626', bg: '#FEE2E2' },
+  created: { label: t("PO Created"), color: '#0891B2', bg: '#E0F2FE' },
+  gr_submitted: { label: t("GR Received"), color: '#D97706', bg: '#FEF3C7' },
+  invoice_submitted: { label: t("Invoice Submitted"), color: '#7C3AED', bg: '#EDE9FE' },
+  matched: { label: t("3-Way Matched ✓"), color: '#059669', bg: '#D1FAE5' },
+  paid: { label: t("Payment Released"), color: '#10B981', bg: '#ECFDF5' },
+  mismatch: { label: t("⚠ Mismatch"), color: '#DC2626', bg: '#FEE2E2' },
 };
 
 function MatchStep({ label, done, active }) {
@@ -71,7 +72,7 @@ export default function Finance() {
     setSubmitting(true);
     try {
       await createPO({ ...form, amount: parseFloat(form.amount) });
-      setMsg({ type: 'success', text: 'Purchase Order created and logged to immutable ledger' });
+      setMsg({ type: 'success', text: t("Purchase Order created and logged to immutable ledger") });
       setOpen(false);
       setForm({ vendor: '', description: '', amount: '', department: '' });
       load();
@@ -84,7 +85,7 @@ export default function Finance() {
     setSubmitting(true);
     try {
       await submitGR(grDialog.id, { quantity_received: parseInt(grQty) });
-      setMsg({ type: 'success', text: 'Goods Receipt recorded' });
+      setMsg({ type: 'success', text: t("Goods Receipt recorded") });
       setGrDialog(null); setGrQty(''); load();
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error || 'GR failed' });
@@ -97,7 +98,7 @@ export default function Finance() {
       const res = await submitInvoice(invoiceDialog.id, { invoice_amount: parseFloat(invAmt) });
       const r = res.data;
       if (r.match_status === 'matched') {
-        setMsg({ type: 'success', text: `✅ 3-Way Match SUCCESSFUL — Payment of ₹${parseFloat(invAmt).toLocaleString('en-IN')} auto-released` });
+        setMsg({ type: 'success', text: `✅ 3-Way Match SUCCESSFUL — Payment of ₹${parseFloat(invAmt).toLocaleString(LOCALE)} auto-released` });
       } else {
         setMsg({ type: 'warning', text: `⚠ 3-Way Match FAILED — ${r.reason}. Payment blocked.` });
       }
@@ -119,15 +120,15 @@ export default function Finance() {
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: 'auto' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Financial Management</Typography>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Financial Management")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            ಹಣಕಾಸು ನಿರ್ವಹಣೆ · 3-Way Match · PO → GR → Invoice verification
+           {t("ಹಣಕಾಸು ನಿರ್ವಹಣೆ · 3-Way Match · PO → GR → Invoice verification")}
           </Typography>
         </Box>
         {user?.role !== 'auditor' && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
             sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-            Create Purchase Order
+           {t("Create Purchase Order")}
           </Button>
         )}
       </Box>
@@ -135,15 +136,15 @@ export default function Finance() {
       {msg && <Alert severity={msg.type} sx={{ mb: 3 }} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3 }}>
-        <Tab label="Purchase Orders" />
-        <Tab label="Budget Utilisation" />
+        <Tab label={t("Purchase Orders")} />
+        <Tab label={t("Budget Utilisation")} />
       </Tabs>
 
       {tab === 0 && (
         loading ? <Box sx={{ textAlign: 'center', py: 8 }}><CircularProgress /></Box> : (
           <Stack spacing={2}>
             {pos.length === 0 && (
-              <Card><CardContent><Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>No purchase orders yet</Typography></CardContent></Card>
+              <Card><CardContent><Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>{t("No purchase orders yet")}</Typography></CardContent></Card>
             )}
             {pos.map(po => {
               const sc = PO_STEP_COLORS[po.status] || PO_STEP_COLORS.created;
@@ -155,12 +156,12 @@ export default function Finance() {
                       <Box>
                         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{po.description}</Typography>
                         <Typography variant="body2" color="text.secondary">
-                          PO-{String(po.id).padStart(4, '0')} · {po.vendor} · {po.department}
+                         {t("PO-")}{String(po.id).padStart(4, '0')} · {po.vendor} · {po.department}
                         </Typography>
                       </Box>
                       <Box sx={{ textAlign: 'right' }}>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: NAVY }}>
-                          ₹{po.amount?.toLocaleString('en-IN')}
+                          ₹{po.amount?.toLocaleString(LOCALE)}
                         </Typography>
                         <Chip label={sc.label} size="small" sx={{ bgcolor: sc.bg, color: sc.color, fontWeight: 700 }} />
                       </Box>
@@ -180,7 +181,7 @@ export default function Finance() {
 
                     {po.match_status === 'mismatch' && po.mismatch_reason && (
                       <Alert severity="error" sx={{ mb: 2 }} icon={<Warning />}>
-                        <strong>Mismatch:</strong> {po.mismatch_reason}
+                        <strong>{t("Mismatch:")}</strong> {po.mismatch_reason}
                       </Alert>
                     )}
 
@@ -188,21 +189,21 @@ export default function Finance() {
                       {po.status === 'created' && user?.role !== 'auditor' && (
                         <Button size="small" variant="outlined" startIcon={<LocalShipping />}
                           onClick={() => setGrDialog(po)}>
-                          Record GR
+                         {t("Record GR")}
                         </Button>
                       )}
                       {po.status === 'gr_submitted' && user?.role !== 'auditor' && (
                         <Button size="small" variant="outlined" startIcon={<Receipt />}
                           onClick={() => setInvoiceDialog(po)}>
-                          Submit Invoice
+                         {t("Submit Invoice")}
                         </Button>
                       )}
                       {po.status === 'matched' && (
-                        <Chip label="✓ Payment Auto-Released" color="success" size="small" />
+                        <Chip label={t("✓ Payment Auto-Released")} color="success" size="small" />
                       )}
                       {po.paid_at && (
                         <Typography variant="caption" color="text.secondary">
-                          Paid: {new Date(po.paid_at).toLocaleDateString('en-IN')}
+                         {t("Paid:")} {new Date(po.paid_at).toLocaleDateString(LOCALE)}
                         </Typography>
                       )}
                     </Box>
@@ -226,9 +227,9 @@ export default function Finance() {
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{dept.name}</Typography>
                     <Box sx={{ textAlign: 'right' }}>
                       <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                        ₹{dept.utilized?.toLocaleString('en-IN')} / ₹{dept.allocated?.toLocaleString('en-IN')}
+                        ₹{dept.utilized?.toLocaleString(LOCALE)} / ₹{dept.allocated?.toLocaleString(LOCALE)}
                       </Typography>
-                      <Typography variant="caption" sx={{ color }}>{pct}% utilized</Typography>
+                      <Typography variant="caption" sx={{ color }}>{pct}{t("% utilized")}</Typography>
                     </Box>
                   </Box>
                   <LinearProgress variant="determinate" value={pct}
@@ -239,7 +240,7 @@ export default function Finance() {
           })}
           {!budget.departments?.length && (
             <Card><CardContent>
-              <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>No budget data yet — create purchase orders to see utilization</Typography>
+              <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>{t("No budget data yet — create purchase orders to see utilization")}</Typography>
             </CardContent></Card>
           )}
         </Stack>
@@ -247,65 +248,65 @@ export default function Finance() {
 
       {/* Create PO dialog */}
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Create Purchase Order</DialogTitle>
+        <DialogTitle>{t("Create Purchase Order")}</DialogTitle>
         <DialogContent>
           <Alert severity="info" sx={{ mb: 2 }}>
-            Every PO is logged to the immutable hash chain. 3-Way match (PO+GR+Invoice) is enforced before payment.
+           {t("Every PO is logged to the immutable hash chain. 3-Way match (PO+GR+Invoice) is enforced before payment.")}
           </Alert>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField label="Vendor Name *" value={form.vendor} onChange={e => setForm(p => ({ ...p, vendor: e.target.value }))} required />
-            <TextField label="Description *" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} required />
-            <TextField label="Amount (₹) *" type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} required />
-            <TextField label="Department" value={form.department} onChange={e => setForm(p => ({ ...p, department: e.target.value }))} />
+            <TextField label={t("Vendor Name *")} value={form.vendor} onChange={e => setForm(p => ({ ...p, vendor: e.target.value }))} required />
+            <TextField label={t("Description *")} value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} required />
+            <TextField label={t("Amount (₹) *")} type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} required />
+            <TextField label={t("Department")} value={form.department} onChange={e => setForm(p => ({ ...p, department: e.target.value }))} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => setOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleCreate}
             disabled={submitting || !form.vendor || !form.description || !form.amount}
             startIcon={submitting ? <CircularProgress size={16} /> : <AccountBalance />}
             sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-            {submitting ? 'Creating...' : 'Create PO'}
+            {submitting ? t("Creating...") : t("Create PO")}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* GR dialog */}
       <Dialog open={!!grDialog} onClose={() => setGrDialog(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Record Goods Receipt</DialogTitle>
+        <DialogTitle>{t("Record Goods Receipt")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            PO: {grDialog?.description} · ₹{grDialog?.amount?.toLocaleString('en-IN')}
+           {t("PO:")} {grDialog?.description} · ₹{grDialog?.amount?.toLocaleString(LOCALE)}
           </Typography>
-          <TextField fullWidth label="Quantity Received *" type="number" value={grQty}
+          <TextField fullWidth label={t("Quantity Received *")} type="number" value={grQty}
             onChange={e => setGrQty(e.target.value)} sx={{ mt: 1 }} />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setGrDialog(null)}>Cancel</Button>
+          <Button onClick={() => setGrDialog(null)}>{t("Cancel")}</Button>
           <Button variant="contained" color="info" onClick={handleGR}
             disabled={submitting || !grQty}
             startIcon={submitting ? <CircularProgress size={16} /> : <LocalShipping />}>
-            Record GR
+           {t("Record GR")}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Invoice dialog */}
       <Dialog open={!!invoiceDialog} onClose={() => setInvoiceDialog(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Submit Invoice</DialogTitle>
+        <DialogTitle>{t("Submit Invoice")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            PO amount: ₹{invoiceDialog?.amount?.toLocaleString('en-IN')} — Invoice amount must match PO for 3-way match to pass.
+           {t("PO amount: ₹")}{invoiceDialog?.amount?.toLocaleString(LOCALE)} {t("— Invoice amount must match PO for 3-way match to pass.")}
           </Typography>
-          <TextField fullWidth label="Invoice Amount (₹) *" type="number" value={invAmt}
+          <TextField fullWidth label={t("Invoice Amount (₹) *")} type="number" value={invAmt}
             onChange={e => setInvAmt(e.target.value)} sx={{ mt: 1 }} />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setInvoiceDialog(null)}>Cancel</Button>
+          <Button onClick={() => setInvoiceDialog(null)}>{t("Cancel")}</Button>
           <Button variant="contained" color="secondary" onClick={handleInvoice}
             disabled={submitting || !invAmt}
             startIcon={submitting ? <CircularProgress size={16} /> : <Receipt />}>
-            Submit &amp; Match
+           {t("Submit & Match")}
           </Button>
         </DialogActions>
       </Dialog>

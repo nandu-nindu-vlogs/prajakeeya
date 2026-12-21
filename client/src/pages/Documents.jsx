@@ -12,6 +12,7 @@ import {
 import { getAvailableDocTypes, generateDocument, getMyDocuments } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
@@ -30,7 +31,7 @@ function CertificateView({ data, meta, cert }) {
       {/* Header */}
       <Box sx={{ textAlign: 'center', mb: 2, borderBottom: '2px solid #0D1B2A', pb: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 800, color: NAVY, fontSize: 14 }}>
-          🏛️ GOVERNMENT OF KARNATAKA · ಕರ್ನಾಟಕ ಸರ್ಕಾರ
+         {t("🏛️ GOVERNMENT OF KARNATAKA · ಕರ್ನಾಟಕ ಸರ್ಕಾರ")}
         </Typography>
         <Typography variant="caption" sx={{ color: '#64748B', display: 'block' }}>
           {data.issuing_authority}
@@ -48,13 +49,13 @@ function CertificateView({ data, meta, cert }) {
       {/* Cert body */}
       <Box sx={{ my: 2 }}>
         <Typography variant="body2" sx={{ lineHeight: 2, color: '#1E293B', fontFamily: 'serif', fontSize: 13 }}>
-          This is to certify that <strong>{data.citizen_name}</strong>
+         {t("This is to certify that")} <strong>{data.citizen_name}</strong>
           {data.aadhaar_masked && `, Aadhaar: ${data.aadhaar_masked},`}
           {data.declared_annual_income && ` has an annual income of ₹${data.declared_annual_income}`}
           {data.category && ` belongs to the ${data.category} category`}
           {data.state && ` is a bonafide resident of ${data.state}`}
           {data.scheme_name && ` is ELIGIBLE for ${data.scheme_name}`}
-          {' '}as per the official records maintained by this office.
+          {' '}{t("as per the official records maintained by this office.")}
         </Typography>
       </Box>
       {/* Details table */}
@@ -62,8 +63,8 @@ function CertificateView({ data, meta, cert }) {
         <Grid container spacing={1}>
           {[
             ['Certificate No.', data.cert_number],
-            ['Issued On', new Date(data.issued_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })],
-            ['Valid Until', data.valid_until ? new Date(data.valid_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Permanent'],
+            ['Issued On', new Date(data.issued_at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })],
+            ['Valid Until', data.valid_until ? new Date(data.valid_until).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Permanent'],
             ['Issued By', 'Digital Governance System, Prajakeeya'],
           ].map(([k, v]) => (
             <React.Fragment key={k}>
@@ -78,18 +79,18 @@ function CertificateView({ data, meta, cert }) {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <Box>
             <Typography variant="caption" sx={{ color: '#94A3B8', fontFamily: 'monospace', fontSize: 10, display: 'block' }}>
-              Digital Signature: {data.digital_signature}
+             {t("Digital Signature:")} {data.digital_signature}
             </Typography>
             <Typography variant="caption" sx={{ color: '#94A3B8', fontSize: 10 }}>
-              QR: {data.qr_data}
+             {t("QR:")} {data.qr_data}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
             <Typography variant="caption" sx={{ color: NAVY, fontWeight: 700, display: 'block', fontSize: 11 }}>
-              [DIGITALLY SIGNED]
+             {t("[DIGITALLY SIGNED]")}
             </Typography>
             <Typography variant="caption" sx={{ color: '#64748B', fontSize: 10 }}>
-              Authorized by Prajakeeya System
+             {t("Authorized by Prajakeeya System")}
             </Typography>
           </Box>
         </Box>
@@ -156,8 +157,8 @@ export default function Documents() {
   }, [dialog]);
 
   const verifyPan = () => {
-    if (!pan) { setMsg({ type: 'error', text: 'Please enter PAN number' }); return; }
-    if (lockUntil && lockUntil > Date.now()) { setMsg({ type: 'error', text: 'Income generation is locked. Please wait.' }); return; }
+    if (!pan) { setMsg({ type: 'error', text: t("Please enter PAN number") }); return; }
+    if (lockUntil && lockUntil > Date.now()) { setMsg({ type: 'error', text: t("Income generation is locked. Please wait.") }); return; }
     setVerifyingPan(true); setIncomeStep(1);
     // simulate fetching PAN info
     setTimeout(() => {
@@ -178,7 +179,7 @@ export default function Documents() {
       const until = Date.now() + 5 * 60 * 1000; // 5 minutes
       localStorage.setItem(lockKey, String(until));
       setLockUntil(until);
-      setMsg({ type: 'error', text: 'Your profile has been flagged for verification. Income certificate generation disabled for 5 minutes.' });
+      setMsg({ type: 'error', text: t("Your profile has been flagged for verification. Income certificate generation disabled for 5 minutes.") });
     } else {
       setMsg({ type: 'warning', text: `Amount mismatch. Please try again (${next}/3 attempts). For demo, enter 600000 as income.` });
     }
@@ -194,7 +195,7 @@ export default function Documents() {
       }
       // if we haven't verified in this flow, prompt user to run verification
       if (incomeStep !== 2 || Number(declaredIncomeInput) !== Number(inferredIncome)) {
-        setMsg({ type: 'warning', text: 'Please verify PAN and income before generating. Use the Verify button in the dialog.' });
+        setMsg({ type: 'warning', text: t("Please verify PAN and income before generating. Use the Verify button in the dialog.") });
         return;
       }
       // attach declared_income from verified input
@@ -226,7 +227,7 @@ export default function Documents() {
     } catch (err) {
       const e = err.response?.data;
       if (e?.existing_cert) {
-        setMsg({ type: 'warning', text: `Certificate already active: ${e.existing_cert}. Valid until ${new Date(e.valid_until).toLocaleDateString('en-IN')}` });
+        setMsg({ type: 'warning', text: `Certificate already active: ${e.existing_cert}. Valid until ${new Date(e.valid_until).toLocaleDateString(LOCALE)}` });
         setDialog(null);
       } else {
         setMsg({ type: 'error', text: e?.error || 'Generation failed' });
@@ -241,11 +242,11 @@ export default function Documents() {
       <Box sx={{ mb: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
           <Bolt sx={{ color: '#10B981', fontSize: 28 }} />
-          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Instant Document Delivery</Typography>
-          <Chip label="NO QUEUE" size="small" sx={{ bgcolor: '#10B981', color: 'white', fontWeight: 800 }} />
+          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Instant Document Delivery")}</Typography>
+          <Chip label={t("NO QUEUE")} size="small" sx={{ bgcolor: '#10B981', color: 'white', fontWeight: 800 }} />
         </Box>
         <Typography variant="body2" color="text.secondary">
-          Government certificates issued instantly by the system — no officer approval needed if eligibility criteria are met.
+         {t("Government certificates issued instantly by the system — no officer approval needed if eligibility criteria are met.")}
         </Typography>
       </Box>
 
@@ -255,9 +256,9 @@ export default function Documents() {
 
       <Card sx={{ mb: 4, border: `1px solid ${alpha('#10B981', 0.16)}`, bgcolor: alpha('#10B981', 0.03) }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, color: NAVY }}>Eligibility checklist</Typography>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, color: NAVY }}>{t("Eligibility checklist")}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Review the required proof and supporting details before applying for a certificate.
+           {t("Review the required proof and supporting details before applying for a certificate.")}
           </Typography>
           <Grid container spacing={2}>
             {[
@@ -279,7 +280,7 @@ export default function Documents() {
 
       {/* Available types */}
       <Typography variant="overline" sx={{ color: '#64748B', fontWeight: 700, mb: 2, display: 'block' }}>
-        AVAILABLE CERTIFICATES
+       {t("AVAILABLE CERTIFICATES")}
       </Typography>
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
         {docTypes.map(dt => (
@@ -299,11 +300,11 @@ export default function Documents() {
                     </Box>
                   </Box>
                   {dt.existing ? (
-                    <Chip label="ACTIVE" size="small" sx={{ bgcolor: '#D1FAE5', color: '#059669', fontWeight: 700 }} />
+                    <Chip label={t("ACTIVE")} size="small" sx={{ bgcolor: '#D1FAE5', color: '#059669', fontWeight: 700 }} />
                   ) : dt.eligible ? (
-                    <Chip label="ELIGIBLE" size="small" sx={{ bgcolor: '#E0F2FE', color: '#0891B2', fontWeight: 700 }} />
+                    <Chip label={t("ELIGIBLE")} size="small" sx={{ bgcolor: '#E0F2FE', color: '#0891B2', fontWeight: 700 }} />
                   ) : (
-                    <Chip label="NEEDS AADHAAR" size="small" color="warning" variant="outlined" />
+                    <Chip label={t("NEEDS AADHAAR")} size="small" color="warning" variant="outlined" />
                   )}
                 </Box>
                 <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mb: 1.5, lineHeight: 1.6 }}>
@@ -311,14 +312,14 @@ export default function Documents() {
                 </Typography>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                    ⏱️ Valid: {dt.validity_days >= 365 ? `${Math.round(dt.validity_days/365)}yr` : `${dt.validity_days}d`}
-                    {dt.requires_aadhaar && ' · Aadhaar required'}
+                   {t("⏱️ Valid:")} {dt.validity_days >= 365 ? `${Math.round(dt.validity_days/365)}yr` : `${dt.validity_days}d`}
+                    {dt.requires_aadhaar && t(" · Aadhaar required")}
                   </Typography>
                   <Stack direction="row" spacing={1}>
                     {dt.existing && (
                       <Button size="small" startIcon={<Visibility />}
                         onClick={() => setViewDoc(myDocs.find(d => d.doc_type === dt.key))}>
-                        View
+                       {t("View")}
                       </Button>
                     )}
                     <Button
@@ -328,7 +329,7 @@ export default function Documents() {
                       disabled={!dt.eligible}
                       sx={!dt.existing ? { bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } } : {}}
                     >
-                      {dt.existing ? 'Renew' : 'Get Now'}
+                      {dt.existing ? t("Renew") : t("Get Now")}
                     </Button>
                   </Stack>
                 </Box>
@@ -342,7 +343,7 @@ export default function Documents() {
       {myDocs.length > 0 && (
         <>
           <Typography variant="overline" sx={{ color: '#64748B', fontWeight: 700, mb: 2, display: 'block' }}>
-            MY CERTIFICATES ({myDocs.length})
+           {t("MY CERTIFICATES (")}{myDocs.length})
           </Typography>
           <Stack spacing={2}>
             {myDocs.map(doc => (
@@ -357,16 +358,16 @@ export default function Documents() {
                   </Box>
                   <Box sx={{ textAlign: 'right' }}>
                     <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block' }}>
-                      Issued: {new Date(doc.issued_at).toLocaleDateString('en-IN')}
+                     {t("Issued:")} {new Date(doc.issued_at).toLocaleDateString(LOCALE)}
                     </Typography>
                     {doc.valid_until && (
                       <Typography variant="caption" sx={{ color: doc.is_expired ? '#EF4444' : '#10B981', fontWeight: 600 }}>
-                        {doc.is_expired ? 'EXPIRED' : `Valid until ${new Date(doc.valid_until).toLocaleDateString('en-IN')}`}
+                        {doc.is_expired ? t("EXPIRED") : `Valid until ${new Date(doc.valid_until).toLocaleDateString(LOCALE)}`}
                       </Typography>
                     )}
                   </Box>
                   <Button size="small" variant="outlined" startIcon={<Visibility />} onClick={() => setViewDoc(doc)}>
-                    View Certificate
+                   {t("View Certificate")}
                   </Button>
                 </CardContent>
               </Card>
@@ -380,30 +381,30 @@ export default function Documents() {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Bolt sx={{ color: '#10B981' }} />
-            Get {dialog?.label}
+           {t("Get")} {dialog?.label}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Alert severity="info" sx={{ mb: 2 }}>
-            This certificate will be generated instantly and digitally signed by the Prajakeeya system.
+           {t("This certificate will be generated instantly and digitally signed by the Prajakeeya system.")}
           </Alert>
           <Stack spacing={2} sx={{ mt: 1 }}>
             {dialog?.key === 'income' && (
               <Box>
                 {lockUntil && lockUntil > Date.now() ? (
-                  <Alert severity="error">Your profile is flagged. Income certificate generation disabled for {Math.ceil((lockUntil - Date.now())/1000)}s.</Alert>
+                  <Alert severity="error">{t("Your profile is flagged. Income certificate generation disabled for")} {Math.ceil((lockUntil - Date.now())/1000)}s.</Alert>
                 ) : (
                   <>
                     {incomeStep === 0 && (
                       <Stack spacing={2}>
-                        <TextField label="PAN Number" value={pan} onChange={e => setPan(e.target.value)} placeholder="ABCDE1234F" />
-                        <TextField label="Occupation / Job" value={job} onChange={e => setJob(e.target.value)} placeholder="e.g., Farmer, Teacher" />
-                        <TextField label="Declared Annual Income (₹)" type="number" value={declaredIncomeInput}
+                        <TextField label={t("PAN Number")} value={pan} onChange={e => setPan(e.target.value)} placeholder={t("ABCDE1234F")} />
+                        <TextField label={t("Occupation / Job")} value={job} onChange={e => setJob(e.target.value)} placeholder={t("e.g., Farmer, Teacher")} />
+                        <TextField label={t("Declared Annual Income (₹)")} type="number" value={declaredIncomeInput}
                           onChange={e => { setDeclaredIncomeInput(e.target.value); setFormData(p => ({ ...p, declared_income: e.target.value })); }}
-                          helperText="For demo verification, enter 600000" />
+                          helperText={t("For demo verification, enter 600000")} />
                         <Box sx={{ display: 'flex', gap: 1 }}>
-                          <Button variant="outlined" onClick={verifyPan} startIcon={verifyingPan ? <CircularProgress size={14} /> : <Bolt />}>Verify PAN & Income</Button>
-                          <Button onClick={() => { setDialog(null); }}>Cancel</Button>
+                          <Button variant="outlined" onClick={verifyPan} startIcon={verifyingPan ? <CircularProgress size={14} /> : <Bolt />}>{t("Verify PAN & Income")}</Button>
+                          <Button onClick={() => { setDialog(null); }}>{t("Cancel")}</Button>
                         </Box>
                       </Stack>
                     )}
@@ -411,30 +412,30 @@ export default function Documents() {
                     {incomeStep === 1 && (
                       <Box sx={{ textAlign: 'center', py: 3 }}>
                         <CircularProgress />
-                        <Typography variant="body2" sx={{ mt: 2 }}>Fetching PAN information and bank records…</Typography>
+                        <Typography variant="body2" sx={{ mt: 2 }}>{t("Fetching PAN information and bank records…")}</Typography>
                       </Box>
                     )}
 
                     {incomeStep === 2 && (
                       <Stack spacing={2}>
-                        <Alert severity="info">Found {foundBanks} linked bank accounts. Bank-reported annual income: ₹{inferredIncome}</Alert>
-                        <TextField label="Declared Annual Income (₹)" type="number" value={declaredIncomeInput}
-                          onChange={e => setDeclaredIncomeInput(e.target.value)} helperText="Update declared income if it doesn't match bank data" />
+                        <Alert severity="info">{t("Found")} {foundBanks} {t("linked bank accounts. Bank-reported annual income: ₹")}{inferredIncome}</Alert>
+                        <TextField label={t("Declared Annual Income (₹)")} type="number" value={declaredIncomeInput}
+                          onChange={e => setDeclaredIncomeInput(e.target.value)} helperText={t("Update declared income if it doesn't match bank data")} />
                         <Box sx={{ display: 'flex', gap: 1 }}>
                           <Button variant="contained" onClick={() => {
                             // check match (demo expects 600000)
                             if (Number(declaredIncomeInput) === Number(inferredIncome)) {
                               // mark formData and allow generation
                               setFormData(p => ({ ...p, declared_income: declaredIncomeInput, pan_number: pan, job }));
-                              setMsg({ type: 'success', text: 'Income verified for demo. You can now generate the certificate.' });
+                              setMsg({ type: 'success', text: t("Income verified for demo. You can now generate the certificate.") });
                               // keep incomeStep=2
                             } else {
                               incrementAttempt();
                             }
-                          }} startIcon={<CheckCircle />}>Confirm & Proceed</Button>
-                          <Button onClick={() => { setIncomeStep(0); }}>Edit</Button>
+                          }} startIcon={<CheckCircle />}>{t("Confirm & Proceed")}</Button>
+                          <Button onClick={() => { setIncomeStep(0); }}>{t("Edit")}</Button>
                         </Box>
-                        <Typography variant="caption" color="text.secondary">Demo hint: enter <strong>600000</strong> as income for successful demo verification.</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("Demo hint: enter")} <strong>600000</strong> {t("as income for successful demo verification.")}</Typography>
                       </Stack>
                     )}
                   </>
@@ -443,21 +444,21 @@ export default function Documents() {
             )}
             {dialog?.key === 'caste' && (
               <FormControl fullWidth>
-                <InputLabel>Category</InputLabel>
-                <Select label="Category" defaultValue="OBC"
+                <InputLabel>{t("Category")}</InputLabel>
+                <Select label={t("Category")} defaultValue="OBC"
                   onChange={e => setFormData(p => ({ ...p, category: e.target.value }))}>
                   {['SC','ST','OBC','General','EWS'].map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                 </Select>
               </FormControl>
             )}
             {dialog?.key === 'scheme_eligibility' && (
-              <TextField label="Scheme Name" placeholder="e.g., PM Kisan Samman Nidhi"
+              <TextField label={t("Scheme Name")} placeholder={t("e.g., PM Kisan Samman Nidhi")}
                 onChange={e => setFormData(p => ({ ...p, scheme_name: e.target.value }))} />
             )}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setDialog(null)}>Cancel</Button>
+          <Button onClick={() => setDialog(null)}>{t("Cancel")}</Button>
           <Button
             variant="contained"
             onClick={handleGenerate}
@@ -473,7 +474,7 @@ export default function Documents() {
             })()}
             startIcon={generating ? <CircularProgress size={16} /> : <Bolt />}
             sx={{ bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
-            {generating ? 'Generating...' : 'Generate Instantly'}
+            {generating ? t("Generating...") : t("Generate Instantly")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -490,9 +491,9 @@ export default function Documents() {
           {viewDoc && <CertificateView data={viewDoc.data} meta={viewDoc.meta} cert={viewDoc} />}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setViewDoc(null)}>Close</Button>
+          <Button onClick={() => setViewDoc(null)}>{t("Close")}</Button>
           <Button variant="contained" onClick={() => window.print()} startIcon={<Download />}>
-            Print / Download
+           {t("Print / Download")}
           </Button>
         </DialogActions>
       </Dialog>

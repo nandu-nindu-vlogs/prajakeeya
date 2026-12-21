@@ -25,6 +25,16 @@ import Analytics from './pages/Analytics';
 import Projects from './pages/Projects';
 import ContractorDashboard from './pages/ContractorDashboard';
 import FraudAnalysis from './pages/FraudAnalysis';
+import CitizenCharter from './pages/CitizenCharter';
+import Scorecard from './pages/Scorecard';
+import Whistleblower from './pages/Whistleblower';
+import Accountability from './pages/Accountability';
+import Works from './pages/Works';
+import BudgetTracker from './pages/BudgetTracker';
+import SocialAudit from './pages/SocialAudit';
+import ParticipatoryBudget from './pages/ParticipatoryBudget';
+import Promises from './pages/Promises';
+import OpenData from './pages/OpenData';
 
 function DashboardRoute() {
   const { user } = useAuth();
@@ -73,9 +83,23 @@ function AppRoutes() {
         <Route path="/documents"    element={<Documents />} />
         <Route path="/analytics"    element={<RequireAuth roles={['officer','admin','auditor']}><Analytics /></RequireAuth>} />
         <Route path="/projects"     element={<Projects />} />
-        <Route path="/public"       element={<PublicTransparency />} />
         <Route path="/fraud"        element={<RequireAuth roles={['admin','auditor']}><FraudAnalysis /></RequireAuth>} />
         <Route path="/contractor"   element={<RequireAuth roles={['contractor']}><ContractorDashboard /></RequireAuth>} />
+        <Route path="/accountability" element={<Accountability />} />
+        <Route path="/works"        element={<Works />} />
+      </Route>
+
+      {/* Public pages: open to everyone, with or without login */}
+      <Route element={<Layout />}>
+        <Route path="/public"       element={<PublicTransparency />} />
+        <Route path="/charter"      element={<CitizenCharter />} />
+        <Route path="/scorecard"    element={<Scorecard />} />
+        <Route path="/whistleblower" element={<Whistleblower />} />
+        <Route path="/budget"       element={<BudgetTracker />} />
+        <Route path="/social-audit" element={<SocialAudit />} />
+        <Route path="/pb"           element={<ParticipatoryBudget />} />
+        <Route path="/promises"     element={<Promises />} />
+        <Route path="/open-data"    element={<OpenData />} />
       </Route>
 
       <Route path="/"  element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />

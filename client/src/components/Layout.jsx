@@ -7,9 +7,12 @@ import {
 import {
   Dashboard, Folder, People, AccountBalance, Gavel, Assessment,
   Book, Public, Warning, ChevronLeft, Menu, Article, SupportAgent,
-  Construction, Business, Shield, Person, Logout, TrendingUp
+  Construction, Business, Shield, Person, Logout, TrendingUp, Login as LoginIcon,
+  MenuBook, Leaderboard, Campaign, Balance, Engineering, AccountBalanceWallet, FactCheck, HowToVote, RecordVoiceOver, Dataset
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
+import LangToggle from './LangToggle';
+import { t, LOCALE } from '../i18n';
 
 const NAVY   = '#0D1B2A';
 const GOLD   = '#F59E0B';
@@ -18,52 +21,92 @@ const DRAWER = 220;
 // Navigation items by role
 const NAV = {
   citizen: [
-    { label: 'Dashboard',          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
-    { label: 'My Applications',    path: '/files',         icon: <Folder fontSize="small" /> },
-    { label: 'Documents',          path: '/documents',     icon: <Article fontSize="small" /> },
-    { label: 'Dev Projects',       path: '/projects',      icon: <Construction fontSize="small" /> },
-    { label: 'Grievances',         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
-    { label: 'Transparency',       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Dashboard"),          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
+    { label: t("My Applications"),    path: '/files',         icon: <Folder fontSize="small" /> },
+    { label: t("Documents"),          path: '/documents',     icon: <Article fontSize="small" /> },
+    { label: t("Dev Projects"),       path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Grievances"),         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
+    { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Citizen Charter"),    path: '/charter',       icon: <MenuBook fontSize="small" /> },
+    { label: t("Appeals & Compensation"), path: '/accountability', icon: <Balance fontSize="small" /> },
+    { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
+    { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+    { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },
+    { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+    { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
+    { label: t("Report Corruption"),  path: '/whistleblower', icon: <Campaign fontSize="small" /> },
   ],
   officer: [
-    { label: 'Dashboard',          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
-    { label: 'All Files',          path: '/files',         icon: <Folder fontSize="small" /> },
-    { label: 'Beneficiaries',      path: '/beneficiaries', icon: <People fontSize="small" /> },
-    { label: 'Finance & Budget',   path: '/finance',       icon: <AccountBalance fontSize="small" /> },
-    { label: 'Documents',          path: '/documents',     icon: <Article fontSize="small" /> },
-    { label: 'Projects',           path: '/projects',      icon: <Construction fontSize="small" /> },
-    { label: 'Grievances',         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
+    { label: t("Dashboard"),          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
+    { label: t("All Files"),          path: '/files',         icon: <Folder fontSize="small" /> },
+    { label: t("Beneficiaries"),      path: '/beneficiaries', icon: <People fontSize="small" /> },
+    { label: t("Finance & Budget"),   path: '/finance',       icon: <AccountBalance fontSize="small" /> },
+    { label: t("Documents"),          path: '/documents',     icon: <Article fontSize="small" /> },
+    { label: t("Projects"),           path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Grievances"),         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
+    { label: t("Accountability"),     path: '/accountability', icon: <Balance fontSize="small" /> },
+    { label: t("Works & Contractors"), path: '/works',        icon: <Engineering fontSize="small" /> },
+    { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+    { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
   ],
   admin: [
-    { label: 'Dashboard',          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
-    { label: 'All Files',          path: '/files',         icon: <Folder fontSize="small" /> },
-    { label: 'Beneficiaries',      path: '/beneficiaries', icon: <People fontSize="small" /> },
-    { label: 'Finance & Budget',   path: '/finance',       icon: <AccountBalance fontSize="small" /> },
-    { label: 'Tenders',            path: '/procurement',   icon: <Gavel fontSize="small" /> },
-    { label: 'Projects',           path: '/projects',      icon: <Construction fontSize="small" /> },
-    { label: 'Grievances',         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
-    { label: 'Documents',          path: '/documents',     icon: <Article fontSize="small" /> },
-    { label: 'Analytics',          path: '/analytics',     icon: <Assessment fontSize="small" /> },
-    { label: 'Audit Ledger',       path: '/ledger',        icon: <Book fontSize="small" /> },
-    { label: 'Transparency',       path: '/public',        icon: <Public fontSize="small" /> },
-    { label: 'Fraud Analysis',     path: '/fraud',         icon: <Warning fontSize="small" /> },
+    { label: t("Dashboard"),          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
+    { label: t("All Files"),          path: '/files',         icon: <Folder fontSize="small" /> },
+    { label: t("Beneficiaries"),      path: '/beneficiaries', icon: <People fontSize="small" /> },
+    { label: t("Finance & Budget"),   path: '/finance',       icon: <AccountBalance fontSize="small" /> },
+    { label: t("Tenders"),            path: '/procurement',   icon: <Gavel fontSize="small" /> },
+    { label: t("Projects"),           path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Grievances"),         path: '/grievances',    icon: <SupportAgent fontSize="small" /> },
+    { label: t("Documents"),          path: '/documents',     icon: <Article fontSize="small" /> },
+    { label: t("Analytics"),          path: '/analytics',     icon: <Assessment fontSize="small" /> },
+    { label: t("Audit Ledger"),       path: '/ledger',        icon: <Book fontSize="small" /> },
+    { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Fraud Analysis"),     path: '/fraud',         icon: <Warning fontSize="small" /> },
+    { label: t("Accountability"),     path: '/accountability', icon: <Balance fontSize="small" /> },
+    { label: t("Works & Contractors"), path: '/works',        icon: <Engineering fontSize="small" /> },
+    { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
+    { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+    { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
+    { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },
+    { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+    { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
   ],
   auditor: [
-    { label: 'Dashboard',          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
-    { label: 'Analytics',          path: '/analytics',     icon: <Assessment fontSize="small" /> },
-    { label: 'All Files',          path: '/files',         icon: <Folder fontSize="small" /> },
-    { label: 'Audit Ledger',       path: '/ledger',        icon: <Book fontSize="small" /> },
-    { label: 'Projects',           path: '/projects',      icon: <Construction fontSize="small" /> },
-    { label: 'Transparency',       path: '/public',        icon: <Public fontSize="small" /> },
-    { label: 'Fraud Analysis',     path: '/fraud',         icon: <Warning fontSize="small" /> },
+    { label: t("Dashboard"),          path: '/dashboard',     icon: <Dashboard fontSize="small" /> },
+    { label: t("Analytics"),          path: '/analytics',     icon: <Assessment fontSize="small" /> },
+    { label: t("All Files"),          path: '/files',         icon: <Folder fontSize="small" /> },
+    { label: t("Audit Ledger"),       path: '/ledger',        icon: <Book fontSize="small" /> },
+    { label: t("Projects"),           path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Fraud Analysis"),     path: '/fraud',         icon: <Warning fontSize="small" /> },
+    { label: t("Whistleblower Tips"), path: '/whistleblower', icon: <Campaign fontSize="small" /> },
+    { label: t("Accountability"),     path: '/accountability', icon: <Balance fontSize="small" /> },
+    { label: t("Works & Contractors"), path: '/works',        icon: <Engineering fontSize="small" /> },
+    { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
+    { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+    { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
   ],
   contractor: [
-    { label: 'Contractor Portal',  path: '/contractor',    icon: <Business fontSize="small" /> },
-    { label: 'Open Tenders',       path: '/procurement',   icon: <Gavel fontSize="small" /> },
-    { label: 'Projects',           path: '/projects',      icon: <Construction fontSize="small" /> },
-    { label: 'Transparency',       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Contractor Portal"),  path: '/contractor',    icon: <Business fontSize="small" /> },
+    { label: t("Open Tenders"),       path: '/procurement',   icon: <Gavel fontSize="small" /> },
+    { label: t("Projects"),           path: '/projects',      icon: <Construction fontSize="small" /> },
+    { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+    { label: t("Milestones & Ownership"), path: '/works',     icon: <Engineering fontSize="small" /> },
+    { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
   ],
 };
+
+NAV.public = [
+  { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+  { label: t("Citizen Charter"),    path: '/charter',       icon: <MenuBook fontSize="small" /> },
+  { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
+  { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },
+  { label: t("Social Audit"),       path: '/social-audit',  icon: <FactCheck fontSize="small" /> },
+  { label: t("Ward Budget Voting"), path: '/pb',            icon: <HowToVote fontSize="small" /> },
+  { label: t("Promise Tracker"),    path: '/promises',      icon: <RecordVoiceOver fontSize="small" /> },
+  { label: t("Open Data"),          path: '/open-data',     icon: <Dataset fontSize="small" /> },
+  { label: t("Report Corruption"),  path: '/whistleblower', icon: <Campaign fontSize="small" /> },
+];
 
 const ROLE_COLORS = {
   citizen:    '#0891B2',
@@ -88,7 +131,7 @@ export default function Layout() {
   // Start collapsed by default to improve mobile initial view
   const [open, setOpen] = useState(false);
 
-  const navItems = NAV[user?.role] || NAV.citizen;
+  const navItems = user ? (NAV[user.role] || NAV.citizen) : NAV.public;
   const roleColor = ROLE_COLORS[user?.role] || NAVY;
 
   const drawerContent = (
@@ -99,8 +142,8 @@ export default function Layout() {
           <Avatar sx={{ bgcolor: GOLD, color: NAVY, width: 36, height: 36, fontWeight: 800, fontSize: 14 }}>ಪ್ರ</Avatar>
           {open && (
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>Prajakeeya</Typography>
-              <Typography variant="caption" sx={{ color: '#94A3B8', lineHeight: 1 }}>Zero-Corruption Governance</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>{t("Prajakeeya")}</Typography>
+              <Typography variant="caption" sx={{ color: '#94A3B8', lineHeight: 1 }}>{t("Zero-Corruption Governance")}</Typography>
             </Box>
           )}
         </Box>
@@ -148,7 +191,7 @@ export default function Layout() {
                 </ListItemIcon>
                 {open && (
                   <ListItemText
-                    primary={item.label}
+                    primary={t(item.label)}
                     primaryTypographyProps={{ variant: 'body2', fontWeight: active ? 700 : 500, color: active ? GOLD : '#CBD5E1', fontSize: 13 }}
                   />
                 )}
@@ -162,11 +205,19 @@ export default function Layout() {
 
       {/* Footer */}
       <Box sx={{ p: 1.5 }}>
+        {user ? (
         <ListItemButton onClick={() => { logout(); navigate('/login'); }}
           sx={{ borderRadius: 1.5, px: 2, py: 1, '&:hover': { bgcolor: alpha('#EF4444', 0.1) } }}>
           <ListItemIcon sx={{ minWidth: open ? 36 : 'auto', color: '#64748B' }}><Logout fontSize="small" /></ListItemIcon>
-          {open && <ListItemText primary="Sign Out" primaryTypographyProps={{ variant: 'body2', color: '#64748B', fontSize: 13 }} />}
+          {open && <ListItemText primary={t("Sign Out")} primaryTypographyProps={{ variant: 'body2', color: '#64748B', fontSize: 13 }} />}
         </ListItemButton>
+        ) : (
+        <ListItemButton onClick={() => navigate('/login')}
+          sx={{ borderRadius: 1.5, px: 2, py: 1, '&:hover': { bgcolor: alpha(GOLD, 0.1) } }}>
+          <ListItemIcon sx={{ minWidth: open ? 36 : 'auto', color: GOLD }}><LoginIcon fontSize="small" /></ListItemIcon>
+          {open && <ListItemText primary={t("Sign In")} primaryTypographyProps={{ variant: 'body2', color: GOLD, fontSize: 13 }} />}
+        </ListItemButton>
+        )}
         {open && (
           <Typography variant="caption" sx={{ color: '#334155', display: 'block', textAlign: 'center', mt: 1 }}>
             v2.0 · ಪ್ರಜಾಕೀಯ ವ್ಯವಸ್ಥೆ
@@ -197,11 +248,12 @@ export default function Layout() {
             {open ? <ChevronLeft fontSize="small" /> : <Menu fontSize="small" />}
           </IconButton>
           <Typography variant="caption" sx={{ color: '#94A3B8', ml: 1 }}>
-            {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            {new Date().toLocaleDateString(LOCALE, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
             <Shield sx={{ fontSize: 14, color: '#10B981' }} />
-            <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 600 }}>Immutable Ledger Active</Typography>
+            <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 600, display: { xs: 'none', sm: 'block' } }}>{t("Immutable Ledger Active")}</Typography>
+            <LangToggle />
           </Box>
         </Box>
 

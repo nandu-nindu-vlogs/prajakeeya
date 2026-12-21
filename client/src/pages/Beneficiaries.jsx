@@ -9,6 +9,7 @@ import { Group, Add, CheckCircle, Warning, Block, Send } from '@mui/icons-materi
 import { getBeneficiaries, addBeneficiary, verifyBeneficiary, transferBeneficiary } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 
 const STATUS_COLORS = {
@@ -38,7 +39,7 @@ export default function Beneficiaries() {
     setSubmitting(true);
     try {
       await addBeneficiary({ ...form, amount: parseFloat(form.amount) });
-      setMsg({ type: 'success', text: 'Beneficiary added and verified successfully' });
+      setMsg({ type: 'success', text: t("Beneficiary added and verified successfully") });
       setOpen(false);
       setForm({ name: '', aadhaar_id: '', scheme: '', amount: '', bank_account: '' });
       load();
@@ -60,7 +61,7 @@ export default function Beneficiaries() {
   };
 
   const handleTransfer = async (id) => {
-    try { await transferBeneficiary(id); setMsg({ type: 'success', text: 'DBT transfer released' }); load(); }
+    try { await transferBeneficiary(id); setMsg({ type: 'success', text: t("DBT transfer released") }); load(); }
     catch (err) { setMsg({ type: 'error', text: err.response?.data?.error || 'Transfer failed' }); }
   };
 
@@ -70,14 +71,14 @@ export default function Beneficiaries() {
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: 'auto' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Beneficiary Management</Typography>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Beneficiary Management")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            ಫಲಾನುಭವಿ ನಿರ್ವಹಣೆ · Aadhaar-deduplicated DBT management
+           {t("ಫಲಾನುಭವಿ ನಿರ್ವಹಣೆ · Aadhaar-deduplicated DBT management")}
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Add />} onClick={() => setOpen(true)}
           sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-          Add Beneficiary
+         {t("Add Beneficiary")}
         </Button>
       </Box>
 
@@ -85,17 +86,17 @@ export default function Beneficiaries() {
 
       {duplicates > 0 && (
         <Alert severity="error" icon={<Block />} sx={{ mb: 3 }}>
-          <strong>{duplicates} ghost beneficiary attempt(s) detected and blocked!</strong> Aadhaar deduplication prevented fraudulent enrollment.
+          <strong>{duplicates} {t("ghost beneficiary attempt(s) detected and blocked!")}</strong> {t("Aadhaar deduplication prevented fraudulent enrollment.")}
         </Alert>
       )}
 
       {/* Stats */}
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
         {[
-          { label: 'Total', value: bens.length, color: NAVY },
-          { label: 'Verified', value: bens.filter(b => b.status === 'verified').length, color: '#0891B2' },
-          { label: 'Approved / Paid', value: bens.filter(b => b.status === 'approved').length, color: '#10B981' },
-          { label: 'Duplicates Blocked', value: duplicates, color: '#DC2626' },
+          { label: t("Total"), value: bens.length, color: NAVY },
+          { label: t("Verified"), value: bens.filter(b => b.status === 'verified').length, color: '#0891B2' },
+          { label: t("Approved / Paid"), value: bens.filter(b => b.status === 'approved').length, color: '#10B981' },
+          { label: t("Duplicates Blocked"), value: duplicates, color: '#DC2626' },
         ].map(s => (
           <Card key={s.label} sx={{ flex: 1, minWidth: 120 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
@@ -114,12 +115,12 @@ export default function Beneficiaries() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Beneficiary</TableCell>
-                  <TableCell>Aadhaar</TableCell>
-                  <TableCell>Scheme</TableCell>
-                  <TableCell>Amount</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Actions</TableCell>
+                  <TableCell>{t("Beneficiary")}</TableCell>
+                  <TableCell>{t("Aadhaar")}</TableCell>
+                  <TableCell>{t("Scheme")}</TableCell>
+                  <TableCell>{t("Amount")}</TableCell>
+                  <TableCell>{t("Status")}</TableCell>
+                  <TableCell>{t("Actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -143,7 +144,7 @@ export default function Beneficiaries() {
                       </TableCell>
                       <TableCell><Typography variant="body2">{b.scheme}</Typography></TableCell>
                       <TableCell>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{b.amount?.toLocaleString('en-IN')}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{b.amount?.toLocaleString(LOCALE)}</Typography>
                       </TableCell>
                       <TableCell>
                         <Stack direction="row" spacing={0.5} alignItems="center">
@@ -156,17 +157,17 @@ export default function Beneficiaries() {
                           {b.status === 'pending' && (
                             <Button size="small" variant="contained" color="info"
                               onClick={() => handleVerify(b.id)} sx={{ fontSize: 11, py: 0.5 }}>
-                              Verify
+                             {t("Verify")}
                             </Button>
                           )}
                           {b.status === 'verified' && (
                             <Button size="small" variant="contained" color="success"
                               onClick={() => handleTransfer(b.id)} sx={{ fontSize: 11, py: 0.5 }}>
-                              Release DBT
+                             {t("Release DBT")}
                             </Button>
                           )}
                           {b.status === 'duplicate' && (
-                            <Chip label="BLOCKED" size="small" color="error" variant="outlined" />
+                            <Chip label={t("BLOCKED")} size="small" color="error" variant="outlined" />
                           )}
                           {b.transfer_ref && (
                             <Typography variant="caption" sx={{ color: '#10B981', fontFamily: 'monospace' }}>
@@ -186,32 +187,32 @@ export default function Beneficiaries() {
 
       {/* Add dialog */}
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Add Beneficiary · ಫಲಾನುಭವಿ ಸೇರಿಸಿ</DialogTitle>
+        <DialogTitle>{t("Add Beneficiary · ಫಲಾನುಭವಿ ಸೇರಿಸಿ")}</DialogTitle>
         <DialogContent>
           <Alert severity="info" sx={{ mb: 2 }}>
-            Aadhaar will be checked for duplicates across all schemes. Ghost beneficiaries are automatically blocked.
+           {t("Aadhaar will be checked for duplicates across all schemes. Ghost beneficiaries are automatically blocked.")}
           </Alert>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField label="Full Name *" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} required />
-            <TextField label="Aadhaar Number *" value={form.aadhaar_id}
+            <TextField label={t("Full Name *")} value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} required />
+            <TextField label={t("Aadhaar Number *")} value={form.aadhaar_id}
               onChange={e => setForm(p => ({ ...p, aadhaar_id: e.target.value }))}
               placeholder="e.g., 1234-5678-9012" required />
-            <TextField label="Scheme Name *" value={form.scheme}
+            <TextField label={t("Scheme Name *")} value={form.scheme}
               onChange={e => setForm(p => ({ ...p, scheme: e.target.value }))}
-              placeholder="e.g., PM Kisan Samman Nidhi" required />
-            <TextField label="Amount (₹) *" type="number" value={form.amount}
+              placeholder={t("e.g., PM Kisan Samman Nidhi")} required />
+            <TextField label={t("Amount (₹) *")} type="number" value={form.amount}
               onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} required />
-            <TextField label="Bank Account Number" value={form.bank_account}
+            <TextField label={t("Bank Account Number")} value={form.bank_account}
               onChange={e => setForm(p => ({ ...p, bank_account: e.target.value }))} />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => setOpen(false)}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleAdd}
             disabled={submitting || !form.name || !form.aadhaar_id || !form.scheme || !form.amount}
             startIcon={submitting ? <CircularProgress size={16} /> : <Send />}
             sx={{ background: `linear-gradient(135deg, ${NAVY}, #1E3A5F)` }}>
-            {submitting ? 'Checking...' : 'Add & Verify'}
+            {submitting ? t("Checking...") : t("Add & Verify")}
           </Button>
         </DialogActions>
       </Dialog>

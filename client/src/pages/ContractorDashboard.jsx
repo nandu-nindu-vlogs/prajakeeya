@@ -17,6 +17,7 @@ import {
 } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE, t as i18nT } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
@@ -34,15 +35,15 @@ function ProfileCard({ profile, onEdit }) {
             </Avatar>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>{profile.company_name}</Typography>
-              <Typography variant="body2" color="text.secondary">{profile.contractor_type} Contractor</Typography>
+              <Typography variant="body2" color="text.secondary">{profile.contractor_type} {t("Contractor")}</Typography>
             </Box>
           </Box>
           <Box>
             {profile.verified ? (
-              <Chip icon={<Shield fontSize="small" />} label="Verified" size="small"
+              <Chip icon={<Shield fontSize="small" />} label={t("Verified")} size="small"
                 sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981', border: '1px solid #10B981', fontWeight: 700 }} />
             ) : (
-              <Chip label="Pending Verification" size="small"
+              <Chip label={t("Pending Verification")} size="small"
                 sx={{ bgcolor: alpha(GOLD, 0.1), color: '#92400E', border: `1px solid ${alpha(GOLD, 0.4)}` }} />
             )}
           </Box>
@@ -51,13 +52,13 @@ function ProfileCard({ profile, onEdit }) {
         <Divider sx={{ my: 2 }} />
         <Grid container spacing={2}>
           {[
-            { label: 'License No', value: profile.license_no },
-            { label: 'GST Number', value: profile.gst_no },
-            { label: 'PAN', value: profile.pan_no },
-            { label: 'Experience', value: `${profile.experience_years} years` },
-            { label: 'Annual Turnover', value: `₹${profile.turnover_cr}Cr` },
-            { label: 'Specialization', value: profile.specialization },
-            { label: 'Address', value: profile.address },
+            { label: t("License No"), value: profile.license_no },
+            { label: t("GST Number"), value: profile.gst_no },
+            { label: t("PAN"), value: profile.pan_no },
+            { label: t("Experience"), value: `${profile.experience_years} years` },
+            { label: t("Annual Turnover"), value: `₹${profile.turnover_cr}Cr` },
+            { label: t("Specialization"), value: profile.specialization },
+            { label: t("Address"), value: profile.address },
           ].map(f => (
             <Grid item xs={12} sm={6} key={f.label}>
               <Typography variant="caption" color="text.secondary">{f.label}</Typography>
@@ -66,7 +67,7 @@ function ProfileCard({ profile, onEdit }) {
           ))}
         </Grid>
         <Button variant="outlined" startIcon={<Edit />} size="small" sx={{ mt: 2, borderColor: NAVY, color: NAVY }}
-          onClick={onEdit}>Edit Profile</Button>
+          onClick={onEdit}>{t("Edit Profile")}</Button>
       </CardContent>
     </Card>
   );
@@ -82,7 +83,7 @@ function BidDialog({ tender, open, onClose, onBidSubmit }) {
     setSubmitting(true);
     try {
       await submitBid(tender.id, form);
-      setResult({ success: true, msg: 'Bid submitted and SEALED until deadline. No one can see your bid amount until the deadline.' });
+      setResult({ success: true, msg: t("Bid submitted and SEALED until deadline. No one can see your bid amount until the deadline.") });
       onBidSubmit();
     } catch (e) {
       setResult({ success: false, msg: e.response?.data?.error || 'Failed to submit bid' });
@@ -94,14 +95,13 @@ function BidDialog({ tender, open, onClose, onBidSubmit }) {
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ bgcolor: NAVY, color: '#fff' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Lock /> Submit Sealed Bid
+          <Lock /> {t("Submit Sealed Bid")}
         </Box>
       </DialogTitle>
       <DialogContent sx={{ pt: 3 }}>
         {tender && (
           <Alert severity="info" sx={{ mb: 2 }} icon={<Lock />}>
-            Your bid is sealed until <strong>{new Date(tender.deadline).toLocaleDateString('en-IN')}</strong>.
-            No one — including admins — can see your bid amount until the deadline.
+           {t("Your bid is sealed until")} <strong>{new Date(tender.deadline).toLocaleDateString(LOCALE)}</strong>{t(". No one — including admins — can see your bid amount until the deadline.")}
           </Alert>
         )}
         {result && (
@@ -109,23 +109,23 @@ function BidDialog({ tender, open, onClose, onBidSubmit }) {
         )}
         {!result?.success && (
           <Stack spacing={2}>
-            <TextField label="Bid Amount (₹)" type="number" fullWidth value={form.amount}
+            <TextField label={t("Bid Amount (₹)")} type="number" fullWidth value={form.amount}
               onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-              helperText={tender ? `Budget: ₹${tender.budget?.toLocaleString('en-IN')}` : ''} />
-            <TextField label="Technical Score (0-100)" type="number" fullWidth value={form.technical_score}
+              helperText={tender ? `Budget: ₹${tender.budget?.toLocaleString(LOCALE)}` : ''} />
+            <TextField label={t("Technical Score (0-100)")} type="number" fullWidth value={form.technical_score}
               onChange={e => setForm(f => ({ ...f, technical_score: e.target.value }))}
-              helperText="Self-assessed technical capability score" />
-            <TextField label="Proposal / Technical Approach" multiline rows={4} fullWidth value={form.proposal}
+              helperText={t("Self-assessed technical capability score")} />
+            <TextField label={t("Proposal / Technical Approach")} multiline rows={4} fullWidth value={form.proposal}
               onChange={e => setForm(f => ({ ...f, proposal: e.target.value }))} />
           </Stack>
         )}
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
         {!result?.success && (
           <Button variant="contained" startIcon={<Send />} disabled={submitting || !form.amount}
             onClick={handleSubmit} sx={{ bgcolor: NAVY }}>
-            {submitting ? 'Submitting...' : 'Submit Sealed Bid'}
+            {submitting ? t("Submitting...") : t("Submit Sealed Bid")}
           </Button>
         )}
       </DialogActions>
@@ -179,15 +179,15 @@ export default function ContractorDashboard() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Contractor Portal</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Contractor Portal")}</Typography>
         <Typography variant="body2" color="text.secondary">
-          ಗುತ್ತಿಗೆದಾರ ಪೋರ್ಟಲ್ · Manage your profile, bids, and projects
+         {t("ಗುತ್ತಿಗೆದಾರ ಪೋರ್ಟಲ್ · Manage your profile, bids, and projects")}
         </Typography>
       </Box>
 
       {!profile && (
         <Alert severity="warning" sx={{ mb: 3 }}>
-          Complete your contractor profile to start bidding on government tenders.
+         {t("Complete your contractor profile to start bidding on government tenders.")}
         </Alert>
       )}
 
@@ -195,24 +195,24 @@ export default function ContractorDashboard() {
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
           <Typography variant="h4" sx={{ fontWeight: 800, color: NAVY }}>{bids.length}</Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>Total Bids</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Total Bids")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#10B981' }}>{bids.filter(b => b.is_winner).length}</Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>Tenders Won</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Tenders Won")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#0891B2' }}>{myProjects.length}</Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>Active Projects</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Active Projects")}</Typography>
         </CardContent></Card></Grid>
         <Grid item xs={6} sm={3}><Card><CardContent sx={{ p: 2 }}>
           <Typography variant="h4" sx={{ fontWeight: 800, color: GOLD }}>{tenders.length}</Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>Open Tenders</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("Open Tenders")}</Typography>
         </CardContent></Card></Grid>
       </Grid>
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: '1px solid #E2E8F0' }}>
-        <Tab label="My Profile" />
+        <Tab label={t("My Profile")} />
         <Tab label={`Open Tenders (${tenders.length})`} />
         <Tab label={`My Bids (${bids.length})`} />
         <Tab label={`My Projects (${myProjects.length})`} />
@@ -227,14 +227,14 @@ export default function ContractorDashboard() {
           <Grid item xs={12} md={5}>
             <Card>
               <CardContent sx={{ p: 3 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>How to Bid</Typography>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>{t("How to Bid")}</Typography>
                 <Stack spacing={2}>
                   {[
-                    { n: 1, t: 'Complete your profile', d: 'Fill in company details, license, GST, and specialization.' },
-                    { n: 2, t: 'Browse Open Tenders', d: 'View all government tenders open for bidding.' },
-                    { n: 3, t: 'Submit Sealed Bid', d: 'Your bid is encrypted and sealed until the deadline.' },
-                    { n: 4, t: 'Composite Scoring', d: 'Price (40%) + Technical Score (60%) determines winner.' },
-                    { n: 5, t: 'All on Public Ledger', d: 'Every bid and award is recorded immutably.' },
+                    { n: 1, t: t("Complete your profile"), d: t("Fill in company details, license, GST, and specialization.") },
+                    { n: 2, t: t("Browse Open Tenders"), d: t("View all government tenders open for bidding.") },
+                    { n: 3, t: t("Submit Sealed Bid"), d: t("Your bid is encrypted and sealed until the deadline.") },
+                    { n: 4, t: t("Composite Scoring"), d: t("Price (40%) + Technical Score (60%) determines winner.") },
+                    { n: 5, t: t("All on Public Ledger"), d: t("Every bid and award is recorded immutably.") },
                   ].map(s => (
                     <Box key={s.n} sx={{ display: 'flex', gap: 2 }}>
                       <Avatar sx={{ width: 28, height: 28, bgcolor: NAVY, fontSize: 13 }}>{s.n}</Avatar>
@@ -254,7 +254,7 @@ export default function ContractorDashboard() {
       {/* Tab 1: Open Tenders */}
       {tab === 1 && (
         <Grid container spacing={3}>
-          {tenders.length === 0 && <Grid item xs={12}><Alert severity="info">No open tenders right now.</Alert></Grid>}
+          {tenders.length === 0 && <Grid item xs={12}><Alert severity="info">{t("No open tenders right now.")}</Alert></Grid>}
           {tenders.map(t => {
             const hasBid = bids.some(b => b.tender_id === t.id);
             const deadline = new Date(t.deadline);
@@ -265,32 +265,32 @@ export default function ContractorDashboard() {
                   <CardContent sx={{ p: 2.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Chip label={t.category} size="small" variant="outlined" sx={{ color: '#64748B' }} />
-                      {hasBid && <Chip icon={<CheckCircle fontSize="small" />} label="Bid Submitted" size="small"
+                      {hasBid && <Chip icon={<CheckCircle fontSize="small" />} label={i18nT("Bid Submitted")} size="small"
                         sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981' }} />}
                     </Box>
                     <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>{t.title}</Typography>
                     <Typography variant="caption" color="text.secondary">{t.dept_name}</Typography>
                     <Grid container spacing={1} sx={{ mt: 1 }}>
                       <Grid item xs={6}>
-                        <Typography variant="caption" color="text.secondary">Budget</Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{t.budget?.toLocaleString('en-IN')}</Typography>
+                        <Typography variant="caption" color="text.secondary">{i18nT("Budget")}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{t.budget?.toLocaleString(LOCALE)}</Typography>
                       </Grid>
                       <Grid item xs={6}>
-                        <Typography variant="caption" color="text.secondary">Deadline</Typography>
+                        <Typography variant="caption" color="text.secondary">{i18nT("Deadline")}</Typography>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: daysLeft < 7 ? '#EF4444' : '#374151' }}>
-                          {daysLeft > 0 ? `${daysLeft} days left` : 'Expired'}
+                          {daysLeft > 0 ? `${daysLeft} days left` : i18nT("Expired")}
                         </Typography>
                       </Grid>
                       <Grid item xs={6}>
-                        <Typography variant="caption" color="text.secondary">Bids Received</Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}><Lock fontSize="inherit" sx={{ fontSize: 12 }} /> {t.bid_count} (sealed)</Typography>
+                        <Typography variant="caption" color="text.secondary">{i18nT("Bids Received")}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}><Lock fontSize="inherit" sx={{ fontSize: 12 }} /> {t.bid_count} {i18nT("(sealed)")}</Typography>
                       </Grid>
                     </Grid>
                     <Button variant="contained" fullWidth size="small" sx={{ mt: 2, bgcolor: hasBid ? '#64748B' : NAVY }}
                       disabled={hasBid || daysLeft <= 0 || !profile}
                       startIcon={hasBid ? <CheckCircle /> : <Gavel />}
                       onClick={() => setBidTarget(t)}>
-                      {hasBid ? 'Bid Submitted' : daysLeft <= 0 ? 'Deadline Passed' : !profile ? 'Complete Profile First' : 'Submit Bid'}
+                      {hasBid ? i18nT("Bid Submitted") : daysLeft <= 0 ? i18nT("Deadline Passed") : !profile ? i18nT("Complete Profile First") : i18nT("Submit Bid")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -306,13 +306,13 @@ export default function ContractorDashboard() {
           <Table size="small">
             <TableHead sx={{ bgcolor: '#F8FAFC' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Tender</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Bid Amount</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Tech Score</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Composite</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Submitted</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Tender")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Department")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Bid Amount")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Tech Score")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Composite")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Status")}</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>{t("Submitted")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -323,8 +323,8 @@ export default function ContractorDashboard() {
                   </TableCell>
                   <TableCell><Typography variant="caption">{b.dept_name}</Typography></TableCell>
                   <TableCell>
-                    {b.revealed ? `₹${b.amount?.toLocaleString('en-IN')}` : (
-                      <Chip icon={<Lock fontSize="inherit" />} label="Sealed" size="small"
+                    {b.revealed ? `₹${b.amount?.toLocaleString(LOCALE)}` : (
+                      <Chip icon={<Lock fontSize="inherit" />} label={t("Sealed")} size="small"
                         sx={{ fontSize: 10, bgcolor: alpha('#64748B', 0.1), color: '#64748B' }} />
                     )}
                   </TableCell>
@@ -338,20 +338,20 @@ export default function ContractorDashboard() {
                   </TableCell>
                   <TableCell>
                     {b.is_winner ? (
-                      <Chip icon={<Star fontSize="small" />} label="WON" size="small"
+                      <Chip icon={<Star fontSize="small" />} label={t("WON")} size="small"
                         sx={{ bgcolor: alpha('#10B981', 0.1), color: '#10B981', fontWeight: 700 }} />
                     ) : b.tender_status === 'awarded' ? (
-                      <Chip label="Not selected" size="small" sx={{ color: '#64748B' }} />
+                      <Chip label={t("Not selected")} size="small" sx={{ color: '#64748B' }} />
                     ) : (
-                      <Chip icon={<Lock fontSize="small" />} label="Sealed" size="small"
+                      <Chip icon={<Lock fontSize="small" />} label={t("Sealed")} size="small"
                         sx={{ bgcolor: alpha(GOLD, 0.1), color: '#92400E' }} />
                     )}
                   </TableCell>
-                  <TableCell><Typography variant="caption">{new Date(b.submitted_at).toLocaleDateString('en-IN')}</Typography></TableCell>
+                  <TableCell><Typography variant="caption">{new Date(b.submitted_at).toLocaleDateString(LOCALE)}</Typography></TableCell>
                 </TableRow>
               ))}
               {bids.length === 0 && (
-                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', py: 4, color: '#94A3B8' }}>No bids submitted yet.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', py: 4, color: '#94A3B8' }}>{t("No bids submitted yet.")}</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
@@ -361,7 +361,7 @@ export default function ContractorDashboard() {
       {/* Tab 3: My Projects */}
       {tab === 3 && (
         <Grid container spacing={3}>
-          {myProjects.length === 0 && <Grid item xs={12}><Alert severity="info">No projects assigned yet. Win a tender to get your first project!</Alert></Grid>}
+          {myProjects.length === 0 && <Grid item xs={12}><Alert severity="info">{t("No projects assigned yet. Win a tender to get your first project!")}</Alert></Grid>}
           {myProjects.map(p => (
             <Grid item xs={12} sm={6} key={p.id}>
               <Card>
@@ -375,18 +375,18 @@ export default function ContractorDashboard() {
                   <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>{p.title}</Typography>
                   <Box sx={{ my: 1.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="caption" color="text.secondary">Completion</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Completion")}</Typography>
                       <Typography variant="caption" sx={{ fontWeight: 700 }}>{p.completion_pct}%</Typography>
                     </Box>
                     <LinearProgress variant="determinate" value={p.completion_pct} sx={{ height: 6, borderRadius: 3 }} />
                   </Box>
                   <Grid container spacing={1}>
                     <Grid item xs={6}>
-                      <Typography variant="caption" color="text.secondary">Budget</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>₹{p.budget?.toLocaleString('en-IN')}</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Budget")}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>₹{p.budget?.toLocaleString(LOCALE)}</Typography>
                     </Grid>
                     <Grid item xs={6}>
-                      <Typography variant="caption" color="text.secondary">End Date</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("End Date")}</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{p.expected_end_date}</Typography>
                     </Grid>
                   </Grid>
@@ -399,18 +399,18 @@ export default function ContractorDashboard() {
 
       {/* Edit Profile Dialog */}
       <Dialog open={editProfile} onClose={() => setEditProfile(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ bgcolor: NAVY, color: '#fff' }}>Edit Contractor Profile</DialogTitle>
+        <DialogTitle sx={{ bgcolor: NAVY, color: '#fff' }}>{t("Edit Contractor Profile")}</DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Grid container spacing={2}>
             {[
-              { label: 'Company Name', key: 'company_name' },
-              { label: 'License Number', key: 'license_no' },
-              { label: 'GST Number', key: 'gst_no' },
-              { label: 'PAN Number', key: 'pan_no' },
-              { label: 'Experience (Years)', key: 'experience_years', type: 'number' },
-              { label: 'Annual Turnover (Cr)', key: 'turnover_cr', type: 'number' },
-              { label: 'Address', key: 'address' },
-              { label: 'Specialization', key: 'specialization' },
+              { label: t("Company Name"), key: 'company_name' },
+              { label: t("License Number"), key: 'license_no' },
+              { label: t("GST Number"), key: 'gst_no' },
+              { label: t("PAN Number"), key: 'pan_no' },
+              { label: t("Experience (Years)"), key: 'experience_years', type: 'number' },
+              { label: t("Annual Turnover (Cr)"), key: 'turnover_cr', type: 'number' },
+              { label: t("Address"), key: 'address' },
+              { label: t("Specialization"), key: 'specialization' },
             ].map(f => (
               <Grid item xs={12} sm={6} key={f.key}>
                 <TextField fullWidth size="small" label={f.label} type={f.type || 'text'}
@@ -420,8 +420,8 @@ export default function ContractorDashboard() {
             ))}
             <Grid item xs={12} sm={6}>
               <FormControl fullWidth size="small">
-                <InputLabel>Contractor Type</InputLabel>
-                <Select value={profileForm.contractor_type || ''} label="Contractor Type"
+                <InputLabel>{t("Contractor Type")}</InputLabel>
+                <Select value={profileForm.contractor_type || ''} label={t("Contractor Type")}
                   onChange={e => setProfileForm(pf => ({ ...pf, contractor_type: e.target.value }))}>
                   {CONTRACTOR_TYPES.map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
                 </Select>
@@ -430,8 +430,8 @@ export default function ContractorDashboard() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setEditProfile(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleSaveProfile} sx={{ bgcolor: NAVY }}>Save Profile</Button>
+          <Button onClick={() => setEditProfile(false)}>{t("Cancel")}</Button>
+          <Button variant="contained" onClick={handleSaveProfile} sx={{ bgcolor: NAVY }}>{t("Save Profile")}</Button>
         </DialogActions>
       </Dialog>
 

@@ -13,25 +13,26 @@ import {
 import { getProjects, getProjectStats, getProjectDetail, fileObjection } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+import { t, LOCALE } from '../i18n';
 const NAVY = '#0D1B2A';
 const GOLD = '#F59E0B';
 
 const STATUS_CONFIG = {
-  planning:  { label:'Planning',   color:'#8B5CF6', icon:<Schedule fontSize="small" /> },
-  ongoing:   { label:'Ongoing',    color:'#0891B2', icon:<Construction fontSize="small" /> },
-  completed: { label:'Completed',  color:'#10B981', icon:<CheckCircle fontSize="small" /> },
-  delayed:   { label:'Delayed',    color:'#EF4444', icon:<Warning fontSize="small" /> },
-  suspended: { label:'Suspended',  color:'#F59E0B', icon:<Cancel fontSize="small" /> },
-  cancelled: { label:'Cancelled',  color:'#6B7280', icon:<Cancel fontSize="small" /> },
+  planning:  { label:t("Planning"),   color:'#8B5CF6', icon:<Schedule fontSize="small" /> },
+  ongoing:   { label:t("Ongoing"),    color:'#0891B2', icon:<Construction fontSize="small" /> },
+  completed: { label:t("Completed"),  color:'#10B981', icon:<CheckCircle fontSize="small" /> },
+  delayed:   { label:t("Delayed"),    color:'#EF4444', icon:<Warning fontSize="small" /> },
+  suspended: { label:t("Suspended"),  color:'#F59E0B', icon:<Cancel fontSize="small" /> },
+  cancelled: { label:t("Cancelled"),  color:'#6B7280', icon:<Cancel fontSize="small" /> },
 };
 
 // Demo projects used as fallbacks for richer UI previews
 const DEMO_PROJECTS = [
-  { id: -1, title: 'Demo Road Repair - Jayanagar', description: 'Road resurfacing and drainage repair in Jayanagar ward.', category: 'Road Infrastructure', status: 'ongoing', completion_pct: 10, budget: 500000, actual_cost: 50000, location: 'Jayanagar, Bengaluru', contractor_name: 'Rajesh Constructions Pvt Ltd' },
-  { id: -2, title: 'Demo PHC - Yelahanka', description: 'Primary Health Center construction with OPD and lab.', category: 'Healthcare Infrastructure', status: 'completed', completion_pct: 100, budget: 1200000, actual_cost: 1180000, location: 'Yelahanka', contractor_name: 'BuildRight Infra Solutions' },
-  { id: -3, title: 'Demo Smart Meters - North Zone', description: 'Installation of 5000 IoT water meters.', category: 'Water Infrastructure', status: 'ongoing', completion_pct: 20, budget: 450000, actual_cost: 85000, location: 'Bengaluru North Zone', contractor_name: 'AquaTech Water Solutions' },
-  { id: -4, title: 'Demo School Building - Kolar', description: 'New government high school with smart classrooms.', category: 'Education Infrastructure', status: 'delayed', completion_pct: 25, budget: 1800000, actual_cost: 450000, location: 'Kolar Town', contractor_name: 'BuildRight Infra Solutions' },
-  { id: -5, title: 'Demo Rural Roads - Tumkur', description: 'Connectivity works for 8 villages, all-weather roads.', category: 'Road Infrastructure', status: 'planning', completion_pct: 0, budget: 620000, actual_cost: 0, location: 'Tumkur District', contractor_name: 'Rajesh Constructions Pvt Ltd' },
+  { id: -1, title: t("Demo Road Repair - Jayanagar"), description: t("Road resurfacing and drainage repair in Jayanagar ward."), category: 'Road Infrastructure', status: 'ongoing', completion_pct: 10, budget: 500000, actual_cost: 50000, location: 'Jayanagar, Bengaluru', contractor_name: 'Rajesh Constructions Pvt Ltd' },
+  { id: -2, title: t("Demo PHC - Yelahanka"), description: t("Primary Health Center construction with OPD and lab."), category: 'Healthcare Infrastructure', status: 'completed', completion_pct: 100, budget: 1200000, actual_cost: 1180000, location: 'Yelahanka', contractor_name: 'BuildRight Infra Solutions' },
+  { id: -3, title: t("Demo Smart Meters - North Zone"), description: t("Installation of 5000 IoT water meters."), category: 'Water Infrastructure', status: 'ongoing', completion_pct: 20, budget: 450000, actual_cost: 85000, location: 'Bengaluru North Zone', contractor_name: 'AquaTech Water Solutions' },
+  { id: -4, title: t("Demo School Building - Kolar"), description: t("New government high school with smart classrooms."), category: 'Education Infrastructure', status: 'delayed', completion_pct: 25, budget: 1800000, actual_cost: 450000, location: 'Kolar Town', contractor_name: 'BuildRight Infra Solutions' },
+  { id: -5, title: t("Demo Rural Roads - Tumkur"), description: t("Connectivity works for 8 villages, all-weather roads."), category: 'Road Infrastructure', status: 'planning', completion_pct: 0, budget: 620000, actual_cost: 0, location: 'Tumkur District', contractor_name: 'Rajesh Constructions Pvt Ltd' },
 ];
 
 function StatCard({ label, value, sublabel, color, icon }) {
@@ -79,7 +80,7 @@ function ProjectCard({ project, onClick }) {
 
         <Box sx={{ my: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-            <Typography variant="caption" color="text.secondary">Completion</Typography>
+            <Typography variant="caption" color="text.secondary">{t("Completion")}</Typography>
             <Typography variant="caption" sx={{ fontWeight: 700, color: sc.color }}>{project.completion_pct}%</Typography>
           </Box>
           <LinearProgress variant="determinate" value={project.completion_pct}
@@ -90,13 +91,13 @@ function ProjectCard({ project, onClick }) {
           <Grid item xs={6}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <AttachMoney sx={{ fontSize: 14, color: '#64748B' }} />
-              <Typography variant="caption" color="text.secondary">Budget: <strong>{budget}</strong></Typography>
+              <Typography variant="caption" color="text.secondary">{t("Budget:")} <strong>{budget}</strong></Typography>
             </Box>
           </Grid>
           <Grid item xs={6}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <AttachMoney sx={{ fontSize: 14, color: '#10B981' }} />
-              <Typography variant="caption" color="text.secondary">Spent: <strong>{spent}</strong></Typography>
+              <Typography variant="caption" color="text.secondary">{t("Spent:")} <strong>{spent}</strong></Typography>
             </Box>
           </Grid>
           <Grid item xs={12}>
@@ -109,7 +110,7 @@ function ProjectCard({ project, onClick }) {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Person sx={{ fontSize: 14, color: '#64748B' }} />
               <Typography variant="caption" color="text.secondary">
-                {project.contractor_name || 'Contractor TBD'}
+                {project.contractor_name || t("Contractor TBD")}
                 {project.dept_name && <> · {project.dept_name}</>}
               </Typography>
             </Box>
@@ -148,15 +149,15 @@ function ProjectDetailDialog({ project, open, onClose }) {
       // provide demo updates/objections when none exist for better UX
       if ((!fetched.updates || fetched.updates.length === 0) && project.id < 0) {
         fetched.updates = [
-          { id: -201, actor_name: 'Rajesh Constructions', actor_role: 'contractor', update_type: 'milestone', description: 'Site survey and clearing complete.', created_at: '2026-04-10', completion_pct: 5 },
-          { id: -202, actor_name: 'Rajesh Constructions', actor_role: 'contractor', update_type: 'progress', description: 'GSB layer laid for first 6km.', created_at: '2026-05-02', completion_pct: 15 },
-          { id: -203, actor_name: 'Officer Nagaraj', actor_role: 'officer', update_type: 'progress', description: 'DBM application started at km 0-4.', created_at: '2026-06-20', completion_pct: project.completion_pct },
+          { id: -201, actor_name: 'Rajesh Constructions', actor_role: 'contractor', update_type: 'milestone', description: t("Site survey and clearing complete."), created_at: '2026-04-10', completion_pct: 5 },
+          { id: -202, actor_name: 'Rajesh Constructions', actor_role: 'contractor', update_type: 'progress', description: t("GSB layer laid for first 6km."), created_at: '2026-05-02', completion_pct: 15 },
+          { id: -203, actor_name: 'Officer Nagaraj', actor_role: 'officer', update_type: 'progress', description: t("DBM application started at km 0-4."), created_at: '2026-06-20', completion_pct: project.completion_pct },
         ];
       }
       if ((!fetched.objections || fetched.objections.length === 0) && project.id < 0) {
         fetched.objections = [
-          { id: -301, citizen_name: 'Priya Sharma', subject: 'Dust nuisance during works', description: 'Heavy dust near residences; request water sprinkling.', category: 'objection', status: 'open', created_at: '2026-06-12' },
-          { id: -302, citizen_name: 'Ravi Kumar', subject: 'Traffic diversion plan unclear', description: 'Please display diversion maps.', category: 'query', status: 'answered', response: 'Diversion maps uploaded on site.', responded_at: '2026-06-18' },
+          { id: -301, citizen_name: 'Priya Sharma', subject: 'Dust nuisance during works', description: t("Heavy dust near residences; request water sprinkling."), category: 'objection', status: 'open', created_at: '2026-06-12' },
+          { id: -302, citizen_name: 'Ravi Kumar', subject: 'Traffic diversion plan unclear', description: t("Please display diversion maps."), category: 'query', status: 'answered', response: 'Diversion maps uploaded on site.', responded_at: '2026-06-18' },
         ];
       }
       setDetail(fetched);
@@ -169,7 +170,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
     setSubmitting(true);
     try {
       await fileObjection(project.id, objForm);
-      setSuccess('Your query/objection has been filed and is publicly visible.');
+      setSuccess(t("Your query/objection has been filed and is publicly visible."));
       setObjForm({ subject: '', description: '', category: 'query' });
       // Refresh
       const r = await getProjectDetail(project.id);
@@ -206,13 +207,13 @@ function ProjectDetailDialog({ project, open, onClose }) {
             <Box sx={{ p: 3, borderBottom: '1px solid #F1F5F9' }}>
               <Card sx={{ mb: 2, bgcolor: alpha('#0891B2', 0.04), border: `1px solid ${alpha('#0891B2', 0.16)}` }}>
                 <CardContent sx={{ p: 2.2 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: NAVY, mb: 1 }}>Milestone progress</Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: NAVY, mb: 1 }}>{t("Milestone progress")}</Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Next visible milestone target: every 2 weeks for active work and monthly review for completed phases.
+                   {t("Next visible milestone target: every 2 weeks for active work and monthly review for completed phases.")}
                   </Typography>
                   <Box sx={{ mt: 1.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="caption" color="text.secondary">Current progress</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Current progress")}</Typography>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: sc.color }}>{project?.completion_pct}%</Typography>
                     </Box>
                     <LinearProgress variant="determinate" value={project?.completion_pct || 0} sx={{ height: 8, borderRadius: 999, bgcolor: alpha(sc.color, 0.12), '& .MuiLinearProgress-bar': { bgcolor: sc.color, borderRadius: 999 } }} />
@@ -222,45 +223,45 @@ function ProjectDetailDialog({ project, open, onClose }) {
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
                   <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-                    <Typography variant="caption" color="text.secondary">Description</Typography>
+                    <Typography variant="caption" color="text.secondary">{t("Description")}</Typography>
                     <Typography variant="body2" sx={{ mt: 0.5 }}>{detail.description}</Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Stack spacing={1}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Budget</Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700 }}>₹{detail.budget?.toLocaleString('en-IN')}</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Budget")}</Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700 }}>₹{detail.budget?.toLocaleString(LOCALE)}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Amount Spent</Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>₹{detail.actual_cost?.toLocaleString('en-IN')}</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Amount Spent")}</Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>₹{detail.actual_cost?.toLocaleString(LOCALE)}</Typography>
                     </Box>
                     <LinearProgress variant="determinate"
                       value={detail.budget > 0 ? Math.min(100, (detail.actual_cost / detail.budget) * 100) : 0}
                       sx={{ height: 6, borderRadius: 3 }} />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Contractor</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Contractor")}</Typography>
                       <Typography variant="caption" sx={{ fontWeight: 700 }}>{detail.contractor_name}</Typography>
                     </Box>
                     {detail.contractor_type && (
                       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography variant="caption" color="text.secondary">Type</Typography>
-                        <Typography variant="caption">{detail.contractor_type} · {detail.experience_years}yr exp</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("Type")}</Typography>
+                        <Typography variant="caption">{detail.contractor_type} · {detail.experience_years}{t("yr exp")}</Typography>
                       </Box>
                     )}
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Start Date</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Start Date")}</Typography>
                       <Typography variant="caption">{detail.start_date}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Expected Completion</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Expected Completion")}</Typography>
                       <Typography variant="caption" sx={{ color: detail.status === 'delayed' ? '#EF4444' : 'inherit' }}>
                         {detail.expected_end_date}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" color="text.secondary">Location</Typography>
+                      <Typography variant="caption" color="text.secondary">{t("Location")}</Typography>
                       <Typography variant="caption" sx={{ textAlign: 'right', maxWidth: '60%' }}>{detail.location}</Typography>
                     </Box>
                   </Stack>
@@ -277,7 +278,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
             {objTab === 0 && (
               <Box sx={{ p: 3 }}>
                 {detail.updates?.length === 0 ? (
-                  <Typography color="text.secondary" variant="body2">No updates yet.</Typography>
+                  <Typography color="text.secondary" variant="body2">{t("No updates yet.")}</Typography>
                 ) : (
                   <Stack spacing={2}>
                     {detail.updates.map((u, i) => (
@@ -293,7 +294,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
                             <Chip size="small" label={u.update_type.toUpperCase()} sx={{ fontSize: 10, height: 18,
                               bgcolor: u.update_type === 'delay' ? alpha('#EF4444', 0.1) : u.update_type === 'completion' ? alpha('#10B981', 0.1) : alpha(NAVY, 0.05),
                               color: u.update_type === 'delay' ? '#EF4444' : u.update_type === 'completion' ? '#10B981' : NAVY }} />
-                            <Typography variant="caption" color="text.secondary">{u.actor_name} · {new Date(u.created_at).toLocaleDateString('en-IN')}</Typography>
+                            <Typography variant="caption" color="text.secondary">{u.actor_name} · {new Date(u.created_at).toLocaleDateString(LOCALE)}</Typography>
                             {u.completion_pct !== null && <Chip size="small" label={`${u.completion_pct}%`} sx={{ fontSize: 10, height: 18, bgcolor: alpha(GOLD, 0.1), color: '#92400E' }} />}
                           </Box>
                           <Typography variant="body2">{u.description}</Typography>
@@ -309,35 +310,35 @@ function ProjectDetailDialog({ project, open, onClose }) {
               <Box sx={{ p: 3 }}>
                 {user?.role === 'citizen' && (
                   <Paper variant="outlined" sx={{ p: 2.5, mb: 3, borderRadius: 2, borderColor: alpha(GOLD, 0.4), bgcolor: alpha(GOLD, 0.03) }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>Raise a Query or Objection</Typography>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>{t("Raise a Query or Objection")}</Typography>
                     {success && <Alert severity={success.startsWith('Error') ? 'error' : 'success'} sx={{ mb: 2 }} onClose={() => setSuccess('')}>{success}</Alert>}
                     <Grid container spacing={1.5}>
                       <Grid item xs={12} sm={8}>
-                        <TextField fullWidth size="small" label="Subject" value={objForm.subject}
+                        <TextField fullWidth size="small" label={t("Subject")} value={objForm.subject}
                           onChange={e => setObjForm(f => ({ ...f, subject: e.target.value }))} />
                       </Grid>
                       <Grid item xs={12} sm={4}>
                         <FormControl fullWidth size="small">
-                          <InputLabel>Type</InputLabel>
-                          <Select value={objForm.category} label="Type" onChange={e => setObjForm(f => ({ ...f, category: e.target.value }))}>
-                            <MenuItem value="query">Query</MenuItem>
-                            <MenuItem value="objection">Objection</MenuItem>
-                            <MenuItem value="complaint">Complaint</MenuItem>
-                            <MenuItem value="suggestion">Suggestion</MenuItem>
+                          <InputLabel>{t("Type")}</InputLabel>
+                          <Select value={objForm.category} label={t("Type")} onChange={e => setObjForm(f => ({ ...f, category: e.target.value }))}>
+                            <MenuItem value="query">{t("Query")}</MenuItem>
+                            <MenuItem value="objection">{t("Objection")}</MenuItem>
+                            <MenuItem value="complaint">{t("Complaint")}</MenuItem>
+                            <MenuItem value="suggestion">{t("Suggestion")}</MenuItem>
                           </Select>
                         </FormControl>
                       </Grid>
                       <Grid item xs={12}>
-                        <TextField fullWidth size="small" label="Description" multiline rows={3} value={objForm.description}
+                        <TextField fullWidth size="small" label={t("Description")} multiline rows={3} value={objForm.description}
                           onChange={e => setObjForm(f => ({ ...f, description: e.target.value }))} />
                       </Grid>
                       <Grid item xs={12}>
                         <Button variant="contained" endIcon={<Send />} disabled={submitting || !objForm.subject || !objForm.description}
                           onClick={handleSubmitObjection} sx={{ bgcolor: NAVY }}>
-                          {submitting ? 'Submitting...' : 'Submit Publicly'}
+                          {submitting ? t("Submitting...") : t("Submit Publicly")}
                         </Button>
                         <Typography variant="caption" color="text.secondary" sx={{ ml: 2 }}>
-                          Visible to all citizens. Officers will respond officially.
+                         {t("Visible to all citizens. Officers will respond officially.")}
                         </Typography>
                       </Grid>
                     </Grid>
@@ -345,7 +346,7 @@ function ProjectDetailDialog({ project, open, onClose }) {
                 )}
 
                 {detail.objections?.length === 0 ? (
-                  <Typography color="text.secondary" variant="body2">No public queries yet. Be the first to ask!</Typography>
+                  <Typography color="text.secondary" variant="body2">{t("No public queries yet. Be the first to ask!")}</Typography>
                 ) : (
                   <Stack spacing={2}>
                     {detail.objections.map(obj => (
@@ -356,11 +357,11 @@ function ProjectDetailDialog({ project, open, onClose }) {
                             <Chip size="small" label={obj.category.toUpperCase()} sx={{ fontSize: 10, height: 18,
                               bgcolor: obj.category === 'objection' ? alpha('#EF4444', 0.1) : obj.category === 'complaint' ? alpha('#D97706', 0.1) : alpha('#0891B2', 0.1),
                               color: obj.category === 'objection' ? '#EF4444' : obj.category === 'complaint' ? '#D97706' : '#0891B2' }} />
-                            <Chip size="small" label={obj.status === 'answered' ? 'ANSWERED' : 'OPEN'} sx={{ fontSize: 10, height: 18,
+                            <Chip size="small" label={obj.status === 'answered' ? t("ANSWERED") : t("OPEN")} sx={{ fontSize: 10, height: 18,
                               bgcolor: obj.status === 'answered' ? alpha('#10B981', 0.1) : alpha('#F59E0B', 0.1),
                               color: obj.status === 'answered' ? '#10B981' : '#D97706' }} />
                           </Box>
-                          <Typography variant="caption" color="text.secondary">{new Date(obj.created_at).toLocaleDateString('en-IN')}</Typography>
+                          <Typography variant="caption" color="text.secondary">{new Date(obj.created_at).toLocaleDateString(LOCALE)}</Typography>
                         </Box>
                         <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>{obj.subject}</Typography>
                         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{obj.description}</Typography>
@@ -369,10 +370,10 @@ function ProjectDetailDialog({ project, open, onClose }) {
                         {obj.response && (
                           <Box sx={{ mt: 1.5, p: 1.5, bgcolor: alpha('#10B981', 0.05), borderRadius: 1.5, borderLeft: '3px solid #10B981' }}>
                             <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981', display: 'block', mb: 0.5 }}>
-                              OFFICIAL RESPONSE
+                             {t("OFFICIAL RESPONSE")}
                             </Typography>
                             <Typography variant="body2">{obj.response}</Typography>
-                            <Typography variant="caption" color="text.secondary">— {new Date(obj.responded_at).toLocaleDateString('en-IN')}</Typography>
+                            <Typography variant="caption" color="text.secondary">— {new Date(obj.responded_at).toLocaleDateString(LOCALE)}</Typography>
                           </Box>
                         )}
                       </Paper>
@@ -382,10 +383,10 @@ function ProjectDetailDialog({ project, open, onClose }) {
               </Box>
             )}
           </>
-        ) : <Alert severity="error" sx={{ m: 3 }}>Failed to load project details.</Alert>}
+        ) : <Alert severity="error" sx={{ m: 3 }}>{t("Failed to load project details.")}</Alert>}
       </DialogContent>
       <DialogActions sx={{ p: 2, borderTop: '1px solid #F1F5F9' }}>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogActions>
     </Dialog>
   );
@@ -420,44 +421,44 @@ export default function Projects() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>Public Development Projects</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: NAVY }}>{t("Public Development Projects")}</Typography>
         <Typography variant="body2" color="text.secondary">
-          ಸಾರ್ವಜನಿಕ ಅಭಿವೃದ್ಧಿ ಯೋಜನೆಗಳು · All government projects, contractors, costs, and timelines — publicly visible
+         {t("ಸಾರ್ವಜನಿಕ ಅಭಿವೃದ್ಧಿ ಯೋಜನೆಗಳು · All government projects, contractors, costs, and timelines — publicly visible")}
         </Typography>
       </Box>
 
       {/* Stats */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Total Projects" value={stats?.total} color={NAVY} icon={<AccountBalance />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Ongoing" value={stats?.ongoing} color="#0891B2" icon={<Construction />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Completed" value={stats?.completed} color="#10B981" icon={<CheckCircle />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Delayed" value={stats?.delayed} color="#EF4444" icon={<Warning />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Total Budget" value={`₹${((stats?.totalBudget||0)/10000000).toFixed(1)}Cr`} color={GOLD} icon={<AttachMoney />} /></Grid>
-        <Grid item xs={6} sm={4} md={2}><StatCard label="Amount Spent" value={`₹${((stats?.totalSpent||0)/10000000).toFixed(1)}Cr`} color="#10B981" icon={<TrendingUp />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Total Projects")} value={stats?.total} color={NAVY} icon={<AccountBalance />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Ongoing")} value={stats?.ongoing} color="#0891B2" icon={<Construction />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Completed")} value={stats?.completed} color="#10B981" icon={<CheckCircle />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Delayed")} value={stats?.delayed} color="#EF4444" icon={<Warning />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Total Budget")} value={`₹${((stats?.totalBudget||0)/10000000).toFixed(1)}Cr`} color={GOLD} icon={<AttachMoney />} /></Grid>
+        <Grid item xs={6} sm={4} md={2}><StatCard label={t("Amount Spent")} value={`₹${((stats?.totalSpent||0)/10000000).toFixed(1)}Cr`} color="#10B981" icon={<TrendingUp />} /></Grid>
       </Grid>
 
       {/* Filters */}
       <Paper variant="outlined" sx={{ p: 2, mb: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
         <FilterList sx={{ color: '#64748B' }} />
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel>Status</InputLabel>
-          <Select value={filterStatus} label="Status" onChange={e => setFilterStatus(e.target.value)}>
-            <MenuItem value="">All Status</MenuItem>
+          <InputLabel>{t("Status")}</InputLabel>
+          <Select value={filterStatus} label={t("Status")} onChange={e => setFilterStatus(e.target.value)}>
+            <MenuItem value="">{t("All Status")}</MenuItem>
             {Object.entries(STATUS_CONFIG).map(([k, v]) => <MenuItem key={k} value={k}>{v.label}</MenuItem>)}
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Category</InputLabel>
-          <Select value={filterCategory} label="Category" onChange={e => setFilterCategory(e.target.value)}>
-            <MenuItem value="">All Categories</MenuItem>
+          <InputLabel>{t("Category")}</InputLabel>
+          <Select value={filterCategory} label={t("Category")} onChange={e => setFilterCategory(e.target.value)}>
+            <MenuItem value="">{t("All Categories")}</MenuItem>
             {categories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
           </Select>
         </FormControl>
         {(filterStatus || filterCategory) && (
-          <Button size="small" onClick={() => { setFilterStatus(''); setFilterCategory(''); }}>Clear</Button>
+          <Button size="small" onClick={() => { setFilterStatus(''); setFilterCategory(''); }}>{t("Clear")}</Button>
         )}
         <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
-          Showing {projects.length} project{projects.length !== 1 ? 's' : ''}
+         {t("Showing")} {projects.length} {t("project")}{projects.length !== 1 ? 's' : ''}
         </Typography>
       </Paper>
 
@@ -473,7 +474,7 @@ export default function Projects() {
       {projects.length === 0 && (
         <Box sx={{ textAlign: 'center', py: 10 }}>
           <Construction sx={{ fontSize: 48, color: '#E2E8F0', mb: 2 }} />
-          <Typography color="text.secondary">No projects found matching the filters.</Typography>
+          <Typography color="text.secondary">{t("No projects found matching the filters.")}</Typography>
         </Box>
       )}
 
