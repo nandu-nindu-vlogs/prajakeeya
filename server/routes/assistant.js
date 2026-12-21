@@ -189,27 +189,14 @@ router.post('/', optionalAuth, wrap((req, res) => {
 // Default: Microsoft's neural voices (Kannada: Sapna, English: Neerja) through the Edge "Read Aloud" service — no key needed.
 // That service is unofficial, so if GOOGLE_TTS_API_KEY is set, Google Cloud Text-to-Speech is used instead.
 // If both fail, the app falls back to the browser's own voice.
-const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+const { synthesize } = require('../services/edgeTts');
 const EDGE_VOICES = { 'kn-IN': process.env.TTS_VOICE_KN || 'kn-IN-SapnaNeural', 'en-IN': process.env.TTS_VOICE_EN || 'en-IN-NeerjaNeural' };
 const ttsCache = new Map();
 
 async function edgeTts(text, lang) {
-  const tts = new MsEdgeTTS();
-  try {
-    await tts.setMetadata(EDGE_VOICES[lang], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(text, { rate: 0.95 });
-    const chunks = [];
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('timeout')), 15000);
-      audioStream.on('data', c => chunks.push(c));
-      audioStream.on('end', () => { clearTimeout(timer); resolve(); });
-      audioStream.on('close', () => { clearTimeout(timer); resolve(); });
-      audioStream.on('error', e => { clearTimeout(timer); reject(e); });
-    });
-    const buf = Buffer.concat(chunks);
-    if (!buf.length) throw new Error('empty audio');
-    return buf;
-  } finally { try { tts.close(); } catch { /* */ } }
+  const buf = await synthesize(text, EDGE_VOICES[lang]);
+  if (!buf.length) throw new Error('empty audio');
+  return buf;
 }
 
 async function googleTts(text, lang, key) {
