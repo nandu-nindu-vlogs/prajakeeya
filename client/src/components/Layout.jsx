@@ -7,7 +7,7 @@ import {
 import {
   Dashboard, Folder, People, AccountBalance, Gavel, Assessment,
   Book, Public, Warning, ChevronLeft, Menu, Article, SupportAgent,
-  Construction, Business, Shield, Person, Logout, TrendingUp, Login as LoginIcon,
+  Construction, Business, Shield, Groups, Person, Logout, TrendingUp, Login as LoginIcon,
   MenuBook, Leaderboard, Campaign, Balance, Engineering, AccountBalanceWallet, FactCheck, HowToVote, RecordVoiceOver, Dataset
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
@@ -98,6 +98,7 @@ const NAV = {
 
 NAV.public = [
   { label: t("Transparency"),       path: '/public',        icon: <Public fontSize="small" /> },
+  { label: t("Roles and responsibilities"), path: '/roles', icon: <Groups fontSize="small" /> },
   { label: t("Citizen Charter"),    path: '/charter',       icon: <MenuBook fontSize="small" /> },
   { label: t("Scorecard"),          path: '/scorecard',     icon: <Leaderboard fontSize="small" /> },
   { label: t("Budget Tracker"),     path: '/budget',        icon: <AccountBalanceWallet fontSize="small" /> },

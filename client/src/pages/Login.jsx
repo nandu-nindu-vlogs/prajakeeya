@@ -3,7 +3,7 @@ import {
   Box, Card, CardContent, TextField, Button, Typography, Alert,
   Divider, Stack, CircularProgress, InputAdornment, IconButton, alpha, Grid
 } from '@mui/material';
-import { Visibility, VisibilityOff, Shield, Login as LoginIcon } from '@mui/icons-material';
+import { Visibility, VisibilityOff, Shield, Groups, Login as LoginIcon } from '@mui/icons-material';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LangToggle from '../components/LangToggle';
@@ -118,6 +118,11 @@ export default function Login() {
                 </Grid>
               ))}
             </Grid>
+
+            <Button fullWidth variant="outlined" startIcon={<Groups />} onClick={() => navigate('/roles')}
+              sx={{ mt: 2.5, color: GOLD, borderColor: alpha(GOLD, 0.5), fontWeight: 700, '&:hover': { borderColor: GOLD, bgcolor: alpha(GOLD, 0.08) } }}>
+              {t("Roles and responsibilities")}
+            </Button>
 
             <Box sx={{ mt: 3, textAlign: 'center' }}>
               <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.4)' }}>

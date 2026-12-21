@@ -892,6 +892,12 @@ export default {
   "✓ Approve": "✓ ಅನುಮೋದಿಸಿ",
   "🏛️ GOVERNMENT OF KARNATAKA": "🏛️ ಕರ್ನಾಟಕ ಸರ್ಕಾರ",
 
+  'Roles and responsibilities': 'ಪಾತ್ರಗಳು ಮತ್ತು ಜವಾಬ್ದಾರಿಗಳು',
+  'Who does what in Prajakeeya, and what the system stops each role from doing.': 'ಪ್ರಜಾಕೀಯದಲ್ಲಿ ಯಾರು ಏನು ಮಾಡುತ್ತಾರೆ, ಮತ್ತು ಪ್ರತಿ ಪಾತ್ರ ಏನು ಮಾಡದಂತೆ ವ್ಯವಸ್ಥೆ ತಡೆಯುತ್ತದೆ.',
+  'Responsibilities': 'ಜವಾಬ್ದಾರಿಗಳು',
+  'Checks on this role': 'ಈ ಪಾತ್ರದ ಮೇಲಿನ ನಿಯಂತ್ರಣಗಳು',
+  'Demo login': 'ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಲಾಗಿನ್',
+
   // Server messages
   'Not found': 'ಸಿಗಲಿಲ್ಲ',
   'substitute_id, start_date, end_date and reason are required': 'ಬದಲಿ ಅಧಿಕಾರಿ, ಆರಂಭ ದಿನಾಂಕ, ಮುಕ್ತಾಯ ದಿನಾಂಕ ಮತ್ತು ಕಾರಣ ಅಗತ್ಯ',

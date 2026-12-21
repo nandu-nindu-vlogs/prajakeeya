@@ -26,6 +26,7 @@ import Projects from './pages/Projects';
 import ContractorDashboard from './pages/ContractorDashboard';
 import FraudAnalysis from './pages/FraudAnalysis';
 import CitizenCharter from './pages/CitizenCharter';
+import Roles from './pages/Roles';
 import Scorecard from './pages/Scorecard';
 import Whistleblower from './pages/Whistleblower';
 import Accountability from './pages/Accountability';
@@ -93,6 +94,7 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/public"       element={<PublicTransparency />} />
         <Route path="/charter"      element={<CitizenCharter />} />
+        <Route path="/roles"        element={<Roles />} />
         <Route path="/scorecard"    element={<Scorecard />} />
         <Route path="/whistleblower" element={<Whistleblower />} />
         <Route path="/budget"       element={<BudgetTracker />} />
