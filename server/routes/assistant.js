@@ -184,4 +184,29 @@ router.post('/', optionalAuth, wrap((req, res) => {
   res.json({ ...out, lang: kn ? 'kn' : 'en' });
 }));
 
+// POST /api/assistant/tts  { text, lang } -> MP3
+// Spoken reply for browsers without a voice for the language (most Windows PCs have no Kannada voice).
+// Uses Google Cloud Text-to-Speech when GOOGLE_TTS_API_KEY is set; otherwise 501 and the app shows text only.
+const ttsCache = new Map();
+router.post('/tts', wrap(async (req, res) => {
+  const key = process.env.GOOGLE_TTS_API_KEY;
+  if (!key) return res.status(501).json({ error: 'Server voice is not set up' });
+  const text = String(req.body.text || '').trim().slice(0, 600);
+  const lang = req.body.lang === 'kn' ? 'kn-IN' : 'en-IN';
+  if (!text) return res.status(400).json({ error: 'Nothing to say' });
+  const ck = lang + '|' + text;
+  let audio = ttsCache.get(ck);
+  if (!audio) {
+    const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { text }, voice: { languageCode: lang, ssmlGender: 'FEMALE' }, audioConfig: { audioEncoding: 'MP3', speakingRate: 0.95 } }),
+    });
+    if (!r.ok) { console.error('[TTS]', r.status, (await r.text()).slice(0, 200)); return res.status(502).json({ error: 'Voice service failed' }); }
+    audio = Buffer.from((await r.json()).audioContent, 'base64');
+    if (ttsCache.size > 300) ttsCache.delete(ttsCache.keys().next().value);
+    ttsCache.set(ck, audio);
+  }
+  res.set('Content-Type', 'audio/mpeg').send(audio);
+}));
+
 module.exports = router;

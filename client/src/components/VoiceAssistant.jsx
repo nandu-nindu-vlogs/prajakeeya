@@ -14,13 +14,13 @@ const TXT = {
   en: {
     title: 'Voice assistant', hello: 'Namaskara! Tap the mic and ask me in English or Kannada.',
     listening: 'Listening…', placeholder: 'Type or tap the mic', noMic: 'Voice input is not supported in this browser. Use Chrome, or type your question.',
-    noVoice: 'This device has no Kannada voice installed, so replies are shown as text.', micDenied: 'Microphone access was blocked. Allow it in the browser to speak.',
+    noVoice: 'This browser has no voice for this language, so the reply is shown as text. On Windows, open the site in Microsoft Edge, which has Kannada and English voices.', micDenied: 'Microphone access was blocked. Allow it in the browser to speak.',
     tries: ['Status of my application', 'Who is my MLA?', 'Book a call with my MP', 'Documents for income certificate', 'Projects in my area'],
   },
   kn: {
     title: 'ಧ್ವನಿ ಸಹಾಯಕ', hello: 'ನಮಸ್ಕಾರ! ಮೈಕ್ ಒತ್ತಿ ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ.',
     listening: 'ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…', placeholder: 'ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ', noMic: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಇಲ್ಲ. Chrome ಬಳಸಿ ಅಥವಾ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ.',
-    noVoice: 'ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ಪಠ್ಯವಾಗಿ ತೋರಿಸಲಾಗುತ್ತದೆ.', micDenied: 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಮಾತನಾಡಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ.',
+    noVoice: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ಪಠ್ಯವಾಗಿ ತೋರಿಸಲಾಗಿದೆ. Windows‌ನಲ್ಲಿ Microsoft Edge ಬಳಸಿ, ಅದರಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇದೆ.', micDenied: 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಮಾತನಾಡಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ.',
     tries: ['ನನ್ನ ಅರ್ಜಿಯ ಸ್ಥಿತಿ ಏನು', 'ನನ್ನ ಶಾಸಕರು ಯಾರು', 'ಸಂಸದರಿಗೆ ಕರೆ ಕಾಯ್ದಿರಿಸು', 'ಆದಾಯ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಯಾವ ದಾಖಲೆ ಬೇಕು', 'ನನ್ನ ಪ್ರದೇಶದ ಯೋಜನೆಗಳು'],
   },
 };
@@ -55,16 +55,39 @@ export default function VoiceAssistant() {
   useEffect(() => { window.speechSynthesis?.getVoices(); }, []);
   useEffect(() => () => { recRef.current?.abort?.(); window.speechSynthesis?.cancel(); }, []);
 
-  const speak = (reply, replyLang) => {
-    if (muted || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const voice = pickVoice(replyLang);
-    if (replyLang === 'kn' && (!voice || !voice.lang.toLowerCase().startsWith('kn'))) { setNote(TXT.kn.noVoice); return; }
-    const u = new SpeechSynthesisUtterance(reply);
-    u.lang = replyLang === 'kn' ? 'kn-IN' : 'en-IN';
-    if (voice) u.voice = voice;
-    u.rate = 0.95;
-    window.speechSynthesis.speak(u);
+  const audioRef = useRef(null);
+  const stopSpeaking = () => { window.speechSynthesis?.cancel(); audioRef.current?.pause(); };
+
+  // Server voice: used when the browser has no voice for the reply's language (most Windows PCs have no Kannada voice)
+  const speakFromServer = async (reply, replyLang) => {
+    try {
+      const r = await api.post('/assistant/tts', { text: reply, lang: replyLang }, { responseType: 'blob' });
+      const url = URL.createObjectURL(r.data);
+      const a = new Audio(url);
+      audioRef.current = a;
+      a.onended = () => URL.revokeObjectURL(url);
+      await a.play();
+      return true;
+    } catch { return false; }
+  };
+
+  const speak = async (reply, replyLang) => {
+    if (muted) return;
+    stopSpeaking();
+    // Same voice on every device: the server makes the audio. Only if that is unavailable, use the browser's own voice.
+    if (await speakFromServer(reply, replyLang)) return;
+    const voice = window.speechSynthesis ? pickVoice(replyLang) : null;
+    const hasVoice = voice && voice.lang.toLowerCase().startsWith(replyLang === 'kn' ? 'kn' : 'en');
+    if (!hasVoice) { setNote(TXT[replyLang].noVoice); return; }
+    // Chrome drops an utterance queued right after cancel(), and cuts off long ones: wait a moment and speak sentence by sentence
+    await new Promise(r => setTimeout(r, 120));
+    reply.split(/(?<=[.!?।])\s+/).filter(Boolean).forEach(part => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = replyLang === 'kn' ? 'kn-IN' : 'en-IN';
+      u.voice = voice;
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    });
   };
 
   const ask = async (q) => {
@@ -86,7 +109,7 @@ export default function VoiceAssistant() {
   const toggleMic = () => {
     if (!Recognition) { setNote(T.noMic); return; }
     if (listening) { recRef.current?.stop(); return; }
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     const rec = new Recognition();
     rec.lang = lang === 'kn' ? 'kn-IN' : 'en-IN';
     rec.interimResults = true;
@@ -135,11 +158,11 @@ export default function VoiceAssistant() {
               <ToggleButton value="en">EN</ToggleButton>
             </ToggleButtonGroup>
             <Tooltip title={muted ? 'Unmute' : 'Mute'}>
-              <IconButton size="small" onClick={() => { setMuted(m => !m); window.speechSynthesis?.cancel(); }} sx={{ color: 'white' }}>
+              <IconButton size="small" onClick={() => { setMuted(m => !m); stopSpeaking(); }} sx={{ color: 'white' }}>
                 {muted ? <VolumeOff fontSize="small" /> : <VolumeUp fontSize="small" />}
               </IconButton>
             </Tooltip>
-            <IconButton size="small" onClick={() => { setOpen(false); recRef.current?.abort?.(); window.speechSynthesis?.cancel(); }} sx={{ color: 'white' }}>
+            <IconButton size="small" onClick={() => { setOpen(false); recRef.current?.abort?.(); stopSpeaking(); }} sx={{ color: 'white' }}>
               <Close fontSize="small" />
             </IconButton>
           </Box>
