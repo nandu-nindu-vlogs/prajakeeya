@@ -135,11 +135,11 @@ export default function Layout() {
   const roleColor = ROLE_COLORS[user?.role] || NAVY;
 
   const drawerContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: NAVY, borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: NAVY, boxSizing: 'border-box', borderRight: '4px solid', borderImage: 'linear-gradient(#F5B800 50%, #C8102E 50%) 1' }}>
       {/* Logo */}
-      <Box sx={{ p: 2.5, pb: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: 40, height: 40 }} />
+      <Box sx={{ px: open ? 2.5 : 0, py: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: open ? 'flex-start' : 'center', gap: 1.5 }}>
+          <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: open ? 40 : 36, height: open ? 40 : 36, flexShrink: 0 }} />
           {open && (
             <Box>
               <Typography variant="subtitle1" sx={{ fontWeight: 800, color: GOLD, lineHeight: 1.1 }}>{t("Prajakeeya")}</Typography>
