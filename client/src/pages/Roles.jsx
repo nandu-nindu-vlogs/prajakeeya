@@ -67,12 +67,10 @@ const ROLES = [
 ];
 
 export default function Roles() {
-  const navigate = useNavigate();
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: 'auto' }}>
       <PageHeader icon={<Groups />} title={t("Roles and responsibilities")}
-        subtitle={t("Who does what in Prajakeeya, and what the system stops each role from doing.")}
-        action={<Button variant="contained" startIcon={<LoginIcon />} onClick={() => navigate('/login')}>{t("Sign In")}</Button>} />
+        subtitle={t("Who does what in Prajakeeya, and what the system stops each role from doing.")} />
       <Grid container spacing={2}>
         {ROLES.map(r => {
           const L = isKn ? { ...r.en, ...r.kn } : r.en;

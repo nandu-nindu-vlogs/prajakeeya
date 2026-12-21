@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
   Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-  Typography, Avatar, Chip, Divider, IconButton, Tooltip, alpha
+  Typography, Avatar, Chip, Divider, IconButton, Tooltip, Button, alpha
 } from '@mui/material';
 import {
   Dashboard, Folder, People, AccountBalance, Gavel, Assessment,
@@ -231,6 +231,41 @@ export default function Layout() {
       </Box>
     </Box>
   );
+
+  if (!user) {
+    // Signed-out visitors: a simple public header, no app sidebar or account controls.
+    return (
+      <Box sx={{ minHeight: '100vh', bgcolor: '#FCFAF5', display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ position: 'sticky', top: 0, zIndex: 10, bgcolor: NAVY, borderBottom: '4px solid', borderImage: 'linear-gradient(90deg, #F5B800 50%, #C8102E 50%) 1' }}>
+          <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 1.5, md: 3 }, py: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box onClick={() => navigate('/login')} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, cursor: 'pointer', flexShrink: 0 }}>
+              <Avatar src="/logo-icon.webp" alt="ಪ್ರಜಾಕೀಯ" variant="rounded" sx={{ width: 36, height: 36 }} />
+              <Typography sx={{ fontWeight: 800, color: GOLD, fontSize: 18, display: { xs: 'none', sm: 'block' } }}>{t("Prajakeeya")}</Typography>
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', gap: 0.5, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+              {navItems.map(item => {
+                const active = pathname === item.path;
+                return (
+                  <Box key={item.path} component="button" onClick={() => navigate(item.path)}
+                    sx={{ flexShrink: 0, border: 0, cursor: 'pointer', font: 'inherit', fontSize: 13, fontWeight: active ? 700 : 500, px: 1.5, py: 0.75, borderRadius: 1.5,
+                      color: active ? '#000' : '#E7E5E4', bgcolor: active ? GOLD : 'transparent', '&:hover': { bgcolor: active ? GOLD : alpha('#fff', 0.08) } }}>
+                    {t(item.label)}
+                  </Box>
+                );
+              })}
+            </Box>
+            <Box sx={{ bgcolor: '#fff', borderRadius: 2, flexShrink: 0 }}><LangToggle sx={{ ml: 0 }} /></Box>
+            <Button variant="contained" color="secondary" size="small" startIcon={<LoginIcon />} onClick={() => navigate('/login')} sx={{ flexShrink: 0, py: 0.75 }}>
+              {t("Sign In")}
+            </Button>
+          </Box>
+        </Box>
+        <Box sx={{ flex: 1 }}>
+          <Outlet />
+        </Box>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#FCFAF5' }}>
