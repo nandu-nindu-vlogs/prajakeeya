@@ -59,6 +59,7 @@ app.use('/api/projects',      projectRoutes);
 app.use('/api/uploads',       uploadRoutes);
 app.use('/api/accountability', accountabilityRoutes);
 app.use('/api/works',         worksRoutes);
+app.use('/api/assistant',     require('./routes/assistant'));
 app.use('/api/reps',          require('./routes/reps'));
 app.use('/api',               transparencyRoutes);
 

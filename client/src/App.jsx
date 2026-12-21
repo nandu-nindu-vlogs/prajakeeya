@@ -37,6 +37,7 @@ import ParticipatoryBudget from './pages/ParticipatoryBudget';
 import Promises from './pages/Promises';
 import Representatives from './pages/Representatives';
 import RepInbox from './pages/RepInbox';
+import VoiceAssistant from './components/VoiceAssistant';
 import OpenData from './pages/OpenData';
 
 function DashboardRoute() {
@@ -130,6 +131,7 @@ export default function App() {
         <AuthProvider>
           <ScrollToTop />
           <AppRoutes />
+          <VoiceAssistant />
         </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
