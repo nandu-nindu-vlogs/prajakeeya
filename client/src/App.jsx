@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { theme } from './theme';
@@ -59,6 +59,13 @@ function PublicOrAuth({ children }) {
   return children;
 }
 
+// Start every page at the top (otherwise the previous page's scroll position carries over)
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  React.useEffect(() => { window.scrollTo(0, 0); document.querySelectorAll('[data-scroll-root]').forEach(e => { e.scrollTop = 0; }); }, [pathname]);
+  return null;
+}
+
 function AppRoutes() {
   const { user, loading } = useAuth();
   if (loading) return null;
@@ -116,6 +123,7 @@ export default function App() {
       <CssBaseline />
       <BrowserRouter>
         <AuthProvider>
+          <ScrollToTop />
           <AppRoutes />
         </AuthProvider>
       </BrowserRouter>

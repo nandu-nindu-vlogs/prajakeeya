@@ -59,16 +59,16 @@ export default function Login() {
     <Box sx={{
       minHeight: '100vh',
       background: `linear-gradient(135deg, #000 0%, #141414 55%, #2a0a0e 100%)`,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      px: 2, py: 4,
+      display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'center',
+      px: 2, pt: { xs: 8, sm: 4 }, pb: 4,
     }}>
       <Box sx={{ position: 'fixed', inset: 0, opacity: 0.03, backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }} />
 
       <Box sx={{ position: 'fixed', top: 16, right: 16, zIndex: 2, bgcolor: 'white', borderRadius: 2 }}><LangToggle sx={{ ml: 0 }} /></Box>
       <Box sx={{ width: '100%', maxWidth: 480, position: 'relative', zIndex: 1 }}>
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box component="img" src="/logo-wordmark.jpg" alt="ಪ್ರಜಾಕೀಯ" sx={{ width: '100%', maxWidth: 360, borderRadius: 2, display: 'block', mx: 'auto', mb: 1 }} />
+        <Box sx={{ textAlign: 'center', mb: { xs: 2, sm: 4 } }}>
+          <Box component="img" src="/logo-wordmark.jpg" alt="ಪ್ರಜಾಕೀಯ" sx={{ width: '100%', maxWidth: { xs: 220, sm: 360 }, borderRadius: 2, display: 'block', mx: 'auto', mb: 1 }} />
           <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.55)', mt: 0.5 }}>{t("Zero-Corruption Digital Governance")}</Typography>
         </Box>
 

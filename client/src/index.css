@@ -20,4 +20,4 @@ html, body, #root {
 
 /* Kannada mode: Noto Sans Kannada first, with a little more line height for the script */
 html[lang="kn"] body { font-family: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif; line-height: 1.6; }
-html, body { overflow-x: hidden; }
+html, body { overflow-x: clip; }

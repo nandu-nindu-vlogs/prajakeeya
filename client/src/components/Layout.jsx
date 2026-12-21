@@ -274,7 +274,7 @@ export default function Layout() {
   }
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#FCFAF5' }}>
+    <Box sx={{ display: 'flex', height: '100dvh', overflow: 'hidden', bgcolor: '#FCFAF5' }}>
       <Drawer
         variant={isMobile ? 'temporary' : 'permanent'}
         open={isMobile ? mobileOpen : true}
@@ -307,7 +307,7 @@ export default function Layout() {
           </Box>
         </Box>
 
-        <Box sx={{ flex: 1, overflow: 'auto', minWidth: 0 }}>
+        <Box data-scroll-root sx={{ flex: 1, overflow: 'auto', minWidth: 0 }}>
           <Outlet />
         </Box>
       </Box>
