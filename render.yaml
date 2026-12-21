@@ -17,6 +17,6 @@ services:
         generateValue: true
       - key: WHISTLE_KEY
         generateValue: true
-      # Optional: Google Cloud Text-to-Speech key, so Kannada replies are spoken on devices without a Kannada voice
+      # Optional: Google Cloud Text-to-Speech key. Without it, spoken replies use Microsoft's free neural voices
       - key: GOOGLE_TTS_API_KEY
         sync: false

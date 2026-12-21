@@ -185,28 +185,61 @@ router.post('/', optionalAuth, wrap((req, res) => {
 }));
 
 // POST /api/assistant/tts  { text, lang } -> MP3
-// Spoken reply for browsers without a voice for the language (most Windows PCs have no Kannada voice).
-// Uses Google Cloud Text-to-Speech when GOOGLE_TTS_API_KEY is set; otherwise 501 and the app shows text only.
+// The server makes the spoken reply so it sounds the same on every phone and PC, whatever voices the device has.
+// Default: Microsoft's neural voices (Kannada: Sapna, English: Neerja) through the Edge "Read Aloud" service — no key needed.
+// That service is unofficial, so if GOOGLE_TTS_API_KEY is set, Google Cloud Text-to-Speech is used instead.
+// If both fail, the app falls back to the browser's own voice.
+const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+const EDGE_VOICES = { 'kn-IN': process.env.TTS_VOICE_KN || 'kn-IN-SapnaNeural', 'en-IN': process.env.TTS_VOICE_EN || 'en-IN-NeerjaNeural' };
 const ttsCache = new Map();
+
+async function edgeTts(text, lang) {
+  const tts = new MsEdgeTTS();
+  try {
+    await tts.setMetadata(EDGE_VOICES[lang], OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(text, { rate: 0.95 });
+    const chunks = [];
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 15000);
+      audioStream.on('data', c => chunks.push(c));
+      audioStream.on('end', () => { clearTimeout(timer); resolve(); });
+      audioStream.on('close', () => { clearTimeout(timer); resolve(); });
+      audioStream.on('error', e => { clearTimeout(timer); reject(e); });
+    });
+    const buf = Buffer.concat(chunks);
+    if (!buf.length) throw new Error('empty audio');
+    return buf;
+  } finally { try { tts.close(); } catch { /* */ } }
+}
+
+async function googleTts(text, lang, key) {
+  const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ input: { text }, voice: { languageCode: lang, ssmlGender: 'FEMALE' }, audioConfig: { audioEncoding: 'MP3', speakingRate: 0.95 } }),
+  });
+  if (!r.ok) throw new Error(`google ${r.status}`);
+  return Buffer.from((await r.json()).audioContent, 'base64');
+}
+
 router.post('/tts', wrap(async (req, res) => {
-  const key = process.env.GOOGLE_TTS_API_KEY;
-  if (!key) return res.status(501).json({ error: 'Server voice is not set up' });
   const text = String(req.body.text || '').trim().slice(0, 600);
   const lang = req.body.lang === 'kn' ? 'kn-IN' : 'en-IN';
   if (!text) return res.status(400).json({ error: 'Nothing to say' });
   const ck = lang + '|' + text;
   let audio = ttsCache.get(ck);
   if (!audio) {
-    const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input: { text }, voice: { languageCode: lang, ssmlGender: 'FEMALE' }, audioConfig: { audioEncoding: 'MP3', speakingRate: 0.95 } }),
-    });
-    if (!r.ok) { console.error('[TTS]', r.status, (await r.text()).slice(0, 200)); return res.status(502).json({ error: 'Voice service failed' }); }
-    audio = Buffer.from((await r.json()).audioContent, 'base64');
+    const key = process.env.GOOGLE_TTS_API_KEY;
+    try {
+      audio = key ? await googleTts(text, lang, key) : await edgeTts(text, lang);
+    } catch (e) {
+      console.error('[TTS]', e.message);
+      try { audio = key ? await edgeTts(text, lang) : null; } catch { audio = null; }
+      if (!audio) return res.status(502).json({ error: 'Voice service failed' });
+    }
     if (ttsCache.size > 300) ttsCache.delete(ttsCache.keys().next().value);
     ttsCache.set(ck, audio);
   }
-  res.set('Content-Type', 'audio/mpeg').send(audio);
+  res.set('Content-Type', 'audio/mpeg').set('Cache-Control', 'private, max-age=86400').send(audio);
 }));
 
 module.exports = router;
