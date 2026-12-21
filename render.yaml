@@ -10,3 +10,10 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # Keep secrets out of the database (sealed bids, ledger signatures, whistleblower tips)
+      - key: BID_SEAL_KEY
+        generateValue: true
+      - key: LEDGER_HMAC_KEY
+        generateValue: true
+      - key: WHISTLE_KEY
+        generateValue: true
